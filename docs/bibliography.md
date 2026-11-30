@@ -58,7 +58,7 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 *Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md)
 
 <a id="ref-jocher"></a>
-**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. AGPL-3.0. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper; this is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
+**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. AGPL-3.0. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper. This is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
 
 *Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md)
 
@@ -128,7 +128,7 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 *Cited in:* [CLI Reference › F-Beta Score Analysis](cli/f-beta-score-analysis.md), [API Reference › FBetaScoreAnalyzer](api/f-beta-score-analysis.md)
 
 <a id="ref-redmon"></a>
-**[26]** Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection.“ Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
+**[26]** Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
 
 *Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md)
 

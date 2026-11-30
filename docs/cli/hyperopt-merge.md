@@ -109,7 +109,7 @@ Direct call to `hyperopt_merge.py` without the shell driver:
 
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
-| `--raw-detections` | `PATH` / none | Yes, unless `--nms-ious` | Existing raw detections **file** or results directory from [`detect_birds.py --no-merge`](detect-birds.md). Used for a gap-only search. |
+| `--raw-detections` | `PATH` / none | Yes, unless `--nms-ious` | Existing raw detections **file** or results directory from [`detect_birds.py --no-merge`](detect-birds.md). Used for a gap-only search. Ignored with `--nms-ious`. |
 | `--labels` | `PATH` / none | **Yes** | Ground truth `annotations.csv`. Filenames are matched without extensions. |
 | `--output-path` | `PATH` / `results/hyperopt_merge` | No | Root directory for per-setting F-beta runs and `summary.csv`. |
 | `--merge` | `CHOICE` / `auto` | No | Merge method to score: `auto`, `fusion` or `reconstruct`. `auto` uses the method in the detections JSON, which is window fusion for both models. |
@@ -125,7 +125,7 @@ Direct call to `hyperopt_merge.py` without the shell driver:
 | `--beta` | `FLOAT` / `1.0` | No | F-beta weighting. Same meaning as in F-beta analysis. |
 | `--conf-range` | `MIN MAX STEP` / `0.00 1.0 0.01` | No | Confidence grid at each (`nms_iou`, gap) pair. |
 | `--num-workers` | `INT` / `8` | No | Worker processes for each F-beta confidence sweep. |
-| `--no-plot` | flag / off | No | Skip F-beta plots (faster; `run_hpo.sh` sets this). |
+| `--no-plot` | flag / off | No | Skip F-beta plots. This is faster, and `run_hpo.sh` sets it. |
 | `--single-cls` | flag / off | No | Collapse all species into one class. Use it for Just-Bird. |
 | `--single-cls-name` | `STR` / `bird` | No | Class name when `--single-cls` is set. |
 
@@ -145,10 +145,10 @@ The gap is applied **inside** F-beta, after filtering by confidence. That is the
 
 ### NMS IoU Values
 
-`--nms-ious` lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside YOLO on each 3-second clip. Changing it changes which boxes are written to `raw_detections.json`, so the script calls `detect_birds.py --no-merge` **once per value**. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.
+`--nms-ious` lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside YOLO on each 3 s window. Changing it changes which boxes are written to `raw_detections.json`, so the script calls `detect_birds.py --no-merge` **once per value**. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.
 
 !!! info "NMS and the merge are different stages"
-    NMS removes overlapping boxes *within* a clip. The merge then joins the surviving boxes *across* clips and time. Searching both is a product grid (NMS values × gaps), and each cell still sweeps confidence.
+    NMS removes overlapping boxes *within* a window. The merge then joins the surviving boxes *across* windows and time. Searching both is a product grid (NMS values × gaps), and each cell still sweeps confidence.
 
 ### Training Search and This Search
 
@@ -160,16 +160,16 @@ If you later copy a winning `best.pt` into `models/`, this page is where you can
 
 ## Output Files
 
-All files are written under `--output-path`. Each grid cell gets its own folder, named after the NMS value and the gap:
+All files are written under `--output-path`. Each grid cell gets its own folder, named after the NMS IoU and the gap. Without `--nms-ious`, the NMS IoU is the one the dump was made with: 0.8 for step 1 of `run_pipeline.sh`. A dump that does not record it gives `nms_fixed`.
 
 ```text
 results/Just-Bird/hyperopt_merge/
   summary.csv
-  nms_0.70/phrase_gap_0.050/
+  nms_0.80/phrase_gap_0.050/
     f1.0_score_analysis.csv
     optimal_thresholds.csv
     score.json
-  nms_0.70/phrase_gap_0.100/
+  nms_0.80/phrase_gap_0.100/
     ...
 ```
 
@@ -177,12 +177,12 @@ With `--merge reconstruct` the cell folders are named `song_gap_<value>`. When `
 
 | File | Description |
 | :--- | :--- |
-| `summary.csv` | One row per (`nms_iou`, gap) with the merge method, the gap, the best micro F-beta, its confidence, precision, and recall. |
+| `summary.csv` | One row per (`nms_iou`, gap) with the merge method, the gap, the best micro F-beta, its confidence, precision, and recall. The column `micro_f1` holds the F-beta at `--beta`, also when `--beta` is not 1. |
 | `score.json` | Same numbers for that cell. |
 | `f{beta}_score_analysis.csv` | Full F-beta table for that cell (same schema as the standalone F-beta script). |
 | `optimal_thresholds.csv` | Best confidence per species at that merge setting. |
 
-Open `summary.csv` and take the row with the highest `micro_f1`. Then set `--nms-iou` and `MERGE_FLAGS=(--phrase-gap ...)` in [`run_pipeline.sh`](workflows.md#complete-workflow-script) to those values for the final test evaluation.
+Open `summary.csv` and take the row with the highest `micro_f1`. Then set those values in [`run_pipeline.sh`](workflows.md#complete-workflow-script) for the final test evaluation: the NMS IoU in the `--nms-iou 0.8` of step 1, and the gap in `MERGE_FLAGS=(--phrase-gap ...)`.
 
 ---
 
@@ -205,12 +205,12 @@ Run [`detect_birds.py --no-merge`](detect-birds.md) once first (Step 1 in `run_p
     ```
 === "Expected Output (excerpt)"
     ```text
-    === nms_iou=0.70 fusion phrase_gap=0.0 ===
+    === nms_iou=0.80 fusion phrase_gap=0.0 ===
     ...
     micro F1.0=0.xxxx  conf=0.xx  P=0.xxxx  R=0.xxxx
-    === nms_iou=0.70 fusion phrase_gap=0.025 ===
+    === nms_iou=0.80 fusion phrase_gap=0.025 ===
     ...
-    Best: nms_iou=0.7 fusion phrase_gap=0.05 micro F1.0=0.xxxx conf=0.xx
+    Best: nms_iou=0.8 fusion phrase_gap=0.05 micro F1.0=0.xxxx conf=0.xx
     Wrote results/Just-Bird/hyperopt_merge/summary.csv
     ```
 
@@ -233,7 +233,7 @@ This is the default option in `run_hpo.sh`. Wall time is F-beta only (one dump, 
         --no-plot
     ```
 
-Uncomment Option B in `run_hpo.sh` for the same grid, and comment out Option A so only one search runs. Expect one full `--no-merge` detection pass per `--nms-ious` value.
+Option B in `run_hpo.sh` runs this search with the model and grid set at the top of the script (NMS IoU 0.5 to 0.8, phrase gaps 0 to 0.2). Uncomment it and comment out Option A, so only one search runs. Expect one full `--no-merge` detection pass per `--nms-ious` value.
 
 ---
 
@@ -251,7 +251,7 @@ Optional (Train repo)  run_hpo.sh          search training hyperparameters
 If you did run the search:
 
 1. Read `summary.csv` and pick the best `nms_iou` and gap.
-2. Set those values in `run_pipeline.sh`: `--nms-iou` for detection, and `MERGE_FLAGS=(--phrase-gap ...)` for steps 2 and 3.
+2. Set those values in `run_pipeline.sh`: the NMS IoU in the `--nms-iou 0.8` of step 1, and the gap in `MERGE_FLAGS=(--phrase-gap ...)` for steps 2 and 3.
 3. Run the usual evaluation steps on the test set.
 
 ---

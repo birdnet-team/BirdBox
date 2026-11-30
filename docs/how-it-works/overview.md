@@ -10,7 +10,7 @@ The key idea of the BirdBox inference is to use YOLO[[26]](#ref-redmon) from Ult
 Both BirdBox models are YOLO11 object detectors: [Just-Bird](../models-and-metrics/just-bird.md) (YOLO11s, one `bird` class) and [Birds-With-Labels](../models-and-metrics/birds-with-labels.md) (YOLO11l, 632 species, an `unknown` class for calls of unknown species, and a `bird` class).
 YOLO cannot run on continuous audio, so the recording is cut into short, overlapping images:
 
-1. **Load the audio.** It is mixed to mono and resampled to 32 kHz. Silence is added at the end so that the last 3 s window is complete; boxes in that silence are cut at the real end of the file.
+1. **Load the audio.** It is mixed to mono and resampled to 32 kHz. Silence is added at the end so that the last 3 s window is complete. Boxes in that silence are cut at the real end of the file.
 2. **Compute a log-floor mel spectrogram** with STFT[[1]](#ref-allen): log power minus each band's noise floor over the 60 s up to each clip's end, so a clip's boxes are final as soon as the audio reaches its end. It does not change with the recording level ([details](spectrogram.md#stage-5-log-floor-normalization)).
 3. **Cut 3 s clips every 1.5 s** (50% overlap) and render each as a 256×256 pixel image. BirdNET analyzes audio in 3 s segments as well [[13]](#ref-kahl).
 4. **Run YOLO on the clips** in batches. Boxes below the confidence threshold are dropped (default 0.15 for Just-Bird, 0.21 for Birds-With-Labels), and overlapping boxes within a clip are reduced by non-maximum suppression [[11]](#ref-hosang) (`--nms-iou`, default 0.7).
@@ -23,7 +23,7 @@ The various output data formats provided by BirdBox can be examined in [Detectio
 
 ## Merging the Windows
 
-Consecutive windows overlap by half, so almost every call is seen by two windows. Any vocalization of 1.5 s or less lies completely inside at least one window; only longer vocalizations can be cut into parts. The two views of a call rarely give exactly the same box, and the merge decides what is kept. BirdBox has two merges. Both models use window fusion by default, and `--merge reconstruct` picks the song merge.
+Consecutive windows overlap by half, so almost every call is seen by two windows. Any vocalization of 1.5 s or less lies completely inside at least one window. Only longer vocalizations can be cut into parts. The two views of a call rarely give exactly the same box, and the merge decides what is kept. BirdBox has two merges. Both models use window fusion by default, and `--merge reconstruct` picks the song merge.
 
 The figure shows both merges on six seconds of the demo sample. The song merge unions the two views of a call and joins calls less than 0.1 s apart, so the two calls at 9.5–10.1 s become one box. Window fusion keeps one box for each of them.
 
@@ -85,13 +85,13 @@ The confidence threshold is applied to the raw boxes of each window, before merg
 **[11]** Hosang, J., Benenson, R., & Schiele, B. (2017). "Learning non-maximum suppression." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4507–4515.
 
 <a id="ref-jocher"></a>
-**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. AGPL-3.0. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper; this is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
+**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. AGPL-3.0. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper. This is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
 
 <a id="ref-kahl"></a>
 **[13]** Kahl, S., Wood, C. M., Eibl, M., & Klinck, H. (2021). "BirdNET: A deep learning solution for avian diversity monitoring." *Ecological Informatics*, 61:101236.
 
 <a id="ref-redmon"></a>
-**[26]** Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection.“ Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
+**[26]** Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
 
 <a id="ref-solovyev"></a>
 **[30]** Solovyev, R., Wang, W., & Gabruseva, T. (2021). "Weighted boxes fusion: Ensembling boxes from different object detection models." *Image and Vision Computing*, 104117.
