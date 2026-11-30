@@ -59,11 +59,11 @@ The STFT is computed using `librosa.stft`[[23]](#ref-mcfee) with the following p
 
 | Parameter | Value | Notes |
 | :--- | :--- | :--- |
-| `n_fft` | `2048` | FFT size; sets frequency resolution |
-| `win_length` | `2048` | Equals `n_fft`; no zero-padding inside window |
+| `n_fft` | `2048` | FFT size. Sets the frequency resolution. |
+| `win_length` | `2048` | Equals `n_fft`. No zero-padding inside the window. |
 | `hop_length` | `375` | Frame step in samples (~11.72 ms per frame) |
 | `window` | `"flattop"` | Flat-top window for accurate amplitude representation |
-| `center` | `False` | No edge-padding; frames start at sample 0 |
+| `center` | `False` | No edge padding. Frames start at sample 0. |
 
 The power spectrogram is derived from the complex STFT output:
 
@@ -106,7 +106,7 @@ melspec = librosa.feature.melspectrogram(
 
 ## Stage 5: Log-Floor Normalization
 
-The mel power is converted to decibels, and each mel band's noise floor is subtracted: the 20th percentile of that band's levels over the 60 s up to the end of the clip (the rolling floor; fewer seconds at the start of a file). The image therefore shows how far each sound rises above the background of its own band. Values from 3 dB below to 45 dB above the floor fill the colour range (0 to 100 on the image scale); louder sounds take the brightest colour.
+The mel power is converted to decibels, and each mel band's noise floor is subtracted: the 20th percentile of that band's levels over the 60 s up to the end of the clip (the rolling floor, with fewer seconds at the start of a file). The image therefore shows how far each sound rises above the background of its own band. Values from 3 dB below to 45 dB above the floor fill the colour range (0 to 100 on the image scale). Louder sounds take the brightest colour.
 
 ```python
 db = 10 * np.log10(np.maximum(melspec, 1e-10))     # frames of the file's frame grid
@@ -120,7 +120,7 @@ features = (db[:, clip_frames] - floor + 3.0) * (100.0 / 48.0)   # -3..45 dB abo
 | Parameter | Value | Role |
 | :--- | :--- | :--- |
 | Floor percentile | `20` | The background level of each band over the floor window |
-| Floor window | the `60 s` up to the clip's end | One floor per band and clip; no audio after the clip enters it |
+| Floor window | the `60 s` up to the clip's end | One floor per band and clip. No audio after the clip enters it. |
 | Lowest colour | `3 dB` below the floor | Quiet background stays dark but visible |
 | Brightest colour | `45 dB` above the floor | Nearly no call reaches it (less than 0.15% of the pixels inside labelled calls) |
 | Digital silence | left out of the floor | The padding at the end of a file does not pull the floor down |
@@ -205,7 +205,7 @@ The table below summarizes every numerical parameter across all stages for quick
 | Mel filterbank | `htk` | `True` |
 | Log-floor | Floor | 20th percentile of each band over the `60 s` up to each clip's end (digital silence left out) |
 | Log-floor | Range | `-3` to `45 dB` above the floor → `0` to `100` |
-| Log-floor | Frame grid | frame `m` starts at sample `375 m - 250`; before the file, `audio[15750:16000]` |
+| Log-floor | Frame grid | Frame `m` starts at sample `375 m - 250`. The 250 samples before the file are `audio[15750:16000]`. |
 | Clips | Clip length | `3 s` / `252 frames` |
 | Clips | Clip hop | `1.5 s` (50% overlap) |
 | Image | Size | `256 × 256 px` |
