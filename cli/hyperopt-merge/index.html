@@ -2873,7 +2873,7 @@
 <td style="text-align: left;"><code>--raw-detections</code></td>
 <td style="text-align: left;"><code>PATH</code> / none</td>
 <td style="text-align: left;">Yes, unless <code>--nms-ious</code></td>
-<td style="text-align: left;">Existing raw detections <strong>file</strong> or results directory from <a href="../detect-birds/"><code>detect_birds.py --no-merge</code></a>. Used for a gap-only search.</td>
+<td style="text-align: left;">Existing raw detections <strong>file</strong> or results directory from <a href="../detect-birds/"><code>detect_birds.py --no-merge</code></a>. Used for a gap-only search. Ignored with <code>--nms-ious</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--labels</code></td>
@@ -2969,7 +2969,7 @@
 <td style="text-align: left;"><code>--no-plot</code></td>
 <td style="text-align: left;">flag / off</td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">Skip F-beta plots (faster; <code>run_hpo.sh</code> sets this).</td>
+<td style="text-align: left;">Skip F-beta plots. This is faster, and <code>run_hpo.sh</code> sets it.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--single-cls</code></td>
@@ -2993,24 +2993,24 @@
 <h3 id="song-gaps">Song Gaps<a class="headerlink" href="#song-gaps" title="Permanent link">&para;</a></h3>
 <p><code>--song-gaps</code> is used only with <code>--merge reconstruct</code>. The song merge joins boxes of the same species when the gap between them is at most this value. See <a href="../detect-birds/#song-gap-threshold">song gap</a>.</p>
 <h3 id="nms-iou-values">NMS IoU Values<a class="headerlink" href="#nms-iou-values" title="Permanent link">&para;</a></h3>
-<p><code>--nms-ious</code> lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside YOLO on each 3-second clip. Changing it changes which boxes are written to <code>raw_detections.json</code>, so the script calls <code>detect_birds.py --no-merge</code> <strong>once per value</strong>. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.</p>
+<p><code>--nms-ious</code> lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside YOLO on each 3 s window. Changing it changes which boxes are written to <code>raw_detections.json</code>, so the script calls <code>detect_birds.py --no-merge</code> <strong>once per value</strong>. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.</p>
 <div class="admonition info">
 <p class="admonition-title">NMS and the merge are different stages</p>
-<p>NMS removes overlapping boxes <em>within</em> a clip. The merge then joins the surviving boxes <em>across</em> clips and time. Searching both is a product grid (NMS values × gaps), and each cell still sweeps confidence.</p>
+<p>NMS removes overlapping boxes <em>within</em> a window. The merge then joins the surviving boxes <em>across</em> windows and time. Searching both is a product grid (NMS values × gaps), and each cell still sweeps confidence.</p>
 </div>
 <h3 id="training-search-and-this-search">Training Search and This Search<a class="headerlink" href="#training-search-and-this-search" title="Permanent link">&para;</a></h3>
 <p>Training hyperparameter search is a separate, optional tool in <a href="https://github.com/birdnet-team/BirdBox-Train">BirdBox-Train</a>. It retrains YOLO (learning rate, mixup and more) and scores every trial with one fixed set of merge settings. So trials differ only by training recipe.</p>
 <p>If you later copy a winning <code>best.pt</code> into <code>models/</code>, this page is where you can retune the merge settings on labeled audio. Neither search is required for ordinary detection or evaluation.</p>
 <hr />
 <h2 id="output-files">Output Files<a class="headerlink" href="#output-files" title="Permanent link">&para;</a></h2>
-<p>All files are written under <code>--output-path</code>. Each grid cell gets its own folder, named after the NMS value and the gap:</p>
+<p>All files are written under <code>--output-path</code>. Each grid cell gets its own folder, named after the NMS IoU and the gap. Without <code>--nms-ious</code>, the NMS IoU is the one the dump was made with: 0.8 for step 1 of <code>run_pipeline.sh</code>. A dump that does not record it gives <code>nms_fixed</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>results/Just-Bird/hyperopt_merge/
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  summary.csv
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  nms_0.70/phrase_gap_0.050/
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  nms_0.80/phrase_gap_0.050/
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    f1.0_score_analysis.csv
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    optimal_thresholds.csv
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    score.json
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  nms_0.70/phrase_gap_0.100/
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  nms_0.80/phrase_gap_0.100/
 <a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    ...
 </code></pre></div>
 <p>With <code>--merge reconstruct</code> the cell folders are named <code>song_gap_&lt;value&gt;</code>. When <code>--nms-ious</code> is set, each NMS value also stores its detection dump at <code>nms_&lt;value&gt;/detect/raw_detections.json</code>.</p>
@@ -3024,7 +3024,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>summary.csv</code></td>
-<td style="text-align: left;">One row per (<code>nms_iou</code>, gap) with the merge method, the gap, the best micro F-beta, its confidence, precision, and recall.</td>
+<td style="text-align: left;">One row per (<code>nms_iou</code>, gap) with the merge method, the gap, the best micro F-beta, its confidence, precision, and recall. The column <code>micro_f1</code> holds the F-beta at <code>--beta</code>, also when <code>--beta</code> is not 1.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>score.json</code></td>
@@ -3040,7 +3040,7 @@
 </tr>
 </tbody>
 </table>
-<p>Open <code>summary.csv</code> and take the row with the highest <code>micro_f1</code>. Then set <code>--nms-iou</code> and <code>MERGE_FLAGS=(--phrase-gap ...)</code> in <a href="../workflows/#complete-workflow-script"><code>run_pipeline.sh</code></a> to those values for the final test evaluation.</p>
+<p>Open <code>summary.csv</code> and take the row with the highest <code>micro_f1</code>. Then set those values in <a href="../workflows/#complete-workflow-script"><code>run_pipeline.sh</code></a> for the final test evaluation: the NMS IoU in the <code>--nms-iou 0.8</code> of step 1, and the gap in <code>MERGE_FLAGS=(--phrase-gap ...)</code>.</p>
 <hr />
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="phrase-gap-only-option-a-no-new-detect">Phrase Gap Only (Option A, No New Detect)<a class="headerlink" href="#phrase-gap-only-option-a-no-new-detect" title="Permanent link">&para;</a></h3>
@@ -3059,12 +3059,12 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>=== nms_iou=0.70 fusion phrase_gap=0.0 ===
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>=== nms_iou=0.80 fusion phrase_gap=0.0 ===
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>...
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>micro F1.0=0.xxxx  conf=0.xx  P=0.xxxx  R=0.xxxx
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>=== nms_iou=0.70 fusion phrase_gap=0.025 ===
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>=== nms_iou=0.80 fusion phrase_gap=0.025 ===
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>...
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Best: nms_iou=0.7 fusion phrase_gap=0.05 micro F1.0=0.xxxx conf=0.xx
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>Best: nms_iou=0.8 fusion phrase_gap=0.05 micro F1.0=0.xxxx conf=0.xx
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>Wrote results/Just-Bird/hyperopt_merge/summary.csv
 </code></pre></div>
 </div>
@@ -3090,7 +3090,7 @@
 </div>
 </div>
 </div>
-<p>Uncomment Option B in <code>run_hpo.sh</code> for the same grid, and comment out Option A so only one search runs. Expect one full <code>--no-merge</code> detection pass per <code>--nms-ious</code> value.</p>
+<p>Option B in <code>run_hpo.sh</code> runs this search with the model and grid set at the top of the script (NMS IoU 0.5 to 0.8, phrase gaps 0 to 0.2). Uncomment it and comment out Option A, so only one search runs. Expect one full <code>--no-merge</code> detection pass per <code>--nms-ious</code> value.</p>
 <hr />
 <h2 id="after-the-search">After the Search<a class="headerlink" href="#after-the-search" title="Permanent link">&para;</a></h2>
 <p>The usual BirdBox path stays <a href="../workflows/#complete-workflow-script"><code>run_pipeline.sh</code></a>. Use this page only if you want different merge values than the pipeline defaults.</p>
@@ -3102,7 +3102,7 @@
 <p>If you did run the search:</p>
 <ol>
 <li>Read <code>summary.csv</code> and pick the best <code>nms_iou</code> and gap.</li>
-<li>Set those values in <code>run_pipeline.sh</code>: <code>--nms-iou</code> for detection, and <code>MERGE_FLAGS=(--phrase-gap ...)</code> for steps 2 and 3.</li>
+<li>Set those values in <code>run_pipeline.sh</code>: the NMS IoU in the <code>--nms-iou 0.8</code> of step 1, and the gap in <code>MERGE_FLAGS=(--phrase-gap ...)</code> for steps 2 and 3.</li>
 <li>Run the usual evaluation steps on the test set.</li>
 </ol>
 <hr />

@@ -2311,7 +2311,7 @@
 
 <p>This chapter explains how BirdBox turns a recording into boxes, in Python and in the browser.</p>
 <h2 id="inference">Inference<a class="headerlink" href="#inference" title="Permanent link">&para;</a></h2>
-<p>BirdBox detects with YOLO on a sliding window: it computes a log-floor mel spectrogram, cuts it into 3 s windows every 1.5 s, runs the model on each window and merges the boxes of overlapping windows into one set of detections.</p>
+<p>BirdBox detects with YOLO on a sliding window. It computes a log-floor mel spectrogram, cuts it into 3 s windows every 1.5 s, runs the model on each window and merges the boxes of overlapping windows into one set of detections.</p>
 <ul>
 <li><a href="../overview/">Algorithm Overview</a>: the steps from the audio file to the detections, and how the boxes of overlapping windows are merged (window fusion and the song merge).</li>
 <li><a href="../spectrogram/">Spectrogram Generation</a>: how the spectrogram and the model's 256 × 256 images are made, stage by stage.</li>
@@ -2320,7 +2320,7 @@
 <h2 id="demo">Demo<a class="headerlink" href="#demo" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../demo/">Demo</a> runs the same steps in the browser, as one ONNX graph that also computes the spectrogram.</p>
 <ul>
-<li><a href="../demo-detection/">Detection</a>: the models in the menu, boxes while a file runs, the instant sliders, recording, review and export, and the browser's limits.</li>
+<li><a href="../demo-detection/">Detection</a>: the models in the menu, boxes while a file runs, sliders that change the boxes without running the model again, recording, review and export, and the browser's limits.</li>
 <li><a href="../demo-spectrogram/">Spectrogram</a>: the viewer's STFT view next to the log-floor view the model is given.</li>
 <li><a href="../demo-adding-models/">Adding Models</a>: exporting a model to ONNX and adding it to the model menu.</li>
 </ul>

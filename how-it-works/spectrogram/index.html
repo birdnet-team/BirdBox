@@ -2666,12 +2666,12 @@ Following these steps exactly lets you reproduce the same spectrogram representa
 <tr>
 <td style="text-align: left;"><code>n_fft</code></td>
 <td style="text-align: left;"><code>2048</code></td>
-<td style="text-align: left;">FFT size; sets frequency resolution</td>
+<td style="text-align: left;">FFT size. Sets the frequency resolution.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>win_length</code></td>
 <td style="text-align: left;"><code>2048</code></td>
-<td style="text-align: left;">Equals <code>n_fft</code>; no zero-padding inside window</td>
+<td style="text-align: left;">Equals <code>n_fft</code>. No zero-padding inside the window.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>hop_length</code></td>
@@ -2686,7 +2686,7 @@ Following these steps exactly lets you reproduce the same spectrogram representa
 <tr>
 <td style="text-align: left;"><code>center</code></td>
 <td style="text-align: left;"><code>False</code></td>
-<td style="text-align: left;">No edge-padding; frames start at sample 0</td>
+<td style="text-align: left;">No edge padding. Frames start at sample 0.</td>
 </tr>
 </tbody>
 </table>
@@ -2743,7 +2743,7 @@ Following these steps exactly lets you reproduce the same spectrogram representa
 </div>
 <hr />
 <h2 id="stage-5-log-floor-normalization">Stage 5: Log-Floor Normalization<a class="headerlink" href="#stage-5-log-floor-normalization" title="Permanent link">&para;</a></h2>
-<p>The mel power is converted to decibels, and each mel band's noise floor is subtracted: the 20th percentile of that band's levels over the 60 s up to the end of the clip (the rolling floor; fewer seconds at the start of a file). The image therefore shows how far each sound rises above the background of its own band. Values from 3 dB below to 45 dB above the floor fill the colour range (0 to 100 on the image scale); louder sounds take the brightest colour.</p>
+<p>The mel power is converted to decibels, and each mel band's noise floor is subtracted: the 20th percentile of that band's levels over the 60 s up to the end of the clip (the rolling floor, with fewer seconds at the start of a file). The image therefore shows how far each sound rises above the background of its own band. Values from 3 dB below to 45 dB above the floor fill the colour range (0 to 100 on the image scale). Louder sounds take the brightest colour.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">db</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">melspec</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">))</span>     <span class="c1"># frames of the file's frame grid</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">sound</span> <span class="o">=</span> <span class="n">melspec</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>                    <span class="c1"># leave out digital silence</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># the frames that end by the clip's end and start at most 60 s before it</span>
@@ -2768,7 +2768,7 @@ Following these steps exactly lets you reproduce the same spectrogram representa
 <tr>
 <td style="text-align: left;">Floor window</td>
 <td style="text-align: left;">the <code>60 s</code> up to the clip's end</td>
-<td style="text-align: left;">One floor per band and clip; no audio after the clip enters it</td>
+<td style="text-align: left;">One floor per band and clip. No audio after the clip enters it.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Lowest colour</td>
@@ -2972,7 +2972,7 @@ Following these steps exactly lets you reproduce the same spectrogram representa
 <tr>
 <td style="text-align: left;">Log-floor</td>
 <td style="text-align: left;">Frame grid</td>
-<td style="text-align: left;">frame <code>m</code> starts at sample <code>375 m - 250</code>; before the file, <code>audio[15750:16000]</code></td>
+<td style="text-align: left;">Frame <code>m</code> starts at sample <code>375 m - 250</code>. The 250 samples before the file are <code>audio[15750:16000]</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Clips</td>
