@@ -9,6 +9,9 @@
 # Exit immediately if a command fails
 set -e
 
+# Run from the repository root, wherever the script is called from.
+cd "$(dirname "$0")"
+
 # Optional: activate local virtual environment if present.
 # If .venv does not exist, the script uses the current Python on PATH.
 if [ -f ".venv/bin/activate" ]; then
@@ -21,10 +24,12 @@ fi
 #### select the dataset on which inference shall be performed #####
 # Just-Bird trained on the train and test splits of every regional dataset,
 # so its scores on these test sets are in-domain.
+# Each dataset is a folder datasets/<name>/ with the audio in soundscape_data/
+# and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
+# writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
 # DATASET_NAME="Birds-With-Labels_testset"
 # DATASET_NAME="Western-US"
 # DATASET_NAME="Hawaii_testset"
-# DATASET_NAME="Northeastern-US_testset-subset"
 DATASET_NAME="Northeastern-US_testset"
 
 
@@ -55,10 +60,10 @@ OUTPUT_PATH="results/Just-Bird"
 
 #########################################################################
 # The most important parameters are already set via the script variables.
-# But details like IoU threshold, 
+# But details like IoU threshold,
 # merge settings, etc. can be changed below this heading.
-# To skip entire steps (for instance the confusion matrix) 
-# just uncomment the respective lines.
+# To skip entire steps (for instance the confusion matrix),
+# comment out the respective lines.
 #########################################################################
 
 
@@ -74,9 +79,9 @@ MERGE_FLAGS=()
 # MERGE_FLAGS=(--phrase-gap 0.3)  # window fusion: longer phrase boxes
 # MERGE_FLAGS=(--merge reconstruct --song-gap 0.2)  # song merge: join songs across longer pauses
 
-# Step 1: Run inference with low confidence and 
+# Step 1: Run inference with low confidence and
 # --no-merge to get raw (unmerged) detections.
-# This matches the filter-then-merge policy when 
+# This matches the filter-then-merge policy when
 # later filtering at each confidence threshold.
 echo "Running inference (raw detections, no merge)..."
 python src/inference/detect_birds.py \
@@ -91,7 +96,7 @@ python src/inference/detect_birds.py \
     --num-workers 4
 
 
-# Step 2: F-beta analysis on raw detections: 
+# Step 2: F-beta analysis on raw detections:
 # at each confidence threshold we filter then merge.
 echo "Running F-beta score analysis (filter-then-merge per threshold)..."
 python src/evaluation/f_beta_score_analysis.py \

@@ -98,12 +98,15 @@ import re
 import sys
 from copy import deepcopy
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, Optional, Tuple
 
 import numpy as np
 import torch
 import torch.nn.functional as F
 from torch import nn
+
+if TYPE_CHECKING:
+    import onnx
 
 # Add parent directory to path to import config (same approach as detect_birds.py)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -630,7 +633,6 @@ def reconstruct_songs_tensor_freq(
 
     gap = song_gap.reshape(-1)[0].to(dtype=raw.dtype)
     min_iou = freq_iou.reshape(-1)[0].to(dtype=raw.dtype)
-    one = torch.ones((), dtype=raw.dtype, device=raw.device)
     neg = torch.tensor(-1.0, dtype=raw.dtype, device=raw.device)
 
     # float64 key, see reconstruct_songs_tensor.

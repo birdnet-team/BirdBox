@@ -2,13 +2,14 @@
 REM SPDX-FileCopyrightText: 2026 BirdNET-Team
 REM SPDX-License-Identifier: MIT
 REM Default BirdBox workflow: detect birds and evaluate against labels.
-REM Same as run_pipeline.sh / run_pipeline.ps1; pick your shell.
+REM Same as run_pipeline.sh / run_pipeline.ps1. Pick your shell.
 REM Skip run_hpo.sh unless you need the advanced merge-parameter search.
 
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions
 
-REM Exit if any command fails
-set "FAILED=0"
+REM Run from the repository root, wherever the script is called from.
+REM endlocal restores the caller's folder when the script ends.
+cd /d "%~dp0"
 
 REM Optional: activate local virtual environment if present.
 REM If .venv is missing, script uses python from PATH.
@@ -22,10 +23,12 @@ if exist ".venv\Scripts\activate.bat" (
 REM #### select the dataset on which inference shall be performed #####
 REM Just-Bird trained on the train and test splits of every regional dataset,
 REM so its scores on these test sets are in-domain.
+REM Each dataset is a folder datasets\<name>\ with the audio in soundscape_data\
+REM and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
+REM writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
 REM set "DATASET_NAME=Birds-With-Labels_testset"
 REM set "DATASET_NAME=Western-US"
 REM set "DATASET_NAME=Hawaii_testset"
-REM set "DATASET_NAME=Northeastern-US_testset-subset"
 set "DATASET_NAME=Northeastern-US_testset"
 
 
@@ -58,8 +61,8 @@ REM #########################################################################
 REM # The most important parameters are already set via the script variables.
 REM # But details like IoU threshold,
 REM # merge settings, etc. can be changed below this heading.
-REM # To skip entire steps (for instance the confusion matrix)
-REM # just uncomment the respective lines.
+REM # To skip entire steps (for instance the confusion matrix),
+REM # comment out the respective lines.
 REM #########################################################################
 
 
@@ -107,7 +110,7 @@ if errorlevel 1 goto :fail
 
 
 REM Step 3: From raw detections, filter at the model's default confidence
-REM (0.15 for Just-Bird, 0.2 for Birds-With-Labels; add --conf to change it) and merge.
+REM (0.15 for Just-Bird, 0.21 for Birds-With-Labels, add --conf to change it) and merge.
 echo Filtering raw detections at the model's default confidence and merging for confusion matrix...
 python src\evaluation\filter_and_merge_detections.py ^
     --raw-detections "%OUTPUT_PATH%" ^
@@ -117,7 +120,7 @@ python src\evaluation\filter_and_merge_detections.py ^
 if errorlevel 1 goto :fail
 
 
-REM REM Step 4: Run confusion matrix analysis.
+REM Step 4: Run confusion matrix analysis.
 echo Running confusion matrix analysis...
 python src\evaluation\confusion_matrix_analysis.py ^
     --detections "%OUTPUT_PATH%" ^

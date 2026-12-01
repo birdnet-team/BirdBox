@@ -37,7 +37,6 @@ run_pipeline.local.*
 bericht/
 ToDo.md
 TRAINING_VS_INFERENCE.md
-eBird_code_to_name.txt
 docs/refs.bib
 
 # Format parity test audio (downloaded by tests/parity_audio/download.py)

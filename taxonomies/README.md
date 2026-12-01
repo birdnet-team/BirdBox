@@ -24,6 +24,12 @@ Taxonomies change over time. When comparing Cornell/Clements (used by BirdNET da
 
 In practice, for the current `AviList-v2025-11Jun-extended.xlsx`, the script often reports **no split/merge warnings**, so this typically does not materially affect BirdBox’s workflow. If AviList updates introduce such cases later, these warnings serve as a heads-up that the mapping contains ambiguities and may need manual review.
 
+### eBird Codes for New Models
+
+`generate_specific_ebird_to_name.py` writes the `ebird_to_name` block of a new species mapping in `src/config.py`. It looks up each eBird code in `eBird_taxonomy_codes_2024E.json`, the master list of the 6,522 BirdNET V2.4 classes in the eBird/Clements taxonomy. See the script's docstring for the workflow.
+
 ### License
 
 `Cornell-to-AviList-mapping.json` is derived from AviList Core Team. 2025. *AviList: The Global Avian Checklist*, v2025. [https://doi.org/10.2173/avilist.v2025](https://doi.org/10.2173/avilist.v2025), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [NOTICE.md](../NOTICE.md#avilist) for the changes made. The AviList workbook itself is not part of this repository.
+
+`eBird_taxonomy_codes_2024E.json` is a copy of the file of the same name in [BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer) (Copyright (c) 2024 birdnet-team, MIT License). Its codes and names come from the eBird/Clements taxonomy. See [NOTICE.md](../NOTICE.md#ebird-taxonomy).
