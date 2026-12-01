@@ -1,0 +1,2 @@
+# Windows batch files need CRLF line endings, or cmd can miss goto labels.
+*.bat text eol=crlf

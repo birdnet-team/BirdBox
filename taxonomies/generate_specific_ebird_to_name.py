@@ -16,23 +16,26 @@ Writing `ebird_to_name` by hand for dozens of species is tedious and error-prone
 This script builds it from `id_to_ebird` instead:
 
 1) Read the eBird codes from `SPECIES_MAPPING[<name>]["id_to_ebird"]`.
-2) Look up each code in the master list `taxonomies/eBird_code_to_name.txt`.
+2) Look up each code in the master list
+   `taxonomies/eBird_taxonomy_codes_2024E.json`.
 3) Write a ready-to-paste `'ebird_to_name': {...}` block to
    `<MappingName>_ebird_to_name.txt` at the repository root (gitignored).
 
-Requirement:
-    `taxonomies/eBird_code_to_name.txt` is not part of the repository (it is
-    gitignored). It is a JSON object that maps each eBird code to
-    "Genus species_Common Name" and back. A copy lives in the BirdBox-Train
-    repository.
+Master list:
+    `taxonomies/eBird_taxonomy_codes_2024E.json` maps each eBird code to
+    "Genus species_Common Name" and back, for the 6,522 classes of BirdNET
+    V2.4 (eBird/Clements taxonomy 2024). It is a copy of the file of the same
+    name in BirdNET-Analyzer. See NOTICE.md for its source and license.
 
 Workflow:
     1) Add `id_to_ebird` for the new mapping to `src/config.py`.
     2) Run this script with the mapping name.
     3) Paste the generated block into that mapping in `src/config.py`, then
        delete the generated file.
-    4) If the script reports "Missing codes", fix those codes in `id_to_ebird`
-       or add them to the master list, and run it again.
+    4) If the script reports "Missing codes", check those codes in
+       `id_to_ebird`. Species outside the BirdNET V2.4 classes (and the
+       `unknown` class) are not in the master list. Write their entries by
+       hand. Keep the master list an unchanged copy.
 
 Usage:
     python taxonomies/generate_specific_ebird_to_name.py Birds-With-Labels
@@ -81,7 +84,7 @@ def main() -> None:
         )
         sys.exit(1)
 
-    code_map_path = repo_root / "taxonomies" / "eBird_code_to_name.txt"
+    code_map_path = repo_root / "taxonomies" / "eBird_taxonomy_codes_2024E.json"
     with code_map_path.open() as f:
         raw = json.load(f)
 
@@ -98,7 +101,7 @@ def main() -> None:
     missing = [c for c in sorted(codes) if c not in code_to_name]
     if missing:
         print(
-            f"Missing codes in eBird_code_to_name.txt for '{mapping_name}': {missing}",
+            f"Missing codes in {code_map_path.name} for '{mapping_name}': {missing}",
             file=sys.stderr,
         )
 

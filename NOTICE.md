@@ -49,6 +49,7 @@ them.
 | `docs/img/metrics/just_bird_refine_cases.png`, `docs/img/metrics/just_bird_refine_cases_dark.png` | CC-BY-4.0 | Spectrograms of six training clips from the Northeastern United States, Western United States and Southwestern Amazon Basin soundscape collections, with annotation boxes. Attribution [below](#training-clips-in-the-documentation-figures). |
 | `docs/img/metrics/birds_with_labels_call_labels.png`, `docs/img/metrics/birds_with_labels_call_labels_dark.png` | CC-BY-4.0 | Spectrograms of four training clips from the Northeastern United States and Western United States soundscape collections, with annotation boxes. Attribution [below](#training-clips-in-the-documentation-figures). |
 | `docs/img/metrics/birds_with_labels_example.png`, `docs/img/metrics/birds_with_labels_example_dark.png` | CC0-1.0 | Spectrogram of eight seconds of a Powdermill recording (`Recording_1_Segment_06`) from Chronister, Rhinehart, Place and Kitzes, *An annotated set of audio recordings of Eastern North American birds containing frequency, time, and species information*, https://doi.org/10.5061/dryad.d2547d81z, with its annotation boxes and BirdBox detections. |
+| `taxonomies/eBird_taxonomy_codes_2024E.json` | MIT | Copy of `birdnet_analyzer/eBird_taxonomy_codes_2024E.json` of [BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer) (Copyright (c) 2024 birdnet-team, MIT License). Species codes and names of the eBird/Clements taxonomy. Attribution [below](#ebird-taxonomy). |
 | `taxonomies/Cornell-to-AviList-mapping.json` | CC-BY-4.0 | Data derived from the AviList v2025 checklist. Attribution [below](#avilist). |
 | Soundscapes fetched by `tests/parity_audio/download.py` | Not MIT | Not part of the repository. xeno-canto recordings under the Creative Commons licenses listed in `tests/parity_audio/recordings.csv`. |
 
@@ -129,6 +130,23 @@ Cornell Lab species code are kept, reduced to the columns
 `Species_code_Cornell_Lab`, `Scientific_name` and `English_name_AviList`. Species
 codes are lowercased and deduplicated (first row wins), and a missing English
 name is replaced by the scientific name.
+
+## eBird taxonomy
+
+`taxonomies/eBird_taxonomy_codes_2024E.json` is an unchanged copy of
+`birdnet_analyzer/eBird_taxonomy_codes_2024E.json` from
+[BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer), added there
+in commit `838385cc5a8eb5afadb359ca5113b875c9897d87` (2025-05-08). BirdNET-Analyzer
+is Copyright (c) 2024 birdnet-team and licensed under the
+[MIT License](https://github.com/birdnet-team/BirdNET-Analyzer/blob/main/LICENSE).
+
+The file maps the eBird species codes of the 6,522 BirdNET V2.4 classes to
+"Genus species_Common Name" and back. The codes and names come from the eBird
+taxonomy of the Cornell Lab of Ornithology, version 2024 according to the file
+name: *The eBird/Clements Checklist of Birds of the World*, v2024.
+See [The eBird Taxonomy](https://science.ebird.org/en/use-ebird-data/the-ebird-taxonomy)
+and the [Clements Checklist](https://www.birds.cornell.edu/clementschecklist/) for the
+full citation.
 
 ## librosa
 

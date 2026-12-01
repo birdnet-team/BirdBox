@@ -9,6 +9,9 @@
 # Exit immediately if a command fails
 set -e
 
+# Run from the repository root, wherever the script is called from.
+cd "$(dirname "$0")"
+
 # Optional: activate local virtual environment if present.
 # If .venv does not exist, the script uses the current Python on PATH.
 if [ -f ".venv/bin/activate" ]; then
@@ -19,10 +22,12 @@ fi
 
 
 #### select the dataset on which inference shall be performed #####
+# Each dataset is a folder datasets/<name>/ with the audio in soundscape_data/
+# and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
+# writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
 # DATASET_NAME="Birds-With-Labels_testset"
 # DATASET_NAME="Western-US"
 # DATASET_NAME="Hawaii_testset"
-# DATASET_NAME="Northeastern-US_testset-subset"
 DATASET_NAME="Northeastern-US_testset"
 
 

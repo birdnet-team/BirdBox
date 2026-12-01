@@ -3,10 +3,21 @@
 # SPDX-License-Identifier: MIT
 #
 # Default BirdBox workflow: detect birds and evaluate against labels.
-# Same as run_pipeline.sh / run_pipeline.bat; pick your shell.
+# Same as run_pipeline.sh / run_pipeline.bat. Pick your shell.
 # Skip run_hpo.sh unless you need the advanced merge-parameter search.
 
 $ErrorActionPreference = "Stop"
+
+# Run from the repository root, wherever the script is called from.
+Push-Location $PSScriptRoot
+
+# Python errors set $LASTEXITCODE but do not stop the script by themselves.
+function Stop-Pipeline {
+    Pop-Location
+    Write-Host ""
+    Write-Host "Pipeline failed. See the error above."
+    exit 1
+}
 
 # Optional: activate local virtual environment if present.
 # If .venv is missing, script uses python from PATH.
@@ -19,10 +30,12 @@ if (Test-Path ".venv\Scripts\Activate.ps1") {
 #### select the dataset on which inference shall be performed #####
 # Just-Bird trained on the train and test splits of every regional dataset,
 # so its scores on these test sets are in-domain.
+# Each dataset is a folder datasets\<name>\ with the audio in soundscape_data\
+# and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
+# writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
 # $DATASET_NAME = "Birds-With-Labels_testset"
 # $DATASET_NAME = "Western-US"
 # $DATASET_NAME = "Hawaii_testset"
-# $DATASET_NAME = "Northeastern-US_testset-subset"
 $DATASET_NAME = "Northeastern-US_testset"
 
 
@@ -55,8 +68,8 @@ $OUTPUT_PATH = "results\Just-Bird"
 # The most important parameters are already set via the script variables.
 # But details like IoU threshold,
 # merge settings, etc. can be changed below this heading.
-# To skip entire steps (for instance the confusion matrix)
-# just uncomment the respective lines.
+# To skip entire steps (for instance the confusion matrix),
+# comment out the respective lines.
 #########################################################################
 
 
@@ -85,6 +98,7 @@ python src\inference\detect_birds.py `
     --no-merge `
     --nms-iou 0.8 `
     --num-workers 4
+if ($LASTEXITCODE -ne 0) { Stop-Pipeline }
 
 
 # Step 2: F-beta analysis on raw detections:
@@ -99,19 +113,21 @@ python src\evaluation\f_beta_score_analysis.py `
     @MERGE_FLAGS `
     --num-workers 8 `
     @SINGLE_CLS_FLAG
+if ($LASTEXITCODE -ne 0) { Stop-Pipeline }
 
 
 # Step 3: From raw detections, filter at the model's default confidence
-# (0.15 for Just-Bird, 0.2 for Birds-With-Labels; add --conf to change it) and merge.
+# (0.15 for Just-Bird, 0.21 for Birds-With-Labels, add --conf to change it) and merge.
 Write-Host "Filtering raw detections at the model's default confidence and merging for confusion matrix..."
 python src\evaluation\filter_and_merge_detections.py `
     --raw-detections "$OUTPUT_PATH" `
     --output-path "$OUTPUT_PATH" `
     --output-format all `
     @MERGE_FLAGS
+if ($LASTEXITCODE -ne 0) { Stop-Pipeline }
 
 
-# # Step 4: Run confusion matrix analysis.
+# Step 4: Run confusion matrix analysis.
 Write-Host "Running confusion matrix analysis..."
 python src\evaluation\confusion_matrix_analysis.py `
     --detections "$OUTPUT_PATH" `
@@ -119,9 +135,11 @@ python src\evaluation\confusion_matrix_analysis.py `
     --output-path "$OUTPUT_PATH\confusion_matrix_analysis" `
     --iou-threshold 0.25 `
     @SINGLE_CLS_FLAG
+if ($LASTEXITCODE -ne 0) { Stop-Pipeline }
 
 
 # Step 5: Examine results in results\ directory
 Write-Host ""
 Write-Host "All tasks completed!"
 Write-Host "Results can now be examined in the $OUTPUT_PATH directory."
+Pop-Location
