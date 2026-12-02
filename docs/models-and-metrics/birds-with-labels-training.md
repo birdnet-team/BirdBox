@@ -137,7 +137,7 @@ The previous model already knew the species and only drew the box differently. S
 So the rise of the match is mostly new box shapes. It does not show that the model names species better. Step 2 alone also covers no more of Just-Bird's boxes in the [14 soundscapes](birds-with-labels.md#fourteen-soundscapes). It covers [31% of them](#what-each-step-changes), as the previous model does. The jump comes with step 3.
 
 !!! note "What the Match Can Tell"
-    The call labels come from the call teacher, which trained on some of these clips. So the match measures agreement with the call teacher, not with people. The independent test is [Powdermill](birds-with-labels.md#performance-in-new-places), labelled by people in a new place. There F1 for finding calls at IoU 0.25 rises from 0.277 for the previous model to 0.656 for the released model, which includes step 3.
+    The call labels come from the call teacher, which trained on some of these clips. So the match measures agreement with the call teacher, not with people. The independent test is [Powdermill](birds-with-labels.md#performance-on-unseen-sites), labelled by people at an unseen site. There F1 for finding calls at IoU 0.25 rises from 0.277 for the previous model to 0.656 for the released model, which includes step 3.
 
 #### What Distillation Protects
 
@@ -256,7 +256,7 @@ The third step adds a class `bird` that every box trains, whatever its species. 
 <img src="../../img/metrics/birds_with_labels_steps.png#only-light" width="1000" alt="Just-Bird's boxes covered in 14 soundscapes, box length and the macro F1 of two species tests after each of the three training steps">
 <img src="../../img/metrics/birds_with_labels_steps_dark.png#only-dark" width="1000" alt="Just-Bird's boxes covered in 14 soundscapes, box length and the macro F1 of two species tests after each of the three training steps">
 
-- **Calls in 14 soundscapes:** the bird class brings the jump, from 31% to 76% of Just-Bird's boxes. Thirteen of them come from places outside the training data ([which ones](birds-with-labels.md#fourteen-soundscapes)). No human labels exist for them, so Just-Bird's boxes are the reference, right or wrong. Each model runs at its own threshold. Two sets with human labels are tested in [Performance in New Places](birds-with-labels.md#performance-in-new-places).
+- **Calls in 14 soundscapes:** the bird class brings the jump, from 31% to 76% of Just-Bird's boxes. Thirteen of them come from places outside the training data ([which ones](birds-with-labels.md#fourteen-soundscapes)). No human labels exist for them, so Just-Bird's boxes are the reference, right or wrong. Each model runs at its own threshold. Two sets with human labels are tested in [Performance on Unseen Sites](birds-with-labels.md#performance-on-unseen-sites).
 - **Box length:** each step makes the boxes shorter. The 1.26 s after step 2 include distillation. The released model's are as long as Just-Bird's (0.56 s on Northeastern US for both).
 - **Species:** both tests that ignore the shape of the boxes stay nearly level. By these two tests, finding and boxing calls costs almost nothing in species. The last bar of each is the released model as BirdBox ships it, with names at a species score of 0.25.
 
