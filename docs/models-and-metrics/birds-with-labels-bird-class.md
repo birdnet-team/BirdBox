@@ -70,19 +70,19 @@ Every box of the test sets was compared with the labels. A box lies on a call wh
 | :--- | ---: | ---: | ---: | ---: |
 | Five datasets | 45% | 11% | 94% | 78% |
 | Bird-Sounds-Global | 44% | 43% | 92% | 57% |
-| Powdermill (new place) | 19% | 7% | 74% | 35% |
-| Colombia and Costa Rica (new place) | 9% | 43% | 68% | 13% |
+| Powdermill (unseen site) | 19% | 7% | 74% | 35% |
+| Colombia and Costa Rica (unseen site) | 9% | 43% | 68% | 13% |
 
 - **On familiar ground a name on a labelled call can be trusted.** More than nine in ten are right.
 - **Many boxes lie off any label.** On Bird-Sounds-Global and in Colombia and Costa Rica it is 43% of the named boxes. Some may be birds that nobody labelled, others may be wrong. The labels cannot tell which.
-- **In a new place a name is a hint.** About seven in ten on a labelled call are right, and the model names far fewer boxes. It says `bird` instead, which is what the class is for.
+- **At an unseen site a name is a hint.** About seven in ten on a labelled call are right, and the model names far fewer boxes. It says `bird` instead, which is what the class is for.
 - **The guess on a `bird` box** is often right on familiar ground, less so elsewhere. The [Demo](../demo.md) shows it as *maybe*.
 - **Colombia and Costa Rica is the hardest case.** Only 29 of its 90 species are among the model's classes. Every other bird there can only be named wrongly or `bird`.
 
 The label threshold sets the balance. A lower one names more boxes and gets more of them wrong:
 
-<img src="../../img/metrics/birds_with_labels_names.png#only-light" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two new places">
-<img src="../../img/metrics/birds_with_labels_names_dark.png#only-dark" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two new places">
+<img src="../../img/metrics/birds_with_labels_names.png#only-light" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two unseen sites">
+<img src="../../img/metrics/birds_with_labels_names_dark.png#only-dark" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two unseen sites">
 
 The dashed line is the default, 0.25. It scored best on the validation splits for presence per recording (macro F1 0.591 at 0.15, 0.627 at 0.25, 0.617 at 0.35) and for bout-aware matching. `--label-conf` sets another one.
 
