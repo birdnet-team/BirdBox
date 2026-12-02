@@ -1619,10 +1619,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance-in-new-places" class="md-nav__link">
+  <a href="#performance-on-unseen-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Performance in New Places
+        Performance on Unseen Sites
       
     </span>
   </a>
@@ -2318,10 +2318,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#performance-in-new-places" class="md-nav__link">
+  <a href="#performance-on-unseen-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Performance in New Places
+        Performance on Unseen Sites
       
     </span>
   </a>
@@ -2388,7 +2388,7 @@ The model has 634 classes: the 281 species of the five datasets, the 351 Bird-So
 <p>It finds calls as <a href="../just-bird/">Just-Bird</a> does, with one tight box per call, and names each box after its species when it is sure. Otherwise the box is named <code>bird</code>. <a href="../../how-it-works/overview/#species-names">Species Names</a> explains how.</p>
 <p><img src="../../img/metrics/birds_with_labels_example.png#only-light" width="1000" alt="Eight seconds of a Powdermill recording: seven human labels, four long boxes of the previous model, and eleven call boxes of Birds-With-Labels, two of them named">
 <img src="../../img/metrics/birds_with_labels_example_dark.png#only-dark" width="1000" alt="Eight seconds of a Powdermill recording: seven human labels, four long boxes of the previous model, and eleven call boxes of Birds-With-Labels, two of them named"></p>
-<p>Eight seconds from <a href="#performance-in-new-places">Powdermill</a>, a place the model was not trained on. White boxes are named <code>bird</code>. The model boxes six of the seven labelled vocalizations, names two of them correctly and leaves the others as <code>bird</code>. It also boxes five short sounds at 5 to 8 kHz that have no label. The <a href="../birds-with-labels-training/#models-and-terms">previous model</a> draws four boxes of several seconds.</p>
+<p>Eight seconds from <a href="#performance-on-unseen-sites">Powdermill</a>, a place the model was not trained on. White boxes are named <code>bird</code>. The model boxes six of the seven labelled vocalizations, names two of them correctly and leaves the others as <code>bird</code>. It also boxes five short sounds at 5 to 8 kHz that have no label. The <a href="../birds-with-labels-training/#models-and-terms">previous model</a> draws four boxes of several seconds.</p>
 <p>More on Birds-With-Labels:</p>
 <ul>
 <li><a href="../birds-with-labels-training/">Training</a>: the three training steps and what each of them changed, training curves, and boxes per species and split.</li>
@@ -2449,7 +2449,7 @@ The model has 634 classes: the 281 species of the five datasets, the 351 Bird-So
 </ul>
 <p>The first 13 come from places outside the training data. The model draws about as many boxes, covers 76% of Just-Bird's (each by at least half of its duration), and 7% of its boxes lie elsewhere. The previous model covered 31%.</p>
 <hr />
-<h2 id="performance-in-new-places">Performance in New Places<a class="headerlink" href="#performance-in-new-places" title="Permanent link">&para;</a></h2>
+<h2 id="performance-on-unseen-sites">Performance on Unseen Sites<a class="headerlink" href="#performance-on-unseen-sites" title="Permanent link">&para;</a></h2>
 <p>Two sets with human boxes come from none of the training sources. They show how the model does in places it was not trained on:</p>
 <ul>
 <li><strong>Powdermill</strong>, Pennsylvania (<a href="https://doi.org/10.5061/dryad.d2547d81z" rel="noopener noreferrer" target="_blank">Chronister et al.</a>): 6.4 hours of morning recordings with 16,052 boxes. 40 of its 48 species are among the model's classes.</li>

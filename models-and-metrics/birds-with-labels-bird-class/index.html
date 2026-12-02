@@ -2455,14 +2455,14 @@
 <td style="text-align: right;">57%</td>
 </tr>
 <tr>
-<td style="text-align: left;">Powdermill (new place)</td>
+<td style="text-align: left;">Powdermill (unseen site)</td>
 <td style="text-align: right;">19%</td>
 <td style="text-align: right;">7%</td>
 <td style="text-align: right;">74%</td>
 <td style="text-align: right;">35%</td>
 </tr>
 <tr>
-<td style="text-align: left;">Colombia and Costa Rica (new place)</td>
+<td style="text-align: left;">Colombia and Costa Rica (unseen site)</td>
 <td style="text-align: right;">9%</td>
 <td style="text-align: right;">43%</td>
 <td style="text-align: right;">68%</td>
@@ -2473,13 +2473,13 @@
 <ul>
 <li><strong>On familiar ground a name on a labelled call can be trusted.</strong> More than nine in ten are right.</li>
 <li><strong>Many boxes lie off any label.</strong> On Bird-Sounds-Global and in Colombia and Costa Rica it is 43% of the named boxes. Some may be birds that nobody labelled, others may be wrong. The labels cannot tell which.</li>
-<li><strong>In a new place a name is a hint.</strong> About seven in ten on a labelled call are right, and the model names far fewer boxes. It says <code>bird</code> instead, which is what the class is for.</li>
+<li><strong>At an unseen site a name is a hint.</strong> About seven in ten on a labelled call are right, and the model names far fewer boxes. It says <code>bird</code> instead, which is what the class is for.</li>
 <li><strong>The guess on a <code>bird</code> box</strong> is often right on familiar ground, less so elsewhere. The <a href="../../demo/">Demo</a> shows it as <em>maybe</em>.</li>
 <li><strong>Colombia and Costa Rica is the hardest case.</strong> Only 29 of its 90 species are among the model's classes. Every other bird there can only be named wrongly or <code>bird</code>.</li>
 </ul>
 <p>The label threshold sets the balance. A lower one names more boxes and gets more of them wrong:</p>
-<p><img src="../../img/metrics/birds_with_labels_names.png#only-light" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two new places">
-<img src="../../img/metrics/birds_with_labels_names_dark.png#only-dark" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two new places"></p>
+<p><img src="../../img/metrics/birds_with_labels_names.png#only-light" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two unseen sites">
+<img src="../../img/metrics/birds_with_labels_names_dark.png#only-dark" width="1000" alt="Share of boxes that get a name and share of named boxes on a labelled call that are right against the label threshold, on two test sets and two unseen sites"></p>
 <p>The dashed line is the default, 0.25. It scored best on the validation splits for presence per recording (macro F1 0.591 at 0.15, 0.627 at 0.25, 0.617 at 0.35) and for bout-aware matching. <code>--label-conf</code> sets another one.</p>
 <div class="admonition tip">
 <p class="admonition-title">When names matter most</p>
