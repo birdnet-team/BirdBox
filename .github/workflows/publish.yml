@@ -34,6 +34,12 @@ jobs:
           python -m build
           python -m twine check --strict dist/*
 
+      - name: CITATION.cff has the package version
+        run: |
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/__init__.py)
+          CITED=$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' CITATION.cff)
+          test "${CITED}" = "${VERSION}" || { echo "::error::CITATION.cff has ${CITED}, src/__init__.py has ${VERSION}"; exit 1; }
+
       - name: Release tag matches the package version
         if: github.event_name == 'release'
         run: |
