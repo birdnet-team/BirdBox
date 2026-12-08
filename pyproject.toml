@@ -8,9 +8,13 @@
 #   python -m build                      -> dist/birdbox-<version>.tar.gz and .whl
 #   pip install dist/birdbox-<version>-py3-none-any.whl
 #
-# Versions are ranges, not the exact pins of requirements.txt (that file stays the lock
-# file of the documented install). librosa and matplotlib stay within the minor versions
-# of requirements.txt: both shape the spectrogram images the models were trained on.
+# requirements.txt stays the lock file of the documented install. Here, the libraries that
+# shape the results are held to the versions the models and the docs' metrics were made
+# with (requirements.txt, install.py): librosa and matplotlib render the spectrogram
+# images, opencv-python, torch and torchvision run Ultralytics' preprocessing and the
+# network, numpy all of it. Without these bounds a fresh pip install resolved torch 2.15,
+# torchvision 0.29, numpy 2.5 and opencv 5.1 (8 Dec 2026), a set nobody had tested. The
+# other libraries are ranges.
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -22,7 +26,10 @@ dynamic = ["version"]
 description = "Bird call detection in time and frequency on spectrograms, with evaluation tools"
 readme = "PYPI_README.md"
 requires-python = ">=3.12,<3.13"
-license = "MIT AND CC-BY-4.0"
+# MIT: BirdBox's code. ISC: mel_filterbank() in inference/onnx_export.py, adapted from
+# librosa. CC-BY-4.0: data/Cornell-to-AviList-mapping.json. Notices: NOTICE.md.
+# Ultralytics (AGPL-3.0) is a dependency, not part of the package; see NOTICE.md.
+license = "MIT AND ISC AND CC-BY-4.0"
 license-files = ["LICENSE", "LICENSE-AGPL-3.0", "NOTICE.md"]
 authors = [{ name = "BirdNET-Team" }]
 keywords = ["bioacoustics", "bird", "sound event detection", "spectrogram", "YOLO", "BirdNET"]
@@ -36,7 +43,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "numpy>=2.0,<3",
+    "numpy>=2.0.2,<2.1",
     "pandas>=2.2,<3",
     "scipy>=1.13",
     "librosa>=0.11,<0.12",
@@ -44,19 +51,26 @@ dependencies = [
     "matplotlib>=3.10,<3.11",
     "seaborn>=0.13",
     "tqdm>=4.66",
+    "opencv-python>=4.13,<4.14",
+    # torch and torchvision as install.py installs them (pip takes the build of the PyTorch
+    # index if one is installed first, e.g. 2.5.1+cu118)
+    "torch>=2.5.1,<2.6",
+    "torchvision>=0.20.1,<0.21",
     # exact, as in requirements.txt: Ultralytics 8.4.230 moves confidences by up to 0.0013
     "ultralytics==8.4.84",
 ]
 
 [project.optional-dependencies]
+# The runtimes in the minor versions of requirements.txt and model_format_requirements/.
 # .onnx models (CPU). For a GPU, install onnxruntime-gpu instead, or use install.py.
-onnx = ["onnx>=1.17", "onnxruntime>=1.20"]
+onnx = ["onnx>=1.22,<1.23", "onnxruntime>=1.27,<1.28"]
 # .tflite models
-tflite = ["ai-edge-litert>=2.1"]
-# .engine models: a TensorRT engine only loads in the TensorRT version that built it
+tflite = ["ai-edge-litert>=2.1.5,<2.2"]
+# .engine models (NVIDIA, proprietary license): an engine only loads in the TensorRT
+# version that built it
 engine = ["tensorrt-cu12==11.1.0.106"]
 # src/inference/onnx_export.py (the demo's audio-to-detections graph)
-export = ["onnx>=1.17", "onnxslim>=0.1.90", "onnxruntime>=1.20"]
+export = ["onnx>=1.22,<1.23", "onnxslim>=0.1.94,<0.2", "onnxruntime>=1.27,<1.28"]
 
 [project.scripts]
 birdbox-detect = "birdbox.inference.detect_birds:main"

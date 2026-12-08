@@ -40,12 +40,33 @@ jobs:
           VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/__init__.py)
           test "${GITHUB_REF_NAME}" = "v${VERSION}" || { echo "tag ${GITHUB_REF_NAME} != v${VERSION}"; exit 1; }
 
-      - name: Smoke test of the wheel
+      - name: Install the wheel in a clean environment
         run: |
           python -m venv /tmp/venv
+          # CPU build of the pinned PyTorch, so the runner does not download the CUDA libraries
+          /tmp/venv/bin/pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
           /tmp/venv/bin/pip install dist/*.whl
-          /tmp/venv/bin/birdbox-detect --help > /dev/null
+          /tmp/venv/bin/pip check
           /tmp/venv/bin/python -c "import birdbox, birdbox.inference, birdbox.evaluation; print(birdbox.__version__)"
+          for c in birdbox-detect birdbox-filter-and-merge birdbox-f-beta birdbox-confusion-matrix birdbox-hyperopt-merge; do
+            /tmp/venv/bin/$c --help > /dev/null
+          done
+
+      - name: Detection with the installed package equals the repository script
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics
+        run: |
+          # Just-Bird of the latest release (tests/test.wav, a 5 min soundscape, on the CPU)
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern Just-Bird_fp32.pt --dir /tmp/models
+          ARGS="--audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-format all --num-workers 2"
+          /tmp/venv/bin/birdbox-detect $ARGS --output-path /tmp/out_package
+          /tmp/venv/bin/python src/inference/detect_birds.py $ARGS --output-path /tmp/out_repo
+          for f in simplified.csv raven_selection_table.txt xeno-canto-annota.json; do
+            cmp /tmp/out_package/$f /tmp/out_repo/$f
+          done
+          test "$(wc -l < /tmp/out_package/simplified.csv)" -gt 1
+          echo "detections: $(($(wc -l < /tmp/out_package/simplified.csv) - 1)), identical"
 
       - uses: actions/upload-artifact@v4
         with:

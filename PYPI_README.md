@@ -14,14 +14,17 @@ Documentation, interactive demo, model metrics and the full CLI reference:
 pip install birdbox
 ```
 
-BirdBox needs Python 3.12. pip installs PyTorch from PyPI: on Linux with CUDA, on macOS
-and Windows for the CPU. For a specific CUDA version or for the `.onnx`, `.tflite` and
-`.engine` model formats, install PyTorch first (see
-[Installation](https://birdnet-team.github.io/BirdBox/installation/)) or use the extras:
+BirdBox needs Python 3.12. It uses PyTorch 2.5.1, the version its models were tested with.
+pip installs it from PyPI: on Linux with CUDA 12.4, on macOS and Windows for the CPU. For
+another CUDA build, install `torch==2.5.1` and `torchvision==0.20.1` from the
+[PyTorch index](https://pytorch.org/get-started/previous-versions/) first. The `.onnx`,
+`.tflite` and `.engine` model formats need extras (see
+[Installation](https://birdnet-team.github.io/BirdBox/installation/)):
 
 ```bash
 pip install "birdbox[onnx]"     # .onnx models with ONNX Runtime (CPU)
 pip install "birdbox[tflite]"   # .tflite models with LiteRT
+pip install "birdbox[engine]"   # .engine models with TensorRT (NVIDIA; proprietary license)
 ```
 
 ## Models
@@ -52,8 +55,9 @@ The evaluation commands are `birdbox-f-beta`, `birdbox-confusion-matrix`,
 
 ## License
 
-BirdBox's own code is MIT. It runs on Ultralytics YOLO, which is AGPL-3.0, and the BirdBox
-model weights are AGPL-3.0, so using BirdBox with Ultralytics or the weights falls under
-AGPL-3.0. The bundled Cornell-to-AviList species mapping is CC-BY-4.0. Details: `NOTICE.md`
-in the package's license files and in the
+BirdBox's own code is MIT; one function, adapted from librosa, is ISC. It runs on
+Ultralytics YOLO, which is AGPL-3.0, and the BirdBox model weights are AGPL-3.0, so using
+BirdBox with Ultralytics or the weights falls under AGPL-3.0. The bundled
+Cornell-to-AviList species mapping is CC-BY-4.0. Details: `NOTICE.md` in the package's
+license files and in the
 [repository](https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md).
