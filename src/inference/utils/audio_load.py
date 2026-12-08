@@ -17,12 +17,16 @@ def load_audio_signal(audio_path: str) -> Tuple[np.ndarray, int]:
     Tries soundfile first, then librosa. Raises Exception if both fail.
     """
     try:
+        # (frames, channels) for multi-channel files
         audio, sr = sf.read(audio_path, dtype="float32")
+        if audio.ndim > 1:
+            audio = np.mean(audio, axis=1)
     except Exception as sf_error:
         try:
             import librosa
 
-            audio, sr = librosa.load(audio_path, sr=None, mono=False, dtype=np.float32)
+            # librosa returns (channels, frames); let it average the channels
+            audio, sr = librosa.load(audio_path, sr=None, mono=True, dtype=np.float32)
         except Exception as librosa_error:
             raise Exception(
                 f"Failed to load audio file with both methods:\n"
@@ -31,8 +35,5 @@ def load_audio_signal(audio_path: str) -> Tuple[np.ndarray, int]:
                 f"File may be corrupted or in an unsupported format.\n"
                 f"Try re-encoding: ffmpeg -i {audio_path} -c:a flac output.flac"
             )
-
-    if len(audio.shape) > 1:
-        audio = np.mean(audio, axis=1)
 
     return audio, sr
