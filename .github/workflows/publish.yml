@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2026 BirdNET-Team
+# SPDX-License-Identifier: MIT
+#
+# Build the `birdbox` package and publish it with PyPI trusted publishing (no API token).
+#   - Run by hand (Actions -> publish -> Run workflow): build, check, upload to TestPyPI.
+#   - A published GitHub release: build, check, upload to PyPI.
+# One-time setup on test.pypi.org and pypi.org: add a trusted publisher for
+# birdnet-team/BirdBox, workflow publish.yml, environment testpypi / pypi. In the repository
+# settings, create the environments testpypi and pypi (pypi with required reviewers).
+# The release tag must match the version in src/__init__.py (v2.2.1 -> 2.2.1).
+name: publish
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Release tag matches the package version
+        if: github.event_name == 'release'
+        run: |
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/__init__.py)
+          test "${GITHUB_REF_NAME}" = "v${VERSION}" || { echo "tag ${GITHUB_REF_NAME} != v${VERSION}"; exit 1; }
+
+      - name: Smoke test of the wheel
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install dist/*.whl
+          /tmp/venv/bin/birdbox-detect --help > /dev/null
+          /tmp/venv/bin/python -c "import birdbox, birdbox.inference, birdbox.evaluation; print(birdbox.__version__)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

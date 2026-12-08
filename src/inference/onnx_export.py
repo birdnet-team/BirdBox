@@ -108,13 +108,18 @@ from torch import nn
 if TYPE_CHECKING:
     import onnx
 
-# Add parent directory to path to import config (same approach as detect_birds.py)
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-import config
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from .. import config
+else:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import config
 
 try:
-    from inference.utils import bird_labels
+    from .utils import bird_labels
 except ImportError:
     from utils import bird_labels
 
@@ -2522,7 +2527,7 @@ Examples:
         network = network.half()
 
     try:
-        from inference.detect_birds import (
+        from .detect_birds import (
             resolve_conf, resolve_freq_iou_threshold, resolve_merge_method, resolve_phrase_gap,
         )
     except ImportError:

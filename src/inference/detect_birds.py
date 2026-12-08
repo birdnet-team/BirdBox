@@ -41,8 +41,12 @@ except ImportError:
     except ImportError:
         HAS_MSVCRT = False
 
-# Add parent directory to path to import config
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if not _IN_BIRDBOX_PACKAGE:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Spawn workers re-import this file as __mp_main__ when the CLI is the
 # program entry point. Skip torch/YOLO so render processes stay CPU-only.
@@ -53,7 +57,7 @@ _IS_SPAWN_BOOTSTRAP = (
 
 if _IS_SPAWN_BOOTSTRAP:
     try:
-        from inference.utils.thread_limits import apply_worker_thread_limits
+        from .utils.thread_limits import apply_worker_thread_limits
     except ImportError:
         from utils.thread_limits import apply_worker_thread_limits
     apply_worker_thread_limits(1)
@@ -64,7 +68,7 @@ import librosa
 from tqdm import tqdm
 
 try:
-    from inference.utils.spectrogram_render import (
+    from .utils.spectrogram_render import (
         render_spectrogram_image,
         render_spectrogram_worker,
     )
@@ -75,20 +79,23 @@ except ImportError:
     )
 
 if not _IS_SPAWN_BOOTSTRAP:
-    import config
+    if _IN_BIRDBOX_PACKAGE:
+        from .. import config
+    else:
+        import config
 
     try:
-        from inference.utils import log_floor
-        from inference.utils.audio_load import load_audio_signal
-        from inference.utils.file_preprocess import preprocess_audio_file_worker
-        from inference.utils.thread_limits import (
+        from .utils import log_floor
+        from .utils.audio_load import load_audio_signal
+        from .utils.file_preprocess import preprocess_audio_file_worker
+        from .utils.thread_limits import (
             apply_worker_thread_limits,
             configure_parent_inference_threads,
         )
-        from inference.utils.raven_export import save_raven_tables
-        from inference.utils import bird_labels
-        from inference.utils.xeno_canto_export import build_xeno_canto_json
-        from inference.utils.yolo_loading import (
+        from .utils.raven_export import save_raven_tables
+        from .utils import bird_labels
+        from .utils.xeno_canto_export import build_xeno_canto_json
+        from .utils.yolo_loading import (
             load_yolo,
             prepare_yolo_for_model,
             yolo_predict_kwargs,
@@ -97,7 +104,7 @@ if not _IS_SPAWN_BOOTSTRAP:
             is_tflite_model,
             onnx_static_batch,
         )
-        from inference.utils.output_paths import (
+        from .utils.output_paths import (
             algorithm_metadata_json_path,
             format_output_path,
             ensure_output_directory,

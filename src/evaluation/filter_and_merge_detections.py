@@ -22,28 +22,51 @@ from pathlib import Path
 from typing import List, Dict, Optional
 import csv
 
-# Add parent directory to path to import config
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from inference.detect_birds import (
-    describe_merge_settings,
-    file_ends_from_raw,
-    merge_detections,
-    resolve_conf,
-    resolve_merge_settings,
-)
-from inference.utils.output_paths import (
-    DEFAULT_RESULTS_DIR,
-    format_output_path,
-    ensure_output_directory,
-    is_default_results_path,
-    resolve_format_path,
-    resolve_raw_detections_json,
-    resolve_results_directory,
-)
-from inference.utils.raven_export import save_raven_tables
-from inference.utils.xeno_canto_export import build_xeno_canto_json
-import config
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from ..inference.detect_birds import (
+        describe_merge_settings,
+        file_ends_from_raw,
+        merge_detections,
+        resolve_conf,
+        resolve_merge_settings,
+    )
+    from ..inference.utils.output_paths import (
+        DEFAULT_RESULTS_DIR,
+        format_output_path,
+        ensure_output_directory,
+        is_default_results_path,
+        resolve_format_path,
+        resolve_raw_detections_json,
+        resolve_results_directory,
+    )
+    from ..inference.utils.raven_export import save_raven_tables
+    from ..inference.utils.xeno_canto_export import build_xeno_canto_json
+    from .. import config
+else:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from inference.detect_birds import (
+        describe_merge_settings,
+        file_ends_from_raw,
+        merge_detections,
+        resolve_conf,
+        resolve_merge_settings,
+    )
+    from inference.utils.output_paths import (
+        DEFAULT_RESULTS_DIR,
+        format_output_path,
+        ensure_output_directory,
+        is_default_results_path,
+        resolve_format_path,
+        resolve_raw_detections_json,
+        resolve_results_directory,
+    )
+    from inference.utils.raven_export import save_raven_tables
+    from inference.utils.xeno_canto_export import build_xeno_canto_json
+    import config
 
 
 class DetectionFilter:

@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Dict
 
 try:
-    from inference.utils.thread_limits import apply_worker_thread_limits
+    from .thread_limits import apply_worker_thread_limits
 except ImportError:
     from utils.thread_limits import apply_worker_thread_limits
 
