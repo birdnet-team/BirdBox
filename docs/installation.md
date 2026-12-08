@@ -130,7 +130,13 @@ To use BirdBox as a library or from the command line without the repository, ins
 pip install birdbox
 ```
 
-The package holds the libraries that shape the results to the versions of this install: PyTorch 2.5.1, torchvision 0.20.1, numpy 2.0, OpenCV 4.13, librosa 0.11, matplotlib 3.10 and Ultralytics 8.4.84. pip installs PyTorch from PyPI: with CUDA 12.4 on Linux, for the CPU on macOS and Windows. For another CUDA build, install `torch==2.5.1` and `torchvision==0.20.1` from the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" } first, then BirdBox. The other model formats come as extras: `pip install "birdbox[onnx]"`, `"birdbox[tflite]"` or `"birdbox[engine]"`.
+A plain install takes the newest libraries that fit. To get the versions the models and the metrics in these docs were made with (PyTorch 2.5.1, torchvision 0.20.1, numpy 2.0.2, OpenCV 4.13, librosa 0.11, matplotlib 3.10, Ultralytics 8.4.84, as in this install), add the extra `repro`:
+
+```bash
+pip install "birdbox[repro]"
+```
+
+pip installs PyTorch from PyPI: with CUDA on Linux, for the CPU on macOS and Windows. For another CUDA build, install it first from the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" } (with `repro`: `torch==2.5.1` and `torchvision==0.20.1`), then BirdBox. The other model formats come as extras: `pip install "birdbox[onnx]"`, `"birdbox[tflite]"` or `"birdbox[engine]"`.
 
 The package has the commands `birdbox-detect`, `birdbox-filter-and-merge`, `birdbox-f-beta`, `birdbox-confusion-matrix` and `birdbox-hyperopt-merge`. They take the same options as the scripts in `src/` (`birdbox-detect` is `src/inference/detect_birds.py`). In Python, import from `birdbox.inference` and `birdbox.evaluation`. The models are not part of the package; [download them](#model-download) as for the repository install. The pipeline scripts (`run_pipeline.sh` and its variants) need the repository.
 
