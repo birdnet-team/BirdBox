@@ -16,7 +16,7 @@ import os
 import re
 import subprocess
 import sys
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 DOCS_URL = "https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-driver"
 
@@ -26,22 +26,40 @@ DOCS_URL = "https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-
 _REPRO_TORCH = "2.5.1"
 _REPRO_TORCHVISION = "0.20.1"
 
+# Blackwell GPUs (RTX 50 series, compute capability 10.0 and 12.0) need
+# PyTorch 2.7 or newer built for CUDA 12.8 or newer; PyTorch 2.5.1 has no
+# kernels for them.
+_BLACKWELL_CAPABILITY = 10.0
+_BLACKWELL_MIN_CUDA = (12, 8)
+
 _reported = False
 
 
-def nvidia_driver() -> Optional[Tuple[str, Optional[Tuple[int, int]]]]:
-    """Return (driver version, highest CUDA version the driver supports), or None without an NVIDIA GPU."""
+def _nvidia_smi(*args: str) -> str:
     try:
-        out = subprocess.run(
-            ["nvidia-smi"], capture_output=True, text=True, timeout=10, check=False
+        return subprocess.run(
+            ["nvidia-smi", *args], capture_output=True, text=True, timeout=10, check=False
         ).stdout
     except (OSError, subprocess.SubprocessError):
-        return None
+        return ""
+
+
+def nvidia_driver() -> Optional[Tuple[str, Optional[Tuple[int, int]], List[float]]]:
+    """Return (driver version, highest CUDA version the driver supports, compute
+    capabilities of the GPUs), or None without an NVIDIA GPU."""
+    out = _nvidia_smi()
     driver = re.search(r"Driver Version:\s*([\d.]+)", out)
     if not driver:
         return None
     cuda = re.search(r"CUDA Version:\s*(\d+)\.(\d+)", out)
-    return driver.group(1), (int(cuda.group(1)), int(cuda.group(2))) if cuda else None
+    capabilities = []
+    for line in _nvidia_smi("--query-gpu=compute_cap", "--format=csv,noheader").splitlines():
+        try:
+            capabilities.append(float(line.strip()))
+        except ValueError:
+            pass  # older drivers do not know compute_cap
+    driver_cuda = (int(cuda.group(1)), int(cuda.group(2))) if cuda else None
+    return driver.group(1), driver_cuda, capabilities
 
 
 def _cuda_hidden() -> bool:
@@ -50,7 +68,16 @@ def _cuda_hidden() -> bool:
     return value is not None and value.strip() in ("", "-1")
 
 
-def _install_command(driver_cuda: Tuple[int, int]) -> Optional[str]:
+def _install_command(driver_cuda: Tuple[int, int], blackwell: bool) -> Optional[str]:
+    if blackwell:
+        if driver_cuda < _BLACKWELL_MIN_CUDA:
+            return None
+        # The newest PyTorch with a CUDA 12.8 build. Uninstall first: the
+        # installed PyTorch may be newer and would otherwise be kept.
+        return (
+            "pip uninstall -y torch torchvision\n"
+            "    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128"
+        )
     if driver_cuda >= (12, 0):
         tag = "cu124"
     elif driver_cuda >= (11, 0):
@@ -76,7 +103,8 @@ def gpu_unused_message() -> Optional[str]:
     info = nvidia_driver()
     if info is None:
         return None
-    driver, driver_cuda = info
+    driver, driver_cuda, capabilities = info
+    blackwell = any(c >= _BLACKWELL_CAPABILITY for c in capabilities)
 
     build = torch.version.cuda
     lines = [
@@ -89,7 +117,7 @@ def gpu_unused_message() -> Optional[str]:
     else:
         lines.append(f"  NVIDIA driver {driver} {supports}; this PyTorch is built for CUDA {build}.")
 
-    command = _install_command(driver_cuda) if driver_cuda else None
+    command = _install_command(driver_cuda, blackwell) if driver_cuda else None
     build_major = int(build.split(".")[0]) if build else None
     if build_major is not None and driver_cuda and build_major <= driver_cuda[0]:
         # The build should run with this driver: something else is wrong.
@@ -103,7 +131,18 @@ def gpu_unused_message() -> Optional[str]:
         else:
             lines.append("  To use the GPU, install a PyTorch build with CUDA:")
         lines.append(f"    {command}")
-        lines.append(f"  (PyTorch {_REPRO_TORCH} is the version of birdbox[repro].)")
+        if blackwell:
+            lines.append(
+                "  (This GPU needs PyTorch 2.7 or newer for CUDA 12.8 or newer; "
+                f"PyTorch {_REPRO_TORCH} of birdbox[repro] cannot use it.)"
+            )
+        else:
+            lines.append(f"  (PyTorch {_REPRO_TORCH} is the version of birdbox[repro].)")
+    elif blackwell:
+        lines.append(
+            "  This GPU needs PyTorch 2.7 or newer for CUDA 12.8 or newer, and with it "
+            "an NVIDIA driver for CUDA 12.8 or newer (570 or newer). Update the NVIDIA driver."
+        )
     else:
         lines.append("  To use the GPU, update the NVIDIA driver.")
     lines.append(f"  More: {DOCS_URL}")

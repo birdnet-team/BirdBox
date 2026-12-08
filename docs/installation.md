@@ -159,7 +159,7 @@ A PyTorch build for CUDA 12 runs with every driver for CUDA 12.0 or newer (525 o
     uv pip install birdbox --torch-backend=auto
     ```
 
-- **On Linux, install `birdbox[repro]`.** It brings PyTorch 2.5.1 for CUDA 12.4.
+- **On Linux, install `birdbox[repro]`.** It brings PyTorch 2.5.1 for CUDA 12.4. Not for RTX 50 series GPUs, see below.
 - **Install PyTorch from the PyTorch index first**, then BirdBox. For example, the versions of `repro` for CUDA 12.4, on Linux and Windows:
 
     ```bash
@@ -168,6 +168,13 @@ A PyTorch build for CUDA 12 runs with every driver for CUDA 12.0 or newer (525 o
     ```
 
     For a driver for CUDA 11, replace `cu124` with `cu118`. Other builds are listed on the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" }.
+
+**RTX 50 series and other Blackwell GPUs** (compute capability 10.0 or 12.0, see `nvidia-smi --query-gpu=name,compute_cap --format=csv`) need PyTorch 2.7 or newer, built for CUDA 12.8 or newer, and a driver for CUDA 12.8 or newer (570 or newer). PyTorch 2.5.1, as in `birdbox[repro]`, the example above and `install.py`, cannot use them. With uv, `--torch-backend=auto` takes a fitting build. With pip, replace the installed PyTorch with the newest build for CUDA 12.8:
+
+```bash
+pip uninstall -y torch torchvision
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+```
 
 ---
 
