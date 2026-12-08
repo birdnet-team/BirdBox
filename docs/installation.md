@@ -136,9 +136,38 @@ A plain install takes the newest libraries that fit. To get the versions the mod
 pip install "birdbox[repro]"
 ```
 
-pip installs PyTorch from PyPI: with CUDA on Linux, for the CPU on macOS and Windows. For another CUDA build, install it first from the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" } (with `repro`: `torch==2.5.1` and `torchvision==0.20.1`), then BirdBox. The other model formats come as extras: `pip install "birdbox[onnx]"`, `"birdbox[tflite]"` or `"birdbox[engine]"`.
+For the GPU, PyTorch must fit the NVIDIA driver, see [GPU and NVIDIA Driver](#gpu-and-nvidia-driver). The other model formats come as extras: `pip install "birdbox[onnx]"`, `"birdbox[tflite]"` or `"birdbox[engine]"`.
 
 The package has the commands `birdbox-detect`, `birdbox-filter-and-merge`, `birdbox-f-beta`, `birdbox-confusion-matrix` and `birdbox-hyperopt-merge`. They take the same options as the scripts in `src/` (`birdbox-detect` is `src/inference/detect_birds.py`). In Python, import from `birdbox.inference` and `birdbox.evaluation`, see [API Setup](api/api-type.md#setup). The models are not part of the package; [download them](#model-download) as for the repository install. The pipeline scripts (`run_pipeline.sh` and its variants) need the repository.
+
+### GPU and NVIDIA Driver
+
+pip installs PyTorch from PyPI. On macOS and Windows, that build runs on the CPU only. On Linux it uses CUDA, and a plain install brings a recent CUDA version: in December 2026 PyTorch for CUDA 13, which needs an NVIDIA driver for CUDA 13 (580 or newer).
+
+If an NVIDIA GPU is present but PyTorch cannot use it, BirdBox runs on the CPU and prints the driver it found and what to install. To check it yourself:
+
+```bash
+nvidia-smi   # "CUDA Version" in the header: the newest CUDA version the driver supports
+python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+A PyTorch build for CUDA 12 runs with every driver for CUDA 12.0 or newer (525 or newer), a build for CUDA 11 with every driver for CUDA 11. To get a build that fits the driver, update the driver, or:
+
+- **Let uv choose.** The installer [uv](https://docs.astral.sh/uv/){ target="_blank" rel="noopener noreferrer" } reads the driver and takes the PyTorch build for it:
+
+    ```bash
+    uv pip install birdbox --torch-backend=auto
+    ```
+
+- **On Linux, install `birdbox[repro]`.** It brings PyTorch 2.5.1 for CUDA 12.4.
+- **Install PyTorch from the PyTorch index first**, then BirdBox. For example, the versions of `repro` for CUDA 12.4, on Linux and Windows:
+
+    ```bash
+    pip install torch==2.5.1+cu124 torchvision==0.20.1+cu124 --index-url https://download.pytorch.org/whl/cu124
+    pip install birdbox
+    ```
+
+    For a driver for CUDA 11, replace `cu124` with `cu118`. Other builds are listed on the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" }.
 
 ---
 

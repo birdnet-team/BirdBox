@@ -110,6 +110,7 @@ if not _IS_SPAWN_BOOTSTRAP:
         from .utils.raven_export import save_raven_tables
         from .utils import bird_labels
         from .utils.xeno_canto_export import build_xeno_canto_json
+        from .utils.gpu_check import report_unused_gpu
         from .utils.yolo_loading import (
             load_yolo,
             prepare_yolo_for_model,
@@ -141,6 +142,7 @@ if not _IS_SPAWN_BOOTSTRAP:
         from utils.raven_export import save_raven_tables
         from utils import bird_labels
         from utils.xeno_canto_export import build_xeno_canto_json
+        from utils.gpu_check import report_unused_gpu
         from utils.yolo_loading import (
             load_yolo,
             prepare_yolo_for_model,
@@ -789,6 +791,8 @@ class BirdCallDetector:
         self._yolo_device = prepare_yolo_for_model(model_path)
         configure_parent_inference_threads(num_workers, self._yolo_device)
         self.model = load_yolo(model_path)
+        if not (is_tflite_model(model_path) or is_engine_model(model_path)):
+            report_unused_gpu()  # says why a present NVIDIA GPU is not used
         self.model_path = str(model_path)
         conf_threshold = resolve_conf(species_mapping, conf_threshold)
         self.conf_threshold = conf_threshold

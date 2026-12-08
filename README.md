@@ -31,7 +31,7 @@ Then download a model, for example `Just-Bird_fp32.pt` from the [latest release]
 birdbox-detect --audio recording.wav --model Just-Bird_fp32.pt --species-mapping Just-Bird
 ```
 
-For another CUDA build of PyTorch, the other model formats and the pipeline scripts, see [Installation](https://birdnet-team.github.io/BirdBox/installation/).
+If an NVIDIA GPU is not used, see [GPU and NVIDIA Driver](https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-driver): PyTorch must fit the driver, and `uv pip install birdbox --torch-backend=auto` picks the build for it. For the other model formats and the pipeline scripts, see [Installation](https://birdnet-team.github.io/BirdBox/installation/).
 
 ## Quick Links
 
