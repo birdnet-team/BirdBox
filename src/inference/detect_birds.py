@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import List, Dict, Tuple, Callable, Optional
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor, Future, wait, FIRST_COMPLETED
+from concurrent.futures.process import BrokenProcessPool
 
 # Try to import file locking (Unix/Linux)
 try:
@@ -53,6 +54,20 @@ if not _IN_BIRDBOX_PACKAGE:
 _IS_SPAWN_BOOTSTRAP = (
     __name__ == "__mp_main__"
     or multiprocessing.current_process().name != "MainProcess"
+)
+
+# With num_workers > 1 the workers start by spawn and run the top-level code of
+# the caller's script again. A script without `if __name__ == "__main__":` then
+# creates a detector inside a worker; these messages say how to fix it.
+_MAIN_GUARD_HINT = (
+    "With num_workers > 1, BirdBox starts its worker processes by spawn, and each "
+    "worker runs the top-level code of your script again. Put the code that creates "
+    "and runs BirdCallDetector under `if __name__ == \"__main__\":`, or use num_workers=1."
+)
+_SPAWN_WORKER_ERROR = "BirdCallDetector was created in a spawned worker process. " + _MAIN_GUARD_HINT
+_BROKEN_POOL_ERROR = (
+    "A BirdBox worker process stopped. " + _MAIN_GUARD_HINT
+    + " If your script has that guard, the worker may have run out of memory: try fewer num_workers."
 )
 
 if _IS_SPAWN_BOOTSTRAP:
@@ -768,6 +783,8 @@ class BirdCallDetector:
                 top species when that species' score reaches this, and "bird"
                 otherwise. None uses bird_labels.DEFAULT_LABEL_CONF.
         """
+        if _IS_SPAWN_BOOTSTRAP:
+            raise RuntimeError(_SPAWN_WORKER_ERROR)
         self.verbose = verbose
         self._yolo_device = prepare_yolo_for_model(model_path)
         configure_parent_inference_threads(num_workers, self._yolo_device)
@@ -1672,6 +1689,8 @@ class BirdCallDetector:
             else:
                 # Multiple files - use new batch processing
                 return self.detect_multiple_files(audio_files, output_path, output_formats, no_merge=no_merge)
+        except BrokenProcessPool as e:
+            raise RuntimeError(_BROKEN_POOL_ERROR) from e
         finally:
             self._close_render_pool()
     

@@ -7,7 +7,7 @@ Compute a confusion matrix comparing filtered detection results against ground t
 ## Import
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 ```
 
 ---
@@ -183,7 +183,7 @@ Rows are the **predicted class**, columns are the **true (annotated) class**.
 ### Species Confusion Matrix (Birds-With-Labels)
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 analyzer = ConfusionMatrixAnalyzer(iou_threshold=0.25)
 
@@ -200,7 +200,7 @@ print(matrix)
 ### Strict 2D IoU Matching
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 analyzer = ConfusionMatrixAnalyzer(
     iou_threshold=0.5,
@@ -217,7 +217,7 @@ matrix, species = analyzer.analyze(
 ### 1D IoU (Time Only)
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 analyzer = ConfusionMatrixAnalyzer(
     iou_threshold=0.5,
@@ -234,7 +234,7 @@ matrix, species = analyzer.analyze(
 ### Without Background Class
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 analyzer = ConfusionMatrixAnalyzer(include_background=False)
 
@@ -248,7 +248,7 @@ matrix, species = analyzer.analyze(
 ### Binary Bird Detection (Just-Bird)
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 analyzer = ConfusionMatrixAnalyzer(
     single_cls=True,
@@ -265,7 +265,7 @@ matrix, species = analyzer.analyze(
 ### Load, Compute, and Inspect in Code
 
 ```python
-from evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
+from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 import numpy as np
 
 analyzer = ConfusionMatrixAnalyzer(iou_threshold=0.25)

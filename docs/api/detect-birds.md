@@ -7,7 +7,7 @@ Detect bird calls in audio files with a trained YOLO model. `BirdCallDetector` p
 ## Import
 
 ```python
-from inference.detect_birds import BirdCallDetector, merge_detections, reconstruct_songs, find_audio_files
+from birdbox.inference.detect_birds import BirdCallDetector, merge_detections, reconstruct_songs, find_audio_files
 ```
 
 ---
@@ -41,7 +41,7 @@ BirdCallDetector(
 | `conf_threshold` | `float` / `None` | No | Confidence threshold (0.0 to 1.0). Detections below this value are discarded. `None` uses the model default: `0.15` for Just-Bird and `0.21` for Birds-With-Labels. Use `0.001` to keep all raw detections for evaluation. |
 | `nms_iou_threshold` | `float` / `0.7` | No | IoU threshold for Non-Maximum Suppression inside each 3-second clip. |
 | `song_gap_threshold` | `float` / `0.1` | No | `reconstruct` merge only. Maximum gap in seconds between two detections of the same species that are still merged into one song box. |
-| `num_workers` | `int` / `1` | No | Number of CPU processes for spectrogram features, rendering, and multi-file preprocess. YOLO inference stays in the parent and runs in batches. |
+| `num_workers` | `int` / `1` | No | Number of CPU processes for spectrogram features, rendering, and multi-file preprocess. YOLO inference stays in the parent and runs in batches. Above 1, scripts need [`if __name__ == "__main__":`](api-type.md#scripts-with-worker-processes). |
 | `verbose` | `bool` / `True` | No | If `True`, print per-file processing details and clip-level progress bars. If `False`, show a single file-level progress bar. The CLI passes `False` unless `--verbose` is set. |
 | `freq_iou_threshold` | `float` / `None` | No | `reconstruct` merge with Just-Bird only: frequency IoU gate (`None` = `0.6`, negative = time-only). |
 | `merge_method` | `str` / `None` | No | `'fusion'` (window ownership + weighted box fusion) or `'reconstruct'` (song merge). `None` or `'auto'` picks `'fusion'` for both models. See [Window fusion](../how-it-works/overview.md#window-fusion). |
@@ -159,7 +159,7 @@ Merge raw clip detections with the detector's merge method, or remove duplicates
 Standalone version of the detector's merge, for raw detections saved with `--no-merge`. Filter by confidence first, then merge. The evaluation scripts use it, so their scores match detection.
 
 ```python
-from inference.detect_birds import file_ends_from_raw, merge_detections, resolve_merge_settings
+from birdbox.inference.detect_birds import file_ends_from_raw, merge_detections, resolve_merge_settings
 
 settings = resolve_merge_settings(raw_json["model_config"])  # fusion for both models
 filtered = [d for d in raw_json["detections"] if d["confidence"] >= 0.15]
@@ -202,7 +202,7 @@ Birds-With-Labels adds `bird_id`, `species_confidence` and `alternatives`. See [
 The song merge on its own. `merge_detections` calls it for `merge_method='reconstruct'`. The default merge of both models is window fusion, so use `merge_detections` to merge saved raw detections as detection does.
 
 ```python
-from inference.detect_birds import reconstruct_songs
+from birdbox.inference.detect_birds import reconstruct_songs
 
 merged = reconstruct_songs(detections, song_gap_threshold)
 merged = reconstruct_songs(detections, song_gap_threshold, freq_iou_threshold=0.6)
@@ -223,7 +223,7 @@ merged = reconstruct_songs(detections, song_gap_threshold, freq_iou_threshold=0.
 Find all supported audio files in a path.
 
 ```python
-from inference.detect_birds import find_audio_files
+from birdbox.inference.detect_birds import find_audio_files
 
 paths = find_audio_files(audio_path)
 ```
@@ -245,7 +245,7 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
 
 === "Single file"
     ```python
-    from inference.detect_birds import BirdCallDetector
+    from birdbox.inference.detect_birds import BirdCallDetector
 
     detector = BirdCallDetector(
         model_path="models/Just-Bird_fp32.pt",
@@ -263,7 +263,7 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
 
 === "Directory batch"
     ```python
-    from inference.detect_birds import BirdCallDetector
+    from birdbox.inference.detect_birds import BirdCallDetector
 
     detector = BirdCallDetector(
         model_path="models/Birds-With-Labels_fp32.pt",
@@ -280,7 +280,7 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
 ### Evaluation Workflow (Raw Detections)
 
 ```python
-from inference.detect_birds import BirdCallDetector
+from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
     model_path="models/Just-Bird_fp32.pt",
@@ -300,7 +300,7 @@ This writes `results/raw_detections.json`. Feed it into [`FBetaScoreAnalyzer`](f
 ### With Progress Callback
 
 ```python
-from inference.detect_birds import BirdCallDetector
+from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
     model_path="models/Just-Bird_fp32.pt",
@@ -320,7 +320,7 @@ detections = detector.detect_single_file(
 
 ```python
 import json
-from inference.detect_birds import file_ends_from_raw, merge_detections, resolve_merge_settings
+from birdbox.inference.detect_birds import file_ends_from_raw, merge_detections, resolve_merge_settings
 
 with open("results/raw_detections.json") as f:
     data = json.load(f)
@@ -336,20 +336,28 @@ print(f"{len(kept)} raw detections -> {len(merged)} merged detections")
 ### Parallel Inference
 
 ```python
-from inference.detect_birds import BirdCallDetector
+from birdbox.inference.detect_birds import BirdCallDetector
 
-detector = BirdCallDetector(
-    model_path="models/Just-Bird_fp32.pt",
-    species_mapping="Just-Bird",
-    num_workers=4,
-)
 
-detections = detector.detect(
-    "long_recording.wav",
-    output_path="results",
-    output_formats=["simplified-csv"],
-)
+def main():
+    detector = BirdCallDetector(
+        model_path="models/Just-Bird_fp32.pt",
+        species_mapping="Just-Bird",
+        num_workers=4,
+    )
+
+    detections = detector.detect(
+        "long_recording.wav",
+        output_path="results",
+        output_formats=["simplified-csv"],
+    )
+
+
+if __name__ == "__main__":  # the workers start by spawn and run this file again
+    main()
 ```
+
+With `num_workers` greater than 1, a script needs `if __name__ == "__main__":`, see [Scripts with Worker Processes](api-type.md#scripts-with-worker-processes).
 
 !!! warning "Lossy Audio Formats"
     MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail). Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.
