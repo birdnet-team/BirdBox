@@ -42,15 +42,35 @@ import numpy as np
 import pandas as pd
 
 BIRDBOX_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
-from inference.detect_birds import resolve_merge_settings
-from inference.utils.output_paths import (
-    is_default_results_path,
-    resolve_raw_detections_json,
-    resolve_results_directory,
-)
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports, and runs the detector through birdbox.inference.detect_birds.main (as the
+# command birdbox-detect does; `python -m` would import that module twice).
+# Run from the repository, it puts src/ on sys.path and runs src/inference/detect_birds.py
+# from the repository root, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from .f_beta_score_analysis import FBetaScoreAnalyzer
+    from ..inference.detect_birds import resolve_merge_settings
+    from ..inference.utils.output_paths import (
+        is_default_results_path,
+        resolve_raw_detections_json,
+        resolve_results_directory,
+    )
+    DETECT_COMMAND = [sys.executable, "-c",
+                      "import sys; from birdbox.inference.detect_birds import main; sys.exit(main())"]
+    DETECT_CWD = None
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
+    from inference.detect_birds import resolve_merge_settings
+    from inference.utils.output_paths import (
+        is_default_results_path,
+        resolve_raw_detections_json,
+        resolve_results_directory,
+    )
+    DETECT_COMMAND = [sys.executable, "src/inference/detect_birds.py"]
+    DETECT_CWD = str(BIRDBOX_ROOT)
 
 SPECIES_CHOICES = [
     "Just-Bird",
@@ -99,8 +119,7 @@ def run_detect(
 ) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
-        sys.executable,
-        "src/inference/detect_birds.py",
+        *DETECT_COMMAND,
         "--audio", str(audio),
         "--model", str(model),
         "--species-mapping", species_mapping,
@@ -111,7 +130,7 @@ def run_detect(
         "--num-workers", str(num_workers),
     ]
     print(f"+ {' '.join(cmd)}", flush=True)
-    completed = subprocess.run(cmd, cwd=str(BIRDBOX_ROOT), check=False)
+    completed = subprocess.run(cmd, cwd=DETECT_CWD, check=False)
     if completed.returncode != 0:
         raise RuntimeError(f"detect_birds failed for nms_iou={nms_iou}")
     raw_path = output_dir / "raw_detections.json"

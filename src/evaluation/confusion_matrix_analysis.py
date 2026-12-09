@@ -26,24 +26,43 @@ from typing import Dict, List, Tuple
 import pandas as pd
 import numpy as np
 
-# Add parent directory to path to import utilities
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from config import normalize_species_code
-from inference.utils.output_paths import (
-    DEFAULT_RESULTS_DIR,
-    is_default_results_path,
-    resolve_format_path,
-    resolve_results_directory,
-    save_args_yaml,
-)
-from evaluation.utils.confusion_matrix import (
-    build_confusion_matrix,
-    normalize_filename,
-    print_confusion_matrix,
-    save_confusion_matrix,
-    plot_confusion_matrix
-)
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from ..config import normalize_species_code
+    from ..inference.utils.output_paths import (
+        DEFAULT_RESULTS_DIR,
+        is_default_results_path,
+        resolve_format_path,
+        resolve_results_directory,
+        save_args_yaml,
+    )
+    from .utils.confusion_matrix import (
+        build_confusion_matrix,
+        normalize_filename,
+        print_confusion_matrix,
+        save_confusion_matrix,
+        plot_confusion_matrix
+    )
+else:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from config import normalize_species_code
+    from inference.utils.output_paths import (
+        DEFAULT_RESULTS_DIR,
+        is_default_results_path,
+        resolve_format_path,
+        resolve_results_directory,
+        save_args_yaml,
+    )
+    from evaluation.utils.confusion_matrix import (
+        build_confusion_matrix,
+        normalize_filename,
+        print_confusion_matrix,
+        save_confusion_matrix,
+        plot_confusion_matrix
+    )
 
 
 class ConfusionMatrixAnalyzer:

@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: 2026 BirdNET-Team
+# SPDX-License-Identifier: MIT
+#
+# Package `birdbox` for PyPI. The repository keeps its layout: src/ becomes the package
+# `birdbox` in the wheel (see [tool.hatch.build.targets.wheel.sources]), so
+# `python src/inference/detect_birds.py` and install.py work as before.
+#
+#   python -m build                      -> dist/birdbox-<version>.tar.gz and .whl
+#   pip install dist/birdbox-<version>-py3-none-any.whl
+#
+# Dependencies as in the team's other packages (birdnet, birdnet-analyzer): lower bounds,
+# upper bounds only where something is known to break. The exact, tested versions of the
+# repository install (requirements.txt and install.py) are the extra [repro] (as birdnet's [repro]):
+#   pip install "birdbox[repro]"
+# A plain install may resolve newer libraries, and results can differ slightly: on
+# tests/test.wav the newest set on 8 Dec 2026 (torch 2.15, numpy 2.5, opencv 5.1,
+# Ultralytics 8.4.230) gave the same 128 detections, with times and confidences up to
+# 0.0007 apart.
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "birdbox"
+dynamic = ["version"]
+description = "Bird call detection in time and frequency on spectrograms, with evaluation tools"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# MIT: BirdBox's code. ISC: mel_filterbank() in inference/onnx_export.py, adapted from
+# librosa. CC-BY-4.0: data/Cornell-to-AviList-mapping.json. Notices: NOTICE.md.
+# Ultralytics (AGPL-3.0) is a dependency, not part of the package; see NOTICE.md.
+license = "MIT AND ISC AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSE-AGPL-3.0", "NOTICE.md"]
+authors = [{ name = "Elias Schlosser" }]
+maintainers = [{ name = "Elias Schlosser" }]
+keywords = ["bioacoustics", "bird", "sound event detection", "spectrogram", "YOLO", "BirdNET"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    # librosa 1.0 dropped the audioread fallback that audio_load.py relies on for files
+    # soundfile cannot read
+    "librosa>=0.11,<1",
+    "soundfile>=0.13",
+    "matplotlib>=3.10",
+    "seaborn>=0.13",
+    "tqdm>=4.66",
+    "torch>=2.5",
+    # Ultralytics changes behaviour between minor versions
+    "ultralytics>=8.4.84,<8.5",
+]
+
+[project.optional-dependencies]
+# The versions of requirements.txt and install.py (pip takes an installed build of the same
+# version, e.g. torch 2.7.1+cu118 from install.py or the PyTorch index).
+repro = [
+    "numpy==2.0.2",
+    "pandas==2.3.3",
+    "scipy==1.15.2",
+    "librosa==0.11.0",
+    "soundfile==0.13.1",
+    "matplotlib==3.10.9",
+    "seaborn==0.13.2",
+    "tqdm==4.67.3",
+    "opencv-python==4.13.0.92",
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "ultralytics==8.4.84",
+]
+# .onnx models (CPU). For a GPU, install onnxruntime-gpu instead, or use install.py.
+# requirements.txt and model_format_requirements/ use onnx 1.22.0 and onnxruntime 1.27.0.
+onnx = ["onnx>=1.17", "onnxruntime>=1.20"]
+# .tflite models (model_format_requirements/: ai-edge-litert 2.1.5)
+tflite = ["ai-edge-litert>=2.1"]
+# .engine models (NVIDIA, proprietary license): an engine only loads in the TensorRT
+# version that built it
+engine = ["tensorrt-cu12==11.1.0.106"]
+# src/inference/onnx_export.py (the demo's audio-to-detections graph)
+export = ["onnx>=1.17", "onnxslim>=0.1.90", "onnxruntime>=1.20"]
+
+[project.scripts]
+birdbox-detect = "birdbox.inference.detect_birds:main"
+birdbox-filter-and-merge = "birdbox.evaluation.filter_and_merge_detections:main"
+birdbox-f-beta = "birdbox.evaluation.f_beta_score_analysis:main"
+birdbox-confusion-matrix = "birdbox.evaluation.confusion_matrix_analysis:main"
+birdbox-hyperopt-merge = "birdbox.evaluation.hyperopt_merge:main"
+
+[project.urls]
+Homepage = "https://github.com/birdnet-team/BirdBox"
+Documentation = "https://birdnet-team.github.io/BirdBox/"
+Repository = "https://github.com/birdnet-team/BirdBox"
+Issues = "https://github.com/birdnet-team/BirdBox/issues"
+Download = "https://github.com/birdnet-team/BirdBox/releases/latest"
+
+[tool.hatch.version]
+path = "src/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src"]
+exclude = ["__pycache__", "*.pyc"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = "birdbox"
+
+[tool.hatch.build.targets.wheel.force-include]
+# Read by birdbox.inference.utils.xeno_canto_export (scientific names in the
+# Xeno-canto export). CC-BY-4.0, attribution in NOTICE.md.
+"taxonomies/Cornell-to-AviList-mapping.json" = "birdbox/data/Cornell-to-AviList-mapping.json"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "src",
+    "taxonomies/Cornell-to-AviList-mapping.json",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE",
+    "LICENSE-AGPL-3.0",
+    "NOTICE.md",
+    "CITATION.cff",
+]
+exclude = ["__pycache__", "*.pyc"]

@@ -7,7 +7,7 @@ Sweep a range of confidence thresholds on raw (unmerged) detections and compute 
 ## Import
 
 ```python
-from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
+from birdbox.evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
 ```
 
 ---
@@ -231,7 +231,7 @@ The examples evaluate Just-Bird, so they pass `single_cls=True`. For Birds-With-
 import os
 
 import numpy as np
-from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
+from birdbox.evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
 
 analyzer = FBetaScoreAnalyzer(beta=1.0, iou_threshold=0.25, single_cls=True)
 
@@ -258,7 +258,7 @@ analyzer.plot_f_beta_curves(results, "results/f_beta_score_analysis")
 
 ```python
 import numpy as np
-from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
+from birdbox.evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
 
 analyzer = FBetaScoreAnalyzer(
     beta=2.0,
@@ -277,23 +277,32 @@ results = analyzer.analyze_confidence_thresholds(
 
 ```python
 import numpy as np
-from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
+from birdbox.evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
 
-analyzer = FBetaScoreAnalyzer(single_cls=True)
 
-results = analyzer.analyze_confidence_thresholds(
-    detections_path="results/raw_detections.json",
-    labels_path="data/annotations.csv",
-    confidence_thresholds=np.round(np.arange(0.00, 1.01, 0.01), 2).tolist(),
-    num_workers=8,
-)
+
+def main():
+    analyzer = FBetaScoreAnalyzer(single_cls=True)
+
+    results = analyzer.analyze_confidence_thresholds(
+        detections_path="results/raw_detections.json",
+        labels_path="data/annotations.csv",
+        confidence_thresholds=np.round(np.arange(0.00, 1.01, 0.01), 2).tolist(),
+        num_workers=8,
+    )
+
+
+if __name__ == "__main__":  # needed for worker processes on macOS and Windows
+    main()
 ```
+
+Worker processes need `if __name__ == "__main__":` in scripts, see [Scripts with Worker Processes](api-type.md#scripts-with-worker-processes).
 
 ### Coarse Sweep, Then Fine Refinement
 
 ```python
 import numpy as np
-from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
+from birdbox.evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
 
 analyzer = FBetaScoreAnalyzer(single_cls=True)
 

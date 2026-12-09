@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 BirdNET-Team
+# SPDX-License-Identifier: MIT
+#
+# Build the `birdbox` package and publish it with PyPI trusted publishing (no API token).
+#   - Run by hand (Actions -> publish -> Run workflow): build, check, upload to TestPyPI.
+#   - A published GitHub release: build, check, upload to PyPI.
+# One-time setup on test.pypi.org and pypi.org: add a trusted publisher for
+# birdnet-team/BirdBox, workflow publish.yml, environment testpypi / pypi. In the repository
+# settings, create the environments testpypi and pypi (pypi with required reviewers).
+# The release tag must match the version in src/__init__.py (v2.2.1 -> 2.2.1).
+name: publish
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: CITATION.cff has the package version
+        run: |
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/__init__.py)
+          CITED=$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' CITATION.cff)
+          test "${CITED}" = "${VERSION}" || { echo "::error::CITATION.cff has ${CITED}, src/__init__.py has ${VERSION}"; exit 1; }
+
+      - name: Release tag matches the package version
+        if: github.event_name == 'release'
+        run: |
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/__init__.py)
+          test "${GITHUB_REF_NAME}" = "v${VERSION}" || { echo "tag ${GITHUB_REF_NAME} != v${VERSION}"; exit 1; }
+
+      # [repro]: the exact versions of requirements.txt. The installed command and the
+      # repository script must give identical output files.
+      - name: Install the wheel with [repro] in a clean environment
+        run: |
+          python -m venv /tmp/repro
+          # CPU build of the pinned PyTorch, so the runner does not download the CUDA libraries
+          /tmp/repro/bin/pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+          WHEEL=$(ls dist/*.whl)
+          /tmp/repro/bin/pip install "${WHEEL}[repro]"
+          /tmp/repro/bin/pip check
+          /tmp/repro/bin/python -c "import birdbox, birdbox.inference, birdbox.evaluation; print(birdbox.__version__)"
+          for c in birdbox-detect birdbox-filter-and-merge birdbox-f-beta birdbox-confusion-matrix birdbox-hyperopt-merge; do
+            /tmp/repro/bin/$c --help > /dev/null
+          done
+
+      # From the release being published (it needs Just-Bird_fp32.pt as an asset); run by
+      # hand for TestPyPI, from the latest release.
+      - name: Download Just-Bird of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release download ${RELEASE_TAG:+"$RELEASE_TAG"} --repo "$GITHUB_REPOSITORY" --pattern Just-Bird_fp32.pt --dir /tmp/models
+
+      - name: "[repro]: detection with the installed package equals the repository script"
+        env:
+          YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics
+        run: |
+          # tests/test.wav, a 5 min soundscape, on the CPU
+          ARGS="--audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-format all --num-workers 2"
+          /tmp/repro/bin/birdbox-detect $ARGS --output-path /tmp/out_package
+          /tmp/repro/bin/python src/inference/detect_birds.py $ARGS --output-path /tmp/out_repo
+          for f in simplified.csv raven_selection_table.txt xeno-canto-annota.json; do
+            cmp /tmp/out_package/$f /tmp/out_repo/$f
+          done
+          test "$(wc -l < /tmp/out_package/simplified.csv)" -gt 1
+          echo "detections: $(($(wc -l < /tmp/out_package/simplified.csv) - 1)), identical"
+
+      # Plain install: the newest libraries that fit. It must install and detect; its numbers
+      # may differ slightly from [repro], so they are only printed.
+      - name: Plain install in a clean environment detects
+        env:
+          YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics-plain
+        run: |
+          python -m venv /tmp/plain
+          /tmp/plain/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          /tmp/plain/bin/pip install dist/*.whl
+          /tmp/plain/bin/pip check
+          /tmp/plain/bin/pip list | grep -i -E "^(torch|torchvision|numpy|opencv-python|librosa|matplotlib|ultralytics) "
+          /tmp/plain/bin/birdbox-detect --audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt \
+              --species-mapping Just-Bird --output-format simplified-csv --num-workers 2 --output-path /tmp/out_plain
+          test "$(wc -l < /tmp/out_plain/simplified.csv)" -gt 1
+          echo "plain install: $(($(wc -l < /tmp/out_plain/simplified.csv) - 1)) detections ([repro]: $(($(wc -l < /tmp/out_package/simplified.csv) - 1)))"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/birdbox
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          # A second dry run of the same version would fail with "file already exists"
+          skip-existing: true
+
+  pypi:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/birdbox
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

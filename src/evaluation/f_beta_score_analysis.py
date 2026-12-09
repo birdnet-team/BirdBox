@@ -31,25 +31,45 @@ from collections import defaultdict
 from tqdm import tqdm
 from scipy.optimize import linear_sum_assignment
 
-# Add parent directory to path to import config
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from config import normalize_species_code
-from evaluation.filter_and_merge_detections import DetectionFilter
-from evaluation.utils.confusion_matrix import compute_2d_iou
-from inference.detect_birds import (
-    describe_merge_settings,
-    file_ends_from_raw,
-    merge_detections,
-    resolve_merge_settings,
-)
-from inference.utils.output_paths import (
-    DEFAULT_RESULTS_DIR,
-    is_default_results_path,
-    resolve_raw_detections_json,
-    resolve_results_directory,
-    save_args_yaml,
-)
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from ..config import normalize_species_code
+    from .filter_and_merge_detections import DetectionFilter
+    from .utils.confusion_matrix import compute_2d_iou
+    from ..inference.detect_birds import (
+        describe_merge_settings,
+        file_ends_from_raw,
+        merge_detections,
+        resolve_merge_settings,
+    )
+    from ..inference.utils.output_paths import (
+        DEFAULT_RESULTS_DIR,
+        is_default_results_path,
+        resolve_raw_detections_json,
+        resolve_results_directory,
+        save_args_yaml,
+    )
+else:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from config import normalize_species_code
+    from evaluation.filter_and_merge_detections import DetectionFilter
+    from evaluation.utils.confusion_matrix import compute_2d_iou
+    from inference.detect_birds import (
+        describe_merge_settings,
+        file_ends_from_raw,
+        merge_detections,
+        resolve_merge_settings,
+    )
+    from inference.utils.output_paths import (
+        DEFAULT_RESULTS_DIR,
+        is_default_results_path,
+        resolve_raw_detections_json,
+        resolve_results_directory,
+        save_args_yaml,
+    )
 
 # Optional dependencies for enhanced plotting
 try:

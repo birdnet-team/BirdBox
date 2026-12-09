@@ -17,6 +17,16 @@ from typing import TYPE_CHECKING, Optional
 if TYPE_CHECKING:
     from ultralytics import YOLO
 
+# Installed with pip, the runtimes come with the extras of the package `birdbox`;
+# in the repository, install.py installs them.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+
+
+def _install_hint(model_format: str) -> str:
+    if _IN_BIRDBOX_PACKAGE:
+        return f'pip install "birdbox[{model_format}]"'
+    return f"python install.py --model-format {model_format}"
+
 
 def is_onnx_model(model_path: str) -> bool:
     return Path(model_path).suffix.lower() == ".onnx"
@@ -142,7 +152,7 @@ def prepare_yolo_for_model(model_path: str) -> Optional[str]:
         if not tensorrt_import_ok():
             raise RuntimeError(
                 "TensorRT is not installed in the current environment.\n"
-                "Run: python install.py --model-format engine\n"
+                f"Run: {_install_hint('engine')}\n"
                 "Note: .engine inference requires an NVIDIA GPU and will not run on "
                 "CPU-only or macOS systems."
             )
@@ -154,7 +164,7 @@ def prepare_yolo_for_model(model_path: str) -> Optional[str]:
         disable_yolo_autoinstall()
         if not litert_import_ok():
             raise RuntimeError(
-                "LiteRT is not installed. Run: python install.py --model-format tflite\n"
+                f"LiteRT is not installed. Run: {_install_hint('tflite')}\n"
                 "This installs ai-edge-litert and ultralytics>=8.4.84, which are both "
                 "required for .tflite inference."
             )
@@ -168,7 +178,7 @@ def prepare_yolo_for_model(model_path: str) -> Optional[str]:
     if not onnxruntime_import_ok():
         raise RuntimeError(
             "ONNX Runtime is not installed or cannot be loaded.\n"
-            "Run: python install.py --model-format onnx"
+            f"Run: {_install_hint('onnx')}"
         )
 
     _preload_ort_dlls()

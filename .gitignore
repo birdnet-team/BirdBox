@@ -43,3 +43,8 @@ docs/refs.bib
 tests/parity_audio/*
 !tests/parity_audio/download.py
 !tests/parity_audio/recordings.csv
+
+# package builds (python -m build)
+dist/
+build/
+*.egg-info/

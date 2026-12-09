@@ -7,7 +7,7 @@ Filter raw bird call detections by confidence and merge them, without re-running
 ## Import
 
 ```python
-from evaluation.filter_and_merge_detections import DetectionFilter
+from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 ```
 
 ---
@@ -157,7 +157,7 @@ For the schema of each format, see [Detection Output Formats](../data/outputs.md
 ### Basic Filter and Merge
 
 ```python
-from evaluation.filter_and_merge_detections import DetectionFilter
+from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 
 df = DetectionFilter()
 data = df.load_detections("results/raw_detections.json")
@@ -177,8 +177,8 @@ df.save_results(
 ### All Formats, With the Merge Settings Recorded
 
 ```python
-from evaluation.filter_and_merge_detections import DetectionFilter
-from inference.detect_birds import resolve_merge_settings
+from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
+from birdbox.inference.detect_birds import resolve_merge_settings
 
 df = DetectionFilter()
 data = df.load_detections("results/raw_detections.json")
@@ -199,7 +199,7 @@ df.save_results(
 ### Rapid Threshold Comparison
 
 ```python
-from evaluation.filter_and_merge_detections import DetectionFilter
+from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 
 df = DetectionFilter()
 data = df.load_detections("results/raw_detections.json")
@@ -213,7 +213,7 @@ for threshold in [0.20, 0.30, 0.40, 0.50]:
 
 ```python
 import pandas as pd
-from evaluation.filter_and_merge_detections import DetectionFilter
+from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 
 optimal = pd.read_csv("results/f_beta_score_analysis/optimal_thresholds.csv")
 best_threshold = float(optimal.loc[optimal["species"] == "Overall_Micro", "confidence_threshold"].iloc[0])

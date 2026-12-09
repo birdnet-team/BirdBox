@@ -11,10 +11,10 @@ from __future__ import annotations
 from typing import Dict, List
 
 try:
-    from inference.utils.audio_load import load_audio_signal
-    from inference.utils.log_floor import compute_features_for_inference
-    from inference.utils.spectrogram_render import render_spectrogram_image
-    from inference.utils.thread_limits import apply_worker_thread_limits
+    from .audio_load import load_audio_signal
+    from .log_floor import compute_features_for_inference
+    from .spectrogram_render import render_spectrogram_image
+    from .thread_limits import apply_worker_thread_limits
 except ImportError:
     from utils.audio_load import load_audio_signal
     from utils.log_floor import compute_features_for_inference

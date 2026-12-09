@@ -12,7 +12,7 @@ The [install.py](https://github.com/birdnet-team/BirdBox/blob/main/install.py){ 
     - On Windows and macOS, use the installer of [Python 3.12.10](https://www.python.org/downloads/release/python-31210/){ target="_blank" rel="noopener noreferrer" }. It is the last 3.12 release with installers. On Windows, keep the `py` launcher option selected, because the commands below use it.
     - On Linux, install Python 3.12 with your package manager or with pyenv. On Debian and Ubuntu, also install the `python3.12-venv` package. Without it, creating the environment fails.
     - The plain `python` command is often a different version. So the commands below call Python 3.12 explicitly: `python3.12` on Linux and macOS, `py -3.12` on Windows.
-- **macOS** works on Apple Silicon (M1 and later) only. PyTorch 2.5.1 and ONNX Runtime 1.27.0 publish no packages for Intel Macs.
+- **macOS** works on Apple Silicon (M1 and later) only. PyTorch 2.7.1 and ONNX Runtime 1.27.0 publish no packages for Intel Macs.
 - **Disk space** depends on the format and on whether CUDA libraries are included. Measured sizes of the environment: about 2 GB for `tflite` and CPU-only installs, about 6.5 GB for `pt` and `onnx` with CUDA, and about 13 GB for `engine`.
 
 ---
@@ -23,6 +23,13 @@ The [install.py](https://github.com/birdnet-team/BirdBox/blob/main/install.py){ 
 - `install.py` looks for an NVIDIA GPU with `nvidia-smi`. If it finds one, it installs CUDA packages. Otherwise it installs CPU packages.
 - Macs always get CPU packages and run inference on the CPU. The Apple GPU (MPS) is not used.
 - The NVIDIA driver must be new enough for the CUDA version of your format. The [Model Formats](#model-formats) table lists the minimum driver versions.
+- NVIDIA Blackwell GPUs (RTX 50 series, B100, B200) need a PyTorch build for CUDA 12.8 or newer. The CUDA 11.8 and 12.6 builds have no code for them.
+    - `install.py` reads the compute capability of each GPU with `nvidia-smi`. Blackwell GPUs have 10.0 or higher.
+    - On such a GPU, `pt`, `onnx` and `engine` get the CUDA 12.8 build of PyTorch 2.7.1. The script says so in its output.
+    - CUDA 12.8 needs driver 570 or newer. With an older driver, the script stops and asks you to update the driver.
+    - If `nvidia-smi` is missing or fails, for example with `--mode cuda` when `nvidia-smi` is not on the PATH, the script cannot read the compute capability. It installs the usual build and prints a warning. On a Blackwell GPU, add `--blackwell`: `python install.py --mode cuda --blackwell`.
+- The CUDA 12.8 build supports GPUs from compute capability 7.5 (RTX 20 series) on. The CUDA 11.8 and 12.6 builds also support older GPUs, from compute capability 5.0.
+- The builds differ in their CUDA libraries. On the same GPU, `.pt` models gave the same detections with the CUDA 11.8 build as on PyTorch 2.5.1, and very slightly different ones with the CUDA 12.6 and 12.8 builds: a few boxes in a thousand, and confidences by less than 0.003.
 
 ---
 
@@ -122,14 +129,72 @@ Next, [download a model](#model-download) and run a first detection as in [Simpl
 
 ---
 
+## Install with pip
+
+To use BirdBox as a library or from the command line without the repository, install the package `birdbox` from PyPI into a Python 3.12 environment:
+
+```bash
+pip install birdbox
+```
+
+With another Python version, pip only says `No matching distribution found for birdbox`. Check the version with `python --version`.
+
+A plain install takes the newest libraries that fit. To get the versions of the repository install (PyTorch 2.7.1, torchvision 0.22.1, numpy 2.0.2, OpenCV 4.13, librosa 0.11, matplotlib 3.10, Ultralytics 8.4.84, as in this install), add the extra `repro`:
+
+```bash
+pip install "birdbox[repro]"
+```
+
+For the GPU, PyTorch must fit the NVIDIA driver, see [GPU and NVIDIA Driver](#gpu-and-nvidia-driver). The other model formats come as extras: `pip install "birdbox[onnx]"`, `"birdbox[tflite]"` or `"birdbox[engine]"`.
+
+The package has the commands `birdbox-detect`, `birdbox-filter-and-merge`, `birdbox-f-beta`, `birdbox-confusion-matrix` and `birdbox-hyperopt-merge`. They take the same options as the scripts in `src/` (`birdbox-detect` is `src/inference/detect_birds.py`). In Python, import from `birdbox.inference` and `birdbox.evaluation`, see [API Setup](api/api-type.md#setup). The models are not part of the package; [download them](#model-download) as for the repository install. The pipeline scripts (`run_pipeline.sh` and its variants) need the repository.
+
+### GPU and NVIDIA Driver
+
+pip installs PyTorch from PyPI. On macOS and Windows, that build runs on the CPU only. On Linux it uses CUDA, and a plain install brings a recent CUDA version: in December 2026 PyTorch for CUDA 13, which needs an NVIDIA driver for CUDA 13 (580 or newer).
+
+If an NVIDIA GPU is present but PyTorch cannot use it, BirdBox runs on the CPU and prints the driver it found and what to install. If PyTorch can reach the GPU but has no code for it, as a PyTorch build for CUDA 12.6 for an RTX 50 series GPU, detection would fail; BirdBox then says so before it starts and prints what to install. To check it yourself:
+
+```bash
+nvidia-smi   # "CUDA Version" in the header: the newest CUDA version the driver supports
+python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+A PyTorch build for CUDA 12 runs with every driver for CUDA 12.0 or newer (525 or newer), a build for CUDA 11 with every driver for CUDA 11. To get a build that fits the driver, update the driver, or:
+
+- **Let uv choose.** The installer [uv](https://docs.astral.sh/uv/){ target="_blank" rel="noopener noreferrer" } reads the driver and takes the PyTorch build for it:
+
+    ```bash
+    uv pip install birdbox --torch-backend=auto
+    ```
+
+- **On Linux, install `birdbox[repro]`.** It brings PyTorch 2.7.1 for CUDA 12.6. Not for RTX 50 series GPUs, see below.
+- **Install PyTorch from the PyTorch index first**, then BirdBox. For example, the versions of `repro` for CUDA 12.6, on Linux and Windows:
+
+    ```bash
+    pip install torch==2.7.1+cu126 torchvision==0.22.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+    pip install birdbox
+    ```
+
+    For a driver for CUDA 11, replace `cu126` with `cu118`. Other builds are listed on the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" }.
+
+**RTX 50 series and other Blackwell GPUs** (compute capability 10.0 or 12.0, see `nvidia-smi --query-gpu=name,compute_cap --format=csv`) need PyTorch 2.7 or newer, built for CUDA 12.8 or newer, and a driver for CUDA 12.8 or newer (570 or newer). The CUDA 12.6 build of `birdbox[repro]` and the example above cannot use them. `install.py` installs a fitting build on such GPUs, see [Hardware](#hardware). With uv, `--torch-backend=auto` takes a fitting build. With pip, install the CUDA 12.8 build of the `repro` versions:
+
+```bash
+pip install torch==2.7.1+cu128 torchvision==0.22.1+cu128 --index-url https://download.pytorch.org/whl/cu128
+```
+
+---
+
 ## Install Parameters
 
-`install.py` accepts two optional arguments. A plain `python install.py` sets up `.pt` support and detects the GPU.
+`install.py` accepts three optional arguments. A plain `python install.py` sets up `.pt` support and detects the GPU.
 
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
 | `--model-format` | `CHOICE` / `pt` | No | Model format to install the inference runtime for. Each value installs a different set of packages. |
 | `--mode` | `CHOICE` / `auto` | No | Compute mode for PyTorch and ONNX Runtime. `auto` installs CUDA packages when `nvidia-smi` finds an NVIDIA GPU. `cpu` forces CPU packages. `cuda` forces CUDA packages, for example when `nvidia-smi` is not on the PATH. |
+| `--blackwell` | flag / off | No | Installs the CUDA 12.8 build of PyTorch, without reading the compute capability. For Blackwell GPUs when `nvidia-smi` is missing or fails. Needs driver 570 or newer. Not with `--mode cpu`. See [Hardware](#hardware). |
 
 `.tflite` models always run on the CPU. So with `--model-format tflite`, `auto` installs CPU PyTorch even on NVIDIA systems. `--mode cuda` still installs CUDA PyTorch, which `.tflite` models do not use.
 
@@ -140,9 +205,11 @@ Every environment gets the packages in `requirements.txt`. These include `onnx` 
 | `--model-format` | Model file | Runtime installed | Platform |
 | :--- | :--- | :--- | :--- |
 | `pt` (default) | `.pt` | PyTorch. CUDA 11.8 build on NVIDIA systems, needs driver 450 or newer. | Any |
-| `onnx` | `.onnx` | PyTorch and ONNX Runtime. CUDA 12.1 PyTorch on NVIDIA systems, needs driver 525 or newer. | Any |
+| `onnx` | `.onnx` | PyTorch and ONNX Runtime. CUDA 12.6 PyTorch on NVIDIA systems, needs driver 525 or newer. | Any |
 | `tflite` | `.tflite` | CPU PyTorch and `ai-edge-litert` | Any |
-| `engine` | `.engine` | CUDA 12.1 PyTorch, `tensorrt-cu12` 11.1 and ONNX Runtime | NVIDIA GPU required |
+| `engine` | `.engine` | CUDA 12.6 PyTorch, `tensorrt-cu12` 11.1 and ONNX Runtime | NVIDIA GPU required |
+
+Every format installs PyTorch 2.7.1. On Blackwell GPUs, `pt`, `onnx` and `engine` install its CUDA 12.8 build instead. See [Hardware](#hardware).
 
 An environment runs `.pt` models and the format it was installed for. An `engine` environment also runs `.onnx` models. Loading any other format stops with an error that names the install command. To use a second format, create a second environment, for example `.venv-onnx`, and run `install.py` with that format in it.
 

@@ -108,13 +108,18 @@ from torch import nn
 if TYPE_CHECKING:
     import onnx
 
-# Add parent directory to path to import config (same approach as detect_birds.py)
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-import config
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from .. import config
+else:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import config
 
 try:
-    from inference.utils import bird_labels
+    from .utils import bird_labels
 except ImportError:
     from utils import bird_labels
 
@@ -198,7 +203,16 @@ CLIP_HOP_SAMPLES = int(round(CLIP_HOP_SECONDS * SAMPLE_RATE))
 TRACE_SECONDS = 6.0  # waveform length used while tracing the graph
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_VERIFY_AUDIO = REPO_ROOT / "tests" / "test.wav"
+
+
+def default_verify_audio(root: Path = REPO_ROOT) -> Optional[Path]:
+    """tests/test.wav of a repository checkout, or None in the installed package,
+    which has no test recording (there, root is site-packages)."""
+    path = root / "tests" / "test.wav"
+    return path if path.is_file() else None
+
+
+DEFAULT_VERIFY_AUDIO = default_verify_audio()
 
 # Merged-song output layout (matches reconstruct_songs fields).
 SONG_COLUMNS = 8
@@ -2484,10 +2498,10 @@ Examples:
     parser.add_argument(
         "--verify-audio",
         type=str,
-        default=str(DEFAULT_VERIFY_AUDIO),
+        default=str(DEFAULT_VERIFY_AUDIO) if DEFAULT_VERIFY_AUDIO else None,
         help=(
             f"Audio file ({SAMPLE_RATE} Hz) for tracing and the verification "
-            f"pass (default: {DEFAULT_VERIFY_AUDIO})"
+            f"pass (default: {DEFAULT_VERIFY_AUDIO or 'none in the installed package, so the export is not verified'})"
         ),
     )
     parser.add_argument(
@@ -2522,7 +2536,7 @@ Examples:
         network = network.half()
 
     try:
-        from inference.detect_birds import (
+        from .detect_birds import (
             resolve_conf, resolve_freq_iou_threshold, resolve_merge_method, resolve_phrase_gap,
         )
     except ImportError:
@@ -2567,14 +2581,24 @@ Examples:
 
     print(f"\nExporting to: {output_path}")
     trace_audio = None
-    try:
-        trace_audio = load_verification_audio(args.verify_audio, TRACE_SECONDS)
-    except SystemExit as exc:
+    if args.verify_audio is None:
+        # Installed package: there is no tests/test.wav to verify with.
         if not args.no_verify:
-            print(exc, file=sys.stderr)
-            sys.exit(1)
-        print(exc)
-        print("Tracing with silence instead.")
+            print(
+                "NOTE: no verification audio, so the export is not compared with PyTorch.\n"
+                f"      Pass --verify-audio with a {SAMPLE_RATE} Hz recording to verify it."
+            )
+            args.no_verify = True
+        print("Tracing with silence.")
+    else:
+        try:
+            trace_audio = load_verification_audio(args.verify_audio, TRACE_SECONDS)
+        except SystemExit as exc:
+            if not args.no_verify:
+                print(exc, file=sys.stderr)
+                sys.exit(1)
+            print(exc)
+            print("Tracing with silence instead.")
 
     export_onnx(
         graph,

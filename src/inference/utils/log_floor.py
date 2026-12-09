@@ -24,13 +24,18 @@ import sys
 import os
 import warnings
 
-# Add src directory to path to import config
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-
-import config
+# Installed (pip install birdbox), this module is part of the package `birdbox` and uses
+# package imports. Run from the repository or imported with src/ on sys.path, it puts
+# src/ on sys.path for the top-level imports, as before.
+_IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
+if _IN_BIRDBOX_PACKAGE:
+    from ... import config
+else:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    import config
 
 try:
-    from inference.utils.thread_limits import apply_worker_thread_limits
+    from .thread_limits import apply_worker_thread_limits
 except ImportError:
     try:
         from utils.thread_limits import apply_worker_thread_limits

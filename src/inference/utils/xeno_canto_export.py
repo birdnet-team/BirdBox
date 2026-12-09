@@ -26,13 +26,18 @@ BIRD_SCIENTIFIC_NAME = "Aves"
 
 @lru_cache(maxsize=1)
 def _load_cornell_to_avilist_mapping() -> Dict:
-    """Load the Cornell/eBird code to AviList species mapping."""
-    mapping_path = (
-        Path(__file__).resolve().parents[3]
-        / "taxonomies"
-        / "Cornell-to-AviList-mapping.json"
+    """Load the Cornell/eBird code to AviList species mapping.
+
+    Installed (pip install birdbox), the file is package data in birdbox/data/; in the
+    repository it is taxonomies/Cornell-to-AviList-mapping.json.
+    """
+    here = Path(__file__).resolve()
+    candidates = (
+        here.parents[2] / "data" / "Cornell-to-AviList-mapping.json",
+        here.parents[3] / "taxonomies" / "Cornell-to-AviList-mapping.json",
     )
-    if not mapping_path.exists():
+    mapping_path = next((p for p in candidates if p.exists()), None)
+    if mapping_path is None:
         return {}
 
     with mapping_path.open("r", encoding="utf-8") as f:
