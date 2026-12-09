@@ -137,6 +137,8 @@ To use BirdBox as a library or from the command line without the repository, ins
 pip install birdbox
 ```
 
+With another Python version, pip only says `No matching distribution found for birdbox`. Check the version with `python --version`.
+
 A plain install takes the newest libraries that fit. To get the versions of the repository install (PyTorch 2.7.1, torchvision 0.22.1, numpy 2.0.2, OpenCV 4.13, librosa 0.11, matplotlib 3.10, Ultralytics 8.4.84, as in this install), add the extra `repro`:
 
 ```bash
