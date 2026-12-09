@@ -59,7 +59,6 @@ if _IS_SPAWN_BOOTSTRAP:
     apply_worker_thread_limits(1)
 
 import numpy as np
-import soundfile as sf
 import librosa
 from tqdm import tqdm
 
@@ -900,25 +899,22 @@ class BirdCallDetector:
             self._log("   - If using MP3/OGG, ensure high bitrate (≥256 kbps)")
             self._log("   - Be aware of potential performance degradation for faint/distant calls\n")
         
-        try:
-            audio, sr = sf.read(audio_path, dtype='float32')
-            loading_method = "soundfile"
-            if len(audio.shape) > 1:
-                audio = np.mean(audio, axis=1)
-        except Exception as sf_error:
+        used_fallback = False
+
+        def log_fallback(sf_error: Exception) -> None:
+            nonlocal used_fallback
+            used_fallback = True
             self._log(f"⚠️  soundfile failed ({sf_error})")
             self._log("   Attempting to load with librosa fallback...")
-            try:
-                audio, sr = load_audio_signal(audio_path)
-                loading_method = "librosa"
-                self._log("✓ Successfully loaded using librosa fallback")
-            except Exception as librosa_error:
-                raise Exception(str(librosa_error)) from librosa_error
-        
+
+        audio, sr = load_audio_signal(audio_path, on_fallback=log_fallback)
+        if used_fallback:
+            self._log("✓ Successfully loaded using librosa fallback")
+
         duration = len(audio) / sr
         self._log(f"Duration: {duration:.2f} seconds")
         self._log(f"Sample rate: {sr} Hz")
-        if loading_method == "librosa":
+        if used_fallback:
             self._log("(Loaded via librosa fallback)")
         
         return audio, sr
