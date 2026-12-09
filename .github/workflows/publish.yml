@@ -52,7 +52,7 @@ jobs:
         run: |
           python -m venv /tmp/repro
           # CPU build of the pinned PyTorch, so the runner does not download the CUDA libraries
-          /tmp/repro/bin/pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/repro/bin/pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
           WHEEL=$(ls dist/*.whl)
           /tmp/repro/bin/pip install "${WHEEL}[repro]"
           /tmp/repro/bin/pip check

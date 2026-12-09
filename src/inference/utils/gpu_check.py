@@ -6,10 +6,11 @@ Say why a present NVIDIA GPU is not used, or cannot be used, and what to install
 1. PyTorch from PyPI is built for one CUDA version. With an older NVIDIA driver,
    or with a CPU-only PyTorch build, torch.cuda.is_available() is False and
    Ultralytics runs on the CPU, with no more than a PyTorch warning.
-2. A PyTorch build has kernels for some GPU generations only. PyTorch 2.5.1
-   (birdbox[repro]) has none for Blackwell GPUs (RTX 50 series): CUDA is
-   available, but the first GPU operation fails with "no kernel image is
-   available for execution on the device".
+2. A PyTorch build has kernels for some GPU generations only. The builds for
+   CUDA 12.6 and older (birdbox[repro] on Linux gets the CUDA 12.6 build) have
+   none for Blackwell GPUs (RTX 50 series): CUDA is available, but the first
+   GPU operation fails with "no kernel image is available for execution on
+   the device".
 
 This module reads the driver from nvidia-smi and the GPUs from PyTorch, and
 prints what to install instead. It changes nothing in the environment.
@@ -25,15 +26,16 @@ from typing import List, Optional, Tuple
 
 DOCS_URL = "https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-driver"
 
-# The PyTorch versions of birdbox[repro]. Their CUDA 12.4 build runs on NVIDIA
-# drivers for CUDA 12.0 or newer (525 or newer), the CUDA 11.8 build on drivers
-# for CUDA 11.
-_REPRO_TORCH = "2.5.1"
-_REPRO_TORCHVISION = "0.20.1"
+# The PyTorch versions of birdbox[repro] and install.py. Their CUDA 12.6 build
+# runs on NVIDIA drivers for CUDA 12.0 or newer (525 or newer), the CUDA 11.8
+# build on drivers for CUDA 11, the CUDA 12.8 build (for Blackwell GPUs) on
+# drivers for CUDA 12.8 or newer (570 or newer).
+_REPRO_TORCH = "2.7.1"
+_REPRO_TORCHVISION = "0.22.1"
 
 # Blackwell GPUs (RTX 50 series, compute capability 10.0 and 12.0) need
-# PyTorch 2.7 or newer built for CUDA 12.8 or newer; PyTorch 2.5.1 has no
-# kernels for them.
+# PyTorch 2.7 or newer built for CUDA 12.8 or newer; the builds for older CUDA
+# versions have no kernels for them.
 _BLACKWELL_CAPABILITY = 10.0
 _BLACKWELL_MIN_CUDA = (12, 8)
 
@@ -77,14 +79,11 @@ def _install_command(driver_cuda: Tuple[int, int], blackwell: bool) -> Optional[
     if blackwell:
         if driver_cuda < _BLACKWELL_MIN_CUDA:
             return None
-        # The newest PyTorch with a CUDA 12.8 build. Uninstall first: the
-        # installed PyTorch may be newer and would otherwise be kept.
-        return (
-            "pip uninstall -y torch torchvision\n"
-            "    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128"
-        )
-    if driver_cuda >= (12, 0):
-        tag = "cu124"
+        # The CUDA 12.8 build of the birdbox[repro] versions, as install.py
+        # installs it. The exact pin replaces any installed build.
+        tag = "cu128"
+    elif driver_cuda >= (12, 0):
+        tag = "cu126"
     elif driver_cuda >= (11, 0):
         tag = "cu118"
     else:
@@ -138,8 +137,8 @@ def gpu_unused_message() -> Optional[str]:
         lines.append(f"    {command}")
         if blackwell:
             lines.append(
-                "  (This GPU needs PyTorch 2.7 or newer for CUDA 12.8 or newer; "
-                f"PyTorch {_REPRO_TORCH} of birdbox[repro] cannot use it.)"
+                "  (This GPU needs a PyTorch build for CUDA 12.8 or newer. "
+                f"PyTorch {_REPRO_TORCH} is the version of birdbox[repro].)"
             )
         else:
             lines.append(f"  (PyTorch {_REPRO_TORCH} is the version of birdbox[repro].)")
@@ -228,7 +227,10 @@ def gpu_unsupported_message() -> Optional[str]:
         else:
             lines.append("  To use this GPU, install a PyTorch build that supports it:")
             lines.append(f"    {command}")
-            lines.append(f"  (PyTorch {_REPRO_TORCH} of birdbox[repro] cannot use this GPU.)")
+            lines.append(
+                f"  (PyTorch {_REPRO_TORCH} is the version of birdbox[repro]; "
+                "its builds for CUDA 12.6 and older cannot use this GPU.)"
+            )
     lines.append(f"  More: {DOCS_URL}")
     lines.append("  To use the CPU instead, set CUDA_VISIBLE_DEVICES to an empty value.")
     return "\n".join(lines)
