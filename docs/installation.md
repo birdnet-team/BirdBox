@@ -23,6 +23,11 @@ The [install.py](https://github.com/birdnet-team/BirdBox/blob/main/install.py){ 
 - `install.py` looks for an NVIDIA GPU with `nvidia-smi`. If it finds one, it installs CUDA packages. Otherwise it installs CPU packages.
 - Macs always get CPU packages and run inference on the CPU. The Apple GPU (MPS) is not used.
 - The NVIDIA driver must be new enough for the CUDA version of your format. The [Model Formats](#model-formats) table lists the minimum driver versions.
+- NVIDIA Blackwell GPUs (RTX 50 series, B100, B200) cannot run PyTorch 2.5.1. They need PyTorch 2.7 or newer.
+    - `install.py` reads the compute capability of each GPU with `nvidia-smi`. Blackwell GPUs have 10.0 or higher.
+    - On such a GPU, `pt`, `onnx` and `engine` get PyTorch 2.7.1 for CUDA 12.8 instead of 2.5.1. The script says so in its output.
+    - CUDA 12.8 needs driver 570 or newer. With an older driver, the script stops and asks you to update the driver.
+    - The models and the metrics in these docs were made with PyTorch 2.5.1. On Blackwell GPUs, results can differ slightly.
 
 ---
 
@@ -199,6 +204,8 @@ Every environment gets the packages in `requirements.txt`. These include `onnx` 
 | `onnx` | `.onnx` | PyTorch and ONNX Runtime. CUDA 12.1 PyTorch on NVIDIA systems, needs driver 525 or newer. | Any |
 | `tflite` | `.tflite` | CPU PyTorch and `ai-edge-litert` | Any |
 | `engine` | `.engine` | CUDA 12.1 PyTorch, `tensorrt-cu12` 11.1 and ONNX Runtime | NVIDIA GPU required |
+
+On Blackwell GPUs, `pt`, `onnx` and `engine` install PyTorch 2.7.1 for CUDA 12.8 instead. See [Hardware](#hardware).
 
 An environment runs `.pt` models and the format it was installed for. An `engine` environment also runs `.onnx` models. Loading any other format stops with an error that names the install command. To use a second format, create a second environment, for example `.venv-onnx`, and run `install.py` with that format in it.
 
