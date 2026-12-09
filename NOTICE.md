@@ -36,6 +36,8 @@ them.
 
 ## License by path
 
+Paths are those of the repository. In the installed package `birdbox`, `src/` is `birdbox/`, and `taxonomies/Cornell-to-AviList-mapping.json` is `birdbox/data/Cornell-to-AviList-mapping.json`.
+
 | Path | License | Notes |
 |---|---|---|
 | Everything authored by BirdNET-Team and contributors not listed below (`src/`, `tests/`, `taxonomies/*.py`, `install.py`, `run_*.sh`/`.ps1`/`.bat`, `docs/`, configuration) | MIT | Source files carry `SPDX-License-Identifier: MIT` headers. |

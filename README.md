@@ -22,7 +22,7 @@ Everything you need, including installation instructions, an interactive demo, m
 
 ```bash
 pip install birdbox            # Python 3.12
-pip install "birdbox[repro]"   # the library versions the models and metrics were made with
+pip install "birdbox[repro]"   # the tested library versions of the repository install
 ```
 
 Then download a model, for example `Just-Bird_fp32.pt` from the [latest release](https://github.com/birdnet-team/BirdBox/releases/latest), and run:
