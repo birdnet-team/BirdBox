@@ -1,13 +1,18 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Say why detection runs on the CPU when an NVIDIA GPU is present.
+Say why a present NVIDIA GPU is not used, or cannot be used, and what to install.
 
-PyTorch from PyPI is built for one CUDA version. With an older NVIDIA driver,
-or with a CPU-only PyTorch build, torch.cuda.is_available() is False and
-Ultralytics runs on the CPU, with no more than a PyTorch warning. This module
-reads the driver from nvidia-smi and prints what to install instead. It changes
-nothing in the environment.
+1. PyTorch from PyPI is built for one CUDA version. With an older NVIDIA driver,
+   or with a CPU-only PyTorch build, torch.cuda.is_available() is False and
+   Ultralytics runs on the CPU, with no more than a PyTorch warning.
+2. A PyTorch build has kernels for some GPU generations only. PyTorch 2.5.1
+   (birdbox[repro]) has none for Blackwell GPUs (RTX 50 series): CUDA is
+   available, but the first GPU operation fails with "no kernel image is
+   available for execution on the device".
+
+This module reads the driver from nvidia-smi and the GPUs from PyTorch, and
+prints what to install instead. It changes nothing in the environment.
 """
 
 from __future__ import annotations
@@ -150,12 +155,91 @@ def gpu_unused_message() -> Optional[str]:
     return "\n".join(lines)
 
 
-def report_unused_gpu() -> None:
-    """Print gpu_unused_message() to stderr, once per process."""
+def _arch_version(arch: str) -> Optional[int]:
+    """'sm_86' -> 86, 'sm_120' -> 120, 'sm_90a' -> 90, 'compute_90' -> 90."""
+    digits = re.findall(r"\d+", arch.split("_", 1)[-1])
+    return int(digits[0]) if digits else None
+
+
+def _build_supports(arch_list: List[str], capability: Tuple[int, int]) -> bool:
+    """Whether a PyTorch build with these architectures has kernels for a GPU.
+
+    As PyTorch's own check (torch.cuda._check_cubins): GPU code runs on GPUs of
+    the same major generation, so sm_80 covers 8.6. PTX (compute_XY) is compiled
+    for newer GPUs on the fly, so it covers every GPU at least that new.
+    """
+    if not arch_list:
+        return True  # unknown: say nothing
+    major, minor = capability
+    for arch in arch_list:
+        version = _arch_version(arch)
+        if version is None:
+            continue
+        if arch.startswith("sm_") and version // 10 == major:
+            return True
+        if arch.startswith("compute_") and version <= major * 10 + minor:
+            return True
+    return False
+
+
+def gpu_unsupported_message() -> Optional[str]:
+    """The message to show when PyTorch sees an NVIDIA GPU but has no kernels for it, else None."""
+    if _cuda_hidden():
+        return None
+    try:
+        import torch
+    except ImportError:
+        return None
+    if torch.version.cuda is None or not torch.cuda.is_available():
+        return None  # no CUDA build, or CUDA unavailable: gpu_unused_message()
+    arch_list = list(torch.cuda.get_arch_list())
+    unsupported = []
+    for index in range(torch.cuda.device_count()):
+        capability = tuple(torch.cuda.get_device_capability(index))
+        if not _build_supports(arch_list, capability):
+            unsupported.append((torch.cuda.get_device_name(index), capability))
+    if not unsupported:
+        return None
+
+    name, (major, minor) = unsupported[0]
+    newest = max((v for v in map(_arch_version, arch_list) if v is not None), default=0)
+    lines = [
+        f"BirdBox: PyTorch {torch.__version__} has no GPU code for {name} "
+        f"(compute capability {major}.{minor}); it supports {' '.join(arch_list)}.",
+        '  Detection on this GPU will fail with "no kernel image is available for execution on the device".',
+    ]
+    blackwell = 10 <= major <= 12 and major * 10 + minor > newest
+    if not blackwell:
+        lines.append(
+            "  To use this GPU, install a PyTorch build that supports it: "
+            "https://pytorch.org/get-started/locally/"
+        )
+    else:
+        # A Blackwell GPU and a build without it: PyTorch 2.7+ for CUDA 12.8+.
+        info = nvidia_driver()
+        driver_cuda = info[1] if info else None
+        command = _install_command(driver_cuda or _BLACKWELL_MIN_CUDA, blackwell=True)
+        if command is None:
+            lines.append(
+                f"  NVIDIA driver {info[0]} supports CUDA up to {driver_cuda[0]}.{driver_cuda[1]}. "
+                "This GPU needs PyTorch 2.7 or newer for CUDA 12.8 or newer, and with it "
+                "an NVIDIA driver for CUDA 12.8 or newer (570 or newer). Update the NVIDIA driver."
+            )
+        else:
+            lines.append("  To use this GPU, install a PyTorch build that supports it:")
+            lines.append(f"    {command}")
+            lines.append(f"  (PyTorch {_REPRO_TORCH} of birdbox[repro] cannot use this GPU.)")
+    lines.append(f"  More: {DOCS_URL}")
+    lines.append("  To use the CPU instead, set CUDA_VISIBLE_DEVICES to an empty value.")
+    return "\n".join(lines)
+
+
+def report_gpu_problems() -> None:
+    """Print gpu_unused_message() or gpu_unsupported_message() to stderr, once per process."""
     global _reported
     if _reported:
         return
     _reported = True
-    message = gpu_unused_message()
+    message = gpu_unused_message() or gpu_unsupported_message()
     if message:
         print(message, file=sys.stderr, flush=True)

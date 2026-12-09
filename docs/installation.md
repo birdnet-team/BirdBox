@@ -144,7 +144,7 @@ The package has the commands `birdbox-detect`, `birdbox-filter-and-merge`, `bird
 
 pip installs PyTorch from PyPI. On macOS and Windows, that build runs on the CPU only. On Linux it uses CUDA, and a plain install brings a recent CUDA version: in December 2026 PyTorch for CUDA 13, which needs an NVIDIA driver for CUDA 13 (580 or newer).
 
-If an NVIDIA GPU is present but PyTorch cannot use it, BirdBox runs on the CPU and prints the driver it found and what to install. To check it yourself:
+If an NVIDIA GPU is present but PyTorch cannot use it, BirdBox runs on the CPU and prints the driver it found and what to install. If PyTorch can reach the GPU but has no code for it, as PyTorch 2.5.1 for an RTX 50 series GPU, detection would fail; BirdBox then says so before it starts and prints what to install. To check it yourself:
 
 ```bash
 nvidia-smi   # "CUDA Version" in the header: the newest CUDA version the driver supports

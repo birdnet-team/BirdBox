@@ -123,3 +123,109 @@ def test_unknown_compute_capability(setup):
     """Drivers without compute_cap: treated as not Blackwell."""
     setup(torch_cuda="13.0", driver_cuda="12.2", capability="[N/A]")
     assert "torch==2.5.1+cu124" in gpu_check.gpu_unused_message()
+
+
+# --- CUDA available, but the PyTorch build has no kernels for the GPU ---
+
+ARCH_2_5_1 = ["sm_50", "sm_60", "sm_70", "sm_75", "sm_80", "sm_86", "sm_90"]  # 2.5.1+cu124
+ARCH_2_11 = ["sm_75", "sm_80", "sm_86", "sm_90", "sm_100", "sm_120"]  # 2.11.0+cu128
+
+
+@pytest.fixture
+def cuda_setup(monkeypatch):
+    """cuda_setup(arch_list, capability, driver_cuda): fake CUDA PyTorch with one GPU, and nvidia-smi."""
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+
+    def apply(arch_list, capability, driver_cuda="12.8", name="NVIDIA GeForce RTX 5090"):
+        torch = types.SimpleNamespace(
+            __version__="2.5.1+cu124",
+            version=types.SimpleNamespace(cuda="12.4"),
+            cuda=types.SimpleNamespace(
+                is_available=lambda: True,
+                get_arch_list=lambda: arch_list,
+                device_count=lambda: 1,
+                get_device_capability=lambda index: capability,
+                get_device_name=lambda index: name,
+            ),
+        )
+        monkeypatch.setitem(sys.modules, "torch", torch)
+
+        def run(cmd, **kwargs):
+            if "--query-gpu=compute_cap" in cmd:
+                return subprocess.CompletedProcess(cmd, 0, stdout=f"{capability[0]}.{capability[1]}\n")
+            return subprocess.CompletedProcess(cmd, 0, stdout=SMI_HEADER.format(cuda=driver_cuda))
+
+        monkeypatch.setattr(gpu_check.subprocess, "run", run)
+
+    return apply
+
+
+@pytest.mark.parametrize("arch, version", [("sm_86", 86), ("sm_120", 120), ("sm_90a", 90), ("compute_90", 90)])
+def test_arch_version(arch, version):
+    assert gpu_check._arch_version(arch) == version
+
+
+def test_supported_gpu_no_message(cuda_setup):
+    cuda_setup(ARCH_2_5_1, (8, 6), name="NVIDIA GeForce RTX 3080 Ti")
+    assert gpu_check.gpu_unsupported_message() is None
+
+
+def test_same_major_generation_is_supported(cuda_setup):
+    """sm_80 code runs on 8.9 (as in PyTorch's own check)."""
+    cuda_setup(["sm_80"], (8, 9))
+    assert gpu_check.gpu_unsupported_message() is None
+
+
+def test_ptx_covers_newer_gpus(cuda_setup):
+    cuda_setup(["sm_80", "compute_90"], (12, 0))
+    assert gpu_check.gpu_unsupported_message() is None
+
+
+def test_rtx_50_with_repro_pytorch(cuda_setup):
+    cuda_setup(ARCH_2_5_1, (12, 0), driver_cuda="12.8")
+    message = gpu_check.gpu_unsupported_message()
+    assert "has no GPU code for NVIDIA GeForce RTX 5090 (compute capability 12.0)" in message
+    assert "no kernel image is available" in message
+    assert "pip uninstall -y torch torchvision" in message
+    assert "download.pytorch.org/whl/cu128" in message
+    assert "birdbox[repro] cannot use this GPU" in message
+
+
+def test_b200_with_repro_pytorch(cuda_setup):
+    cuda_setup(ARCH_2_5_1, (10, 0), name="NVIDIA B200")
+    assert "download.pytorch.org/whl/cu128" in gpu_check.gpu_unsupported_message()
+
+
+def test_rtx_50_with_driver_older_than_cuda_12_8(cuda_setup):
+    cuda_setup(ARCH_2_5_1, (12, 0), driver_cuda="12.4")
+    message = gpu_check.gpu_unsupported_message()
+    assert "Update the NVIDIA driver" in message
+    assert "pip install" not in message
+
+
+def test_rtx_50_with_cu128_pytorch(cuda_setup):
+    cuda_setup(ARCH_2_11, (12, 0))
+    assert gpu_check.gpu_unsupported_message() is None
+
+
+def test_gpu_too_old_for_the_build(cuda_setup):
+    cuda_setup(ARCH_2_11, (6, 1), name="NVIDIA GeForce GTX 1080")
+    message = gpu_check.gpu_unsupported_message()
+    assert "compute capability 6.1" in message
+    assert "pytorch.org/get-started" in message
+    assert "cu128" not in message
+
+
+def test_unsupported_check_off_when_gpus_hidden(cuda_setup, monkeypatch):
+    cuda_setup(ARCH_2_5_1, (12, 0))
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "-1")
+    assert gpu_check.gpu_unsupported_message() is None
+
+
+def test_report_prints_once(cuda_setup, monkeypatch, capsys):
+    cuda_setup(ARCH_2_5_1, (12, 0))
+    monkeypatch.setattr(gpu_check, "_reported", False)
+    gpu_check.report_gpu_problems()
+    gpu_check.report_gpu_problems()
+    err = capsys.readouterr().err
+    assert err.count("BirdBox: PyTorch") == 1
