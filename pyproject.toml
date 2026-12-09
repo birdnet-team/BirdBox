@@ -66,7 +66,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # The versions of requirements.txt and install.py (pip takes an installed build of the same
-# version, e.g. torch 2.5.1+cu118 from install.py or the PyTorch index).
+# version, e.g. torch 2.7.1+cu118 from install.py or the PyTorch index).
 repro = [
     "numpy==2.0.2",
     "pandas==2.3.3",
@@ -77,8 +77,8 @@ repro = [
     "seaborn==0.13.2",
     "tqdm==4.67.3",
     "opencv-python==4.13.0.92",
-    "torch==2.5.1",
-    "torchvision==0.20.1",
+    "torch==2.7.1",
+    "torchvision==0.22.1",
     "ultralytics==8.4.84",
 ]
 # .onnx models (CPU). For a GPU, install onnxruntime-gpu instead, or use install.py.

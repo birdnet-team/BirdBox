@@ -66,13 +66,13 @@ def test_driver_too_old_for_build(setup):
     message = gpu_check.gpu_unused_message()
     assert "built for CUDA 13.0" in message
     assert "supports CUDA up to 12.2" in message
-    assert "torch==2.5.1+cu124 torchvision==0.20.1+cu124" in message
-    assert "download.pytorch.org/whl/cu124" in message
+    assert "torch==2.7.1+cu126 torchvision==0.22.1+cu126" in message
+    assert "download.pytorch.org/whl/cu126" in message
 
 
 def test_cuda_11_driver_gets_cu118(setup):
     setup(torch_cuda="12.4", driver_cuda="11.4")
-    assert "torch==2.5.1+cu118" in gpu_check.gpu_unused_message()
+    assert "torch==2.7.1+cu118" in gpu_check.gpu_unused_message()
 
 
 def test_driver_older_than_cuda_11(setup):
@@ -86,7 +86,7 @@ def test_cpu_only_build(setup):
     setup(torch_cuda=None, driver_cuda="12.2")
     message = gpu_check.gpu_unused_message()
     assert "CPU-only build" in message
-    assert "torch==2.5.1+cu124" in message
+    assert "torch==2.7.1+cu126" in message
 
 
 def test_build_that_fits_the_driver(setup):
@@ -97,11 +97,11 @@ def test_build_that_fits_the_driver(setup):
 
 
 def test_blackwell_gets_a_cuda_12_8_build(setup):
-    """RTX 50 series: PyTorch 2.5.1 has no kernels for it, so not the repro command."""
+    """RTX 50 series: the cu126 build has no kernels for it, so the cu128 build of the repro versions."""
     setup(torch_cuda="13.0", driver_cuda="12.8", capability="12.0")
     message = gpu_check.gpu_unused_message()
-    assert "2.5.1+" not in message
-    assert "pip uninstall -y torch torchvision" in message
+    assert "cu126" not in message
+    assert "torch==2.7.1+cu128 torchvision==0.22.1+cu128" in message
     assert "download.pytorch.org/whl/cu128" in message
 
 
@@ -122,12 +122,12 @@ def test_blackwell_with_driver_older_than_cuda_12_8(setup):
 def test_unknown_compute_capability(setup):
     """Drivers without compute_cap: treated as not Blackwell."""
     setup(torch_cuda="13.0", driver_cuda="12.2", capability="[N/A]")
-    assert "torch==2.5.1+cu124" in gpu_check.gpu_unused_message()
+    assert "torch==2.7.1+cu126" in gpu_check.gpu_unused_message()
 
 
 # --- CUDA available, but the PyTorch build has no kernels for the GPU ---
 
-ARCH_2_5_1 = ["sm_50", "sm_60", "sm_70", "sm_75", "sm_80", "sm_86", "sm_90"]  # 2.5.1+cu124
+ARCH_2_5_1 = ["sm_50", "sm_60", "sm_70", "sm_75", "sm_80", "sm_86", "sm_90"]  # 2.5.1+cu124, 2.7.1+cu118
 ARCH_2_11 = ["sm_75", "sm_80", "sm_86", "sm_90", "sm_100", "sm_120"]  # 2.11.0+cu128
 
 
@@ -186,9 +186,9 @@ def test_rtx_50_with_repro_pytorch(cuda_setup):
     message = gpu_check.gpu_unsupported_message()
     assert "has no GPU code for NVIDIA GeForce RTX 5090 (compute capability 12.0)" in message
     assert "no kernel image is available" in message
-    assert "pip uninstall -y torch torchvision" in message
+    assert "torch==2.7.1+cu128 torchvision==0.22.1+cu128" in message
     assert "download.pytorch.org/whl/cu128" in message
-    assert "birdbox[repro] cannot use this GPU" in message
+    assert "its builds for CUDA 12.6 and older cannot use this GPU" in message
 
 
 def test_b200_with_repro_pytorch(cuda_setup):

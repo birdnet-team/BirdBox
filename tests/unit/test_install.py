@@ -14,14 +14,14 @@ import pytest
 INSTALL_PY = Path(__file__).resolve().parents[2] / "install.py"
 
 CU118 = "https://download.pytorch.org/whl/cu118"
-CU121 = "https://download.pytorch.org/whl/cu121"
+CU126 = "https://download.pytorch.org/whl/cu126"
 CU128 = "https://download.pytorch.org/whl/cu128"
 CPU = "https://download.pytorch.org/whl/cpu"
 
-TORCH_251 = ["torch==2.5.1", "torchvision==0.20.1"]
-TORCH_271 = ["torch==2.7.1", "torchvision==0.22.1"]
+# One PyTorch version everywhere; Blackwell GPUs differ only in the index (cu128).
+PINS = ["torch==2.7.1", "torchvision==0.22.1"]
 
-CAP_WARNING = "Could not read the GPU's compute capability. Installing PyTorch 2.5.1."
+CAP_WARNING = "Could not read the GPU's compute capability. Installing the {label} build of PyTorch."
 
 
 def smi_header(driver, cuda):
@@ -108,26 +108,26 @@ BLACKWELL_OLD_DRIVER = dict(compute_cap="12.0\n", header=smi_header("550.54.15",
 @pytest.mark.parametrize("fmt, mode, index, message", [
     ("pt", "auto", CU118, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu118)."),
     ("pt", "cuda", CU118, "Forcing CUDA PyTorch install (cu118)."),
-    ("onnx", "auto", CU121, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu121)."),
-    ("onnx", "cuda", CU121, "Forcing CUDA PyTorch install (cu121)."),
-    ("engine", "auto", CU121, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu121)."),
+    ("onnx", "auto", CU126, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu126)."),
+    ("onnx", "cuda", CU126, "Forcing CUDA PyTorch install (cu126)."),
+    ("engine", "auto", CU126, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu126)."),
 ])
 def test_non_blackwell_gpu_unchanged(install, monkeypatch, capsys, fmt, mode, index, message):
     use_smi(monkeypatch, install, **AMPERE)
     install.FORMAT_INSTALLERS[fmt](mode)
 
-    assert torch_call(install) == [*TORCH_251, "--index-url", index]
+    assert torch_call(install) == [*PINS, "--index-url", index]
     out = capsys.readouterr().out
     assert message in out
     assert "Blackwell" not in out
-    assert "2.7.1" not in out
+    assert "cu128" not in out
     assert "WARNING" not in out
 
 
 def test_non_blackwell_multi_gpu_unchanged(install, monkeypatch):
     use_smi(monkeypatch, install, compute_cap="8.6\n8.9\n9.0\n", header=AMPERE["header"])
     install.install_for_pt("auto")
-    assert torch_call(install) == [*TORCH_251, "--index-url", CU118]
+    assert torch_call(install) == [*PINS, "--index-url", CU118]
 
 
 # -----------------------------
@@ -146,12 +146,12 @@ def test_blackwell_gets_cu128(install, monkeypatch, capsys, fmt, mode, message):
     use_smi(monkeypatch, install, **BLACKWELL)
     install.FORMAT_INSTALLERS[fmt](mode)
 
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
     out = capsys.readouterr().out
     assert message in out
     assert "Blackwell GPU detected (compute capability 12.0)" in out
-    assert "this machine gets PyTorch 2.7.1 (CUDA 12.8) instead" in out
-    assert "made with PyTorch 2.5.1" in out
+    assert "this machine gets the cu128 build of PyTorch 2.7.1 instead" in out
+    assert "can change detection results very slightly" in out
 
 
 def test_engine_on_blackwell_still_installs_tensorrt(install, monkeypatch):
@@ -164,19 +164,19 @@ def test_engine_on_blackwell_still_installs_tensorrt(install, monkeypatch):
 def test_blackwell_detected_among_gpus(install, monkeypatch, caps):
     use_smi(monkeypatch, install, compute_cap=caps, header=BLACKWELL["header"])
     install.install_for_pt("auto")
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
 
 
 def test_blackwell_newer_driver(install, monkeypatch):
     use_smi(monkeypatch, install, compute_cap="12.0\n", header=smi_header("580.65.06", "13.0"))
     install.install_for_pt("auto")
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
 
 
 def test_blackwell_driver_cuda_version_unreadable(install, monkeypatch, capsys):
     use_smi(monkeypatch, install, compute_cap="12.0\n", header="no version here\n")
     install.install_for_pt("auto")
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
     assert "Could not read the CUDA version" in capsys.readouterr().out
 
 
@@ -207,18 +207,18 @@ def test_blackwell_old_driver_stops(install, monkeypatch, fmt, mode):
 def test_no_gpu_installs_cpu_torch(install, monkeypatch, capsys):
     use_smi(monkeypatch, install, present=False)
     install.install_for_pt("auto")
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
     assert "Installing CPU PyTorch." in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU121), ("engine", CU121)])
+@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU126), ("engine", CU126)])
 def test_no_nvidia_smi_mode_cuda_warns(install, monkeypatch, capsys, fmt, index):
     # Example: Windows PC with an RTX 5090 and nvidia-smi not on the PATH.
     use_smi(monkeypatch, install, present=False)
     install.FORMAT_INSTALLERS[fmt]("cuda")
-    assert torch_call(install) == [*TORCH_251, "--index-url", index]
+    assert torch_call(install) == [*PINS, "--index-url", index]
     out = capsys.readouterr().out
-    assert CAP_WARNING in out
+    assert CAP_WARNING.format(label=index.rsplit("/", 1)[-1]) in out
     assert "run install.py with --blackwell" in out
 
 
@@ -226,7 +226,7 @@ def test_no_nvidia_smi_auto_no_warning(install, monkeypatch, capsys):
     # Auto mode without nvidia-smi finds no GPU and installs CPU PyTorch: no warning.
     use_smi(monkeypatch, install, present=False)
     install.install_for_onnx("auto")
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
     out = capsys.readouterr().out
     assert "WARNING" not in out
     assert "Blackwell" not in out
@@ -236,7 +236,7 @@ def test_macos_unchanged(install, monkeypatch):
     use_smi(monkeypatch, install, present=False)
     monkeypatch.setattr(install, "is_macos", lambda: True)
     install.install_for_pt("auto")
-    assert torch_call(install) == TORCH_251
+    assert torch_call(install) == PINS
 
 
 # -----------------------------
@@ -245,29 +245,29 @@ def test_macos_unchanged(install, monkeypatch):
 
 @pytest.mark.parametrize("caps", [None, "[N/A]\n", "", "[N/A]\n[N/A]\n"])
 @pytest.mark.parametrize("fmt, mode, index", [
-    ("pt", "auto", CU118), ("pt", "cuda", CU118), ("onnx", "auto", CU121),
-    ("engine", "cuda", CU121),
+    ("pt", "auto", CU118), ("pt", "cuda", CU118), ("onnx", "auto", CU126),
+    ("engine", "cuda", CU126),
 ])
 def test_compute_cap_unreadable_old_driver_unchanged(
     install, monkeypatch, capsys, caps, fmt, mode, index
 ):
     # nvidia-smi runs but cannot report the compute capability: a driver older
-    # than Blackwell support, so 2.5.1 as before and no warning.
+    # than Blackwell support, so the usual build and no warning.
     use_smi(monkeypatch, install, compute_cap=caps, header=AMPERE["header"])
     install.FORMAT_INSTALLERS[fmt](mode)
-    assert torch_call(install) == [*TORCH_251, "--index-url", index]
+    assert torch_call(install) == [*PINS, "--index-url", index]
     out = capsys.readouterr().out
     assert "WARNING" not in out
     assert "Blackwell" not in out
 
 
-@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU121), ("engine", CU121)])
+@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU126), ("engine", CU126)])
 def test_nvidia_smi_failing_mode_cuda_warns(install, monkeypatch, capsys, fmt, index):
     use_smi(monkeypatch, install, fails=True)
     install.FORMAT_INSTALLERS[fmt]("cuda")
-    assert torch_call(install) == [*TORCH_251, "--index-url", index]
+    assert torch_call(install) == [*PINS, "--index-url", index]
     out = capsys.readouterr().out
-    assert CAP_WARNING in out
+    assert CAP_WARNING.format(label=index.rsplit("/", 1)[-1]) in out
     assert "run install.py with --blackwell" in out
 
 
@@ -275,7 +275,7 @@ def test_nvidia_smi_failing_auto_no_warning(install, monkeypatch, capsys):
     # Auto mode with a failing nvidia-smi finds no GPU and installs CPU PyTorch.
     use_smi(monkeypatch, install, fails=True)
     install.install_for_pt("auto")
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
     assert "WARNING" not in capsys.readouterr().out
 
 
@@ -306,7 +306,7 @@ def test_driver_cuda_version_parsing(install, monkeypatch):
 def test_mode_cpu_unchanged(install, monkeypatch, capsys, smi, fmt):
     use_smi(monkeypatch, install, **smi)
     install.FORMAT_INSTALLERS[fmt]("cpu")
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
     out = capsys.readouterr().out
     assert "Forcing CPU PyTorch install." in out
     assert "Blackwell" not in out
@@ -316,7 +316,7 @@ def test_mode_cpu_unchanged(install, monkeypatch, capsys, smi, fmt):
 def test_tflite_auto_on_blackwell_gets_cpu_torch(install, monkeypatch, capsys, smi):
     use_smi(monkeypatch, install, **smi)
     install.install_for_tflite("auto")
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
     assert "Blackwell" not in capsys.readouterr().out
 
 
@@ -324,7 +324,7 @@ def test_tflite_mode_cuda_on_blackwell_gets_cu128(install, monkeypatch):
     # --mode cuda installs CUDA PyTorch for tflite too; on Blackwell that is cu128.
     use_smi(monkeypatch, install, **BLACKWELL)
     install.install_for_tflite("cuda")
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
 
 
 # -----------------------------
@@ -342,11 +342,11 @@ def test_tflite_mode_cuda_on_blackwell_gets_cu128(install, monkeypatch):
 def test_blackwell_flag_gets_cu128(install, monkeypatch, capsys, fmt, mode, smi):
     use_smi(monkeypatch, install, **smi)
     install.FORMAT_INSTALLERS[fmt](mode, blackwell=True)
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
     out = capsys.readouterr().out
     assert "--blackwell given" in out
-    assert "made with PyTorch 2.5.1" in out
-    assert CAP_WARNING not in out
+    assert "can change detection results very slightly" in out
+    assert "compute capability. Installing" not in out
 
 
 @pytest.mark.parametrize("fmt", ["pt", "onnx", "engine"])
@@ -354,10 +354,10 @@ def test_blackwell_flag_without_nvidia_smi(install, monkeypatch, capsys, fmt):
     # The case from the review: --mode cuda --blackwell, nvidia-smi not on the PATH.
     use_smi(monkeypatch, install, present=False)
     install.FORMAT_INSTALLERS[fmt]("cuda", blackwell=True)
-    assert torch_call(install) == [*TORCH_271, "--index-url", CU128]
+    assert torch_call(install) == [*PINS, "--index-url", CU128]
     out = capsys.readouterr().out
     assert "Could not read the CUDA version of the NVIDIA driver" in out
-    assert CAP_WARNING not in out
+    assert "compute capability. Installing" not in out
 
 
 @pytest.mark.parametrize("fmt, mode", [("pt", "auto"), ("pt", "cuda"), ("engine", "cuda")])
@@ -403,11 +403,11 @@ def test_main_blackwell_with_mode_cpu_stops_before_pip(install, monkeypatch):
 def test_blackwell_flag_auto_without_gpu_installs_cpu(install, monkeypatch, capsys):
     use_smi(monkeypatch, install, present=False)
     install.install_for_pt("auto", blackwell=True)
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
     assert "pass --mode cuda --blackwell" in capsys.readouterr().out
 
 
 def test_blackwell_flag_tflite_auto_installs_cpu(install, monkeypatch):
     use_smi(monkeypatch, install, **BLACKWELL)
     install.install_for_tflite("auto", blackwell=True)
-    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert torch_call(install) == [*PINS, "--index-url", CPU]
