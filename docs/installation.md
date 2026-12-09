@@ -175,7 +175,7 @@ A PyTorch build for CUDA 12 runs with every driver for CUDA 12.0 or newer (525 o
 
     For a driver for CUDA 11, replace `cu124` with `cu118`. Other builds are listed on the [PyTorch index](https://pytorch.org/get-started/previous-versions/){ target="_blank" rel="noopener noreferrer" }.
 
-**RTX 50 series and other Blackwell GPUs** (compute capability 10.0 or 12.0, see `nvidia-smi --query-gpu=name,compute_cap --format=csv`) need PyTorch 2.7 or newer, built for CUDA 12.8 or newer, and a driver for CUDA 12.8 or newer (570 or newer). PyTorch 2.5.1, as in `birdbox[repro]`, the example above and `install.py`, cannot use them. With uv, `--torch-backend=auto` takes a fitting build. With pip, replace the installed PyTorch with the newest build for CUDA 12.8:
+**RTX 50 series and other Blackwell GPUs** (compute capability 10.0 or 12.0, see `nvidia-smi --query-gpu=name,compute_cap --format=csv`) need PyTorch 2.7 or newer, built for CUDA 12.8 or newer, and a driver for CUDA 12.8 or newer (570 or newer). PyTorch 2.5.1, as in `birdbox[repro]` and the example above, cannot use them. `install.py` installs a fitting build on such GPUs, see [Hardware](#hardware). With uv, `--torch-backend=auto` takes a fitting build. With pip, replace the installed PyTorch with the newest build for CUDA 12.8:
 
 ```bash
 pip uninstall -y torch torchvision
