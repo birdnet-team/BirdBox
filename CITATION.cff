@@ -18,8 +18,10 @@ abstract: >-
   YOLO-based bounding box detector for bird vocalizations in spectrograms.
 license:
   - MIT
+  - AGPL-3.0-only
   - ISC
   - CC-BY-4.0
+  - CC0-1.0
 url: https://github.com/birdnet-team/BirdBox
 version: 2.2.1
 date-released: "2026-12-09"
