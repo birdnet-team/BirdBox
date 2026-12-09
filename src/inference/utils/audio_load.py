@@ -4,17 +4,21 @@
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Callable, Optional, Tuple
 
 import numpy as np
 import soundfile as sf
 
 
-def load_audio_signal(audio_path: str) -> Tuple[np.ndarray, int]:
+def load_audio_signal(
+    audio_path: str,
+    on_fallback: Optional[Callable[[Exception], None]] = None,
+) -> Tuple[np.ndarray, int]:
     """
     Load an audio file as mono float32.
 
     Tries soundfile first, then librosa. Raises Exception if both fail.
+    ``on_fallback``, if given, is called with soundfile's error before librosa is tried.
     """
     try:
         # (frames, channels) for multi-channel files
@@ -22,6 +26,8 @@ def load_audio_signal(audio_path: str) -> Tuple[np.ndarray, int]:
         if audio.ndim > 1:
             audio = np.mean(audio, axis=1)
     except Exception as sf_error:
+        if on_fallback is not None:
+            on_fallback(sf_error)
         try:
             import librosa
 
