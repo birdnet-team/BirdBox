@@ -27,7 +27,7 @@ The [install.py](https://github.com/birdnet-team/BirdBox/blob/main/install.py){ 
     - `install.py` reads the compute capability of each GPU with `nvidia-smi`. Blackwell GPUs have 10.0 or higher.
     - On such a GPU, `pt`, `onnx` and `engine` get PyTorch 2.7.1 for CUDA 12.8 instead of 2.5.1. The script says so in its output.
     - CUDA 12.8 needs driver 570 or newer. With an older driver, the script stops and asks you to update the driver.
-    - If `nvidia-smi` cannot report the compute capability, for example with `--mode cuda` when `nvidia-smi` is not on the PATH, the script installs PyTorch 2.5.1 and prints a warning. On a Blackwell GPU, add `--blackwell`: `python install.py --mode cuda --blackwell`.
+    - If `nvidia-smi` is missing or fails, for example with `--mode cuda` when `nvidia-smi` is not on the PATH, the script cannot read the compute capability. It installs PyTorch 2.5.1 and prints a warning. On a Blackwell GPU, add `--blackwell`: `python install.py --mode cuda --blackwell`.
     - The models and the metrics in these docs were made with PyTorch 2.5.1. On Blackwell GPUs, results can differ slightly.
 
 ---
@@ -192,7 +192,7 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 | :--- | :--- | :--- | :--- |
 | `--model-format` | `CHOICE` / `pt` | No | Model format to install the inference runtime for. Each value installs a different set of packages. |
 | `--mode` | `CHOICE` / `auto` | No | Compute mode for PyTorch and ONNX Runtime. `auto` installs CUDA packages when `nvidia-smi` finds an NVIDIA GPU. `cpu` forces CPU packages. `cuda` forces CUDA packages, for example when `nvidia-smi` is not on the PATH. |
-| `--blackwell` | flag / off | No | Installs PyTorch 2.7.1 for CUDA 12.8 instead of 2.5.1, without reading the compute capability. For Blackwell GPUs when `nvidia-smi` cannot report it. Needs driver 570 or newer. Not with `--mode cpu`. See [Hardware](#hardware). |
+| `--blackwell` | flag / off | No | Installs PyTorch 2.7.1 for CUDA 12.8 instead of 2.5.1, without reading the compute capability. For Blackwell GPUs when `nvidia-smi` is missing or fails. Needs driver 570 or newer. Not with `--mode cpu`. See [Hardware](#hardware). |
 
 `.tflite` models always run on the CPU. So with `--model-format tflite`, `auto` installs CPU PyTorch even on NVIDIA systems. `--mode cuda` still installs CUDA PyTorch, which `.tflite` models do not use.
 

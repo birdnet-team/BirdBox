@@ -263,7 +263,7 @@ def cuda_torch_build(index_url, blackwell=False):
     of PyTorch 2.7.1. That build needs a driver for CUDA 12.8; with an older
     driver the install stops with an error.
 
-    If the compute capability cannot be read and blackwell is False, the pinned
+    If nvidia-smi is missing or fails and blackwell is False, the pinned
     versions are installed with a warning that names --blackwell.
     """
     if blackwell:
@@ -272,6 +272,12 @@ def cuda_torch_build(index_url, blackwell=False):
     else:
         caps = gpu_compute_capabilities()
         if not caps:
+            # Warn only when nvidia-smi itself is missing or fails (e.g. --mode
+            # cuda without nvidia-smi on the PATH). If it runs but cannot report
+            # the compute capability, the driver predates Blackwell support
+            # (570), so the GPU is not a Blackwell GPU.
+            if has_nvidia_gpu():
+                return TORCH_VERSION, TORCHVISION_VERSION, index_url
             print(
                 "WARNING: Could not read the GPU's compute capability. "
                 f"Installing PyTorch {TORCH_VERSION}.\n"
@@ -674,7 +680,7 @@ model formats and inference runtimes installed:
             f"Install PyTorch {TORCH_BLACKWELL_VERSION} for CUDA 12.8 instead of "
             f"{TORCH_VERSION}, without reading the GPU's compute capability. "
             "For Blackwell GPUs (RTX 50 series, B100, B200) when nvidia-smi "
-            "cannot report it. Needs NVIDIA driver 570 or newer. "
+            "is missing or fails. Needs NVIDIA driver 570 or newer. "
             "Not with --mode cpu."
         ),
     )

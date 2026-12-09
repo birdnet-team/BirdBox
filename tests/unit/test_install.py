@@ -40,17 +40,24 @@ class FakeNvidiaSmi:
     that does not know the field (non-zero exit).
     header: stdout of plain nvidia-smi.
     present: False when nvidia-smi is not installed.
+    fails: True when nvidia-smi is installed but every call fails (no driver).
     """
 
-    def __init__(self, compute_cap=None, header="", present=True):
+    def __init__(self, compute_cap=None, header="", present=True, fails=False):
         self.compute_cap = compute_cap
         self.header = header
         self.present = present
+        self.fails = fails
 
     def __call__(self, cmd, **kwargs):
         assert cmd[0] == "nvidia-smi", f"unexpected subprocess.run: {cmd}"
         if not self.present:
             raise FileNotFoundError("nvidia-smi")
+        if self.fails:
+            return subprocess.CompletedProcess(
+                cmd, 9, stdout="",
+                stderr="NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver.",
+            )
         if "--query-gpu=compute_cap" in cmd:
             if self.compute_cap is None:
                 return subprocess.CompletedProcess(
@@ -233,20 +240,43 @@ def test_macos_unchanged(install, monkeypatch):
 
 
 # -----------------------------
-# compute_cap unavailable: PyTorch 2.5.1 with a warning
+# compute_cap unavailable
 # -----------------------------
 
 @pytest.mark.parametrize("caps", [None, "[N/A]\n", "", "[N/A]\n[N/A]\n"])
 @pytest.mark.parametrize("fmt, mode, index", [
     ("pt", "auto", CU118), ("pt", "cuda", CU118), ("onnx", "auto", CU121),
+    ("engine", "cuda", CU121),
 ])
-def test_compute_cap_unavailable_warns(install, monkeypatch, capsys, caps, fmt, mode, index):
+def test_compute_cap_unreadable_old_driver_unchanged(
+    install, monkeypatch, capsys, caps, fmt, mode, index
+):
+    # nvidia-smi runs but cannot report the compute capability: a driver older
+    # than Blackwell support, so 2.5.1 as before and no warning.
     use_smi(monkeypatch, install, compute_cap=caps, header=AMPERE["header"])
     install.FORMAT_INSTALLERS[fmt](mode)
     assert torch_call(install) == [*TORCH_251, "--index-url", index]
     out = capsys.readouterr().out
+    assert "WARNING" not in out
+    assert "Blackwell" not in out
+
+
+@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU121), ("engine", CU121)])
+def test_nvidia_smi_failing_mode_cuda_warns(install, monkeypatch, capsys, fmt, index):
+    use_smi(monkeypatch, install, fails=True)
+    install.FORMAT_INSTALLERS[fmt]("cuda")
+    assert torch_call(install) == [*TORCH_251, "--index-url", index]
+    out = capsys.readouterr().out
     assert CAP_WARNING in out
-    assert "--blackwell" in out
+    assert "run install.py with --blackwell" in out
+
+
+def test_nvidia_smi_failing_auto_no_warning(install, monkeypatch, capsys):
+    # Auto mode with a failing nvidia-smi finds no GPU and installs CPU PyTorch.
+    use_smi(monkeypatch, install, fails=True)
+    install.install_for_pt("auto")
+    assert torch_call(install) == [*TORCH_251, "--index-url", CPU]
+    assert "WARNING" not in capsys.readouterr().out
 
 
 def test_gpu_compute_capabilities_parsing(install, monkeypatch):
