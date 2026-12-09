@@ -9,8 +9,8 @@
 #   pip install dist/birdbox-<version>-py3-none-any.whl
 #
 # Dependencies as in the team's other packages (birdnet, birdnet-analyzer): lower bounds,
-# upper bounds only where something is known to break. The exact versions the models and
-# the documentation's metrics were made with are the extra [repro] (as birdnet's [repro]):
+# upper bounds only where something is known to break. The exact, tested versions of the
+# repository install (requirements.txt and install.py) are the extra [repro] (as birdnet's [repro]):
 #   pip install "birdbox[repro]"
 # A plain install may resolve newer libraries, and results can differ slightly: on
 # tests/test.wav the newest set on 8 Dec 2026 (torch 2.15, numpy 2.5, opencv 5.1,
