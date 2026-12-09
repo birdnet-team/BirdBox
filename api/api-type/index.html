@@ -2083,6 +2083,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#scripts-with-worker-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scripts with Worker Processes
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2287,6 +2298,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#scripts-with-worker-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scripts with Worker Processes
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2309,7 +2331,7 @@
 
 <h1 id="api-type">API Type<a class="headerlink" href="#api-type" title="Permanent link">&para;</a></h1>
 <p>BirdBox is a <strong>Python library</strong>. There is no server, no HTTP endpoint, and no REST API. You import the classes directly into your own Python scripts and call them as regular functions.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>   <span class="c1"># local Python import</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
 </code></pre></div>
 <p>If you are looking for a point-and-click interface or want to run detection without writing code, use the <a href="../../cli/workflows/">CLI Reference</a> or the <a href="../../demo/">Demo</a> instead.</p>
 <hr />
@@ -2324,22 +2346,22 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>inference.detect_birds</code></td>
+<td style="text-align: left;"><code>birdbox.inference.detect_birds</code></td>
 <td style="text-align: left;"><a href="../detect-birds/"><code>BirdCallDetector</code></a></td>
 <td style="text-align: left;">Load a model and run detection on audio files</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>evaluation.f_beta_score_analysis</code></td>
+<td style="text-align: left;"><code>birdbox.evaluation.f_beta_score_analysis</code></td>
 <td style="text-align: left;"><a href="../f-beta-score-analysis/"><code>FBetaScoreAnalyzer</code></a></td>
 <td style="text-align: left;">Sweep confidence thresholds, compute F-beta scores</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>evaluation.filter_and_merge_detections</code></td>
+<td style="text-align: left;"><code>birdbox.evaluation.filter_and_merge_detections</code></td>
 <td style="text-align: left;"><a href="../filter-and-merge-detections/"><code>DetectionFilter</code></a></td>
 <td style="text-align: left;">Filter raw detections by confidence and merge them</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>evaluation.confusion_matrix_analysis</code></td>
+<td style="text-align: left;"><code>birdbox.evaluation.confusion_matrix_analysis</code></td>
 <td style="text-align: left;"><a href="../confusion-matrix-analysis/"><code>ConfusionMatrixAnalyzer</code></a></td>
 <td style="text-align: left;">Build a per-species confusion matrix</td>
 </tr>
@@ -2347,13 +2369,40 @@
 </table>
 <hr />
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
-<p>Make sure the BirdBox environment is set up and your working directory is the project root before importing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"src"</span><span class="p">)</span>   <span class="c1"># BirdBox is not a pip package, so add src/ to the import path</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
+<p>Install the package <code>birdbox</code> into a Python 3.12 environment, as in <a href="../../installation/#install-with-pip">Install with pip</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>birdbox
 </code></pre></div>
-<p>See <a href="../../installation/">Installation</a> for the full setup instructions.</p>
+<p>The models are not part of the package. <a href="../../installation/#model-download">Download a model</a>, for example <code>Just-Bird_fp32.pt</code>, into a folder <code>models/</code> next to your script, as in the examples. Then import:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
+</code></pre></div>
+<p><strong>From a repository checkout.</strong> In the BirdBox environment of the <a href="../../installation/">repository install</a>, install the checkout once as a package, from the project root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>.
+</code></pre></div>
+<p>Then the examples work as they are. Run it again after you change files in <code>src/</code>: an editable install (<code>pip install -e .</code>) is not possible, because the folder <code>src/</code> becomes the package <code>birdbox</code>. Without the install, put <code>src/</code> on the import path and leave out <code>birdbox.</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"src"</span><span class="p">)</span>   <span class="c1"># run from the project root</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
+</code></pre></div>
+<hr />
+<h2 id="scripts-with-worker-processes">Scripts with Worker Processes<a class="headerlink" href="#scripts-with-worker-processes" title="Permanent link">&para;</a></h2>
+<p>With <code>num_workers</code> greater than 1, <code>BirdCallDetector</code> and <code>FBetaScoreAnalyzer.analyze_confidence_thresholds</code> start worker processes. <code>BirdCallDetector</code> starts them by spawn on every system, <code>FBetaScoreAnalyzer</code> on macOS and Windows. Each spawned worker runs the top-level code of your script again, so put the code that runs BirdBox under <code>if __name__ == "__main__":</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">detector</span> <span class="o">=</span> <span class="n">BirdCallDetector</span><span class="p">(</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="n">model_path</span><span class="o">=</span><span class="s2">"models/Just-Bird_fp32.pt"</span><span class="p">,</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">species_mapping</span><span class="o">=</span><span class="s2">"Just-Bird"</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">num_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="p">)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">detector</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="s2">"recording.wav"</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="s2">"results"</span><span class="p">)</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+<p>Without the guard, <code>BirdCallDetector</code> stops with an error that says so. Imports and definitions may stay at the top level. In a Jupyter notebook, the guard is not needed.</p>
 
 
 

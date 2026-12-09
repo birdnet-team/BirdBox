@@ -2677,7 +2677,7 @@
 <p>Filter raw bird call detections by confidence and merge them, without re-running inference. <code>DetectionFilter</code> is the companion to <code>BirdCallDetector(..., no_merge=True)</code>. It lets you try different thresholds in seconds on the same raw detection file.</p>
 <hr />
 <h2 id="import">Import<a class="headerlink" href="#import" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
 </code></pre></div>
 <hr />
 <h2 id="detectionfilter">DetectionFilter<a class="headerlink" href="#detectionfilter" title="Permanent link">&para;</a></h2>
@@ -2952,7 +2952,7 @@
 <hr />
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="basic-filter-and-merge">Basic Filter and Merge<a class="headerlink" href="#basic-filter-and-merge" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">df</span> <span class="o">=</span> <span class="n">DetectionFilter</span><span class="p">()</span>
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">data</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">load_detections</span><span class="p">(</span><span class="s2">"results/raw_detections.json"</span><span class="p">)</span>
@@ -2969,8 +2969,8 @@
 <a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="all-formats-with-the-merge-settings-recorded">All Formats, With the Merge Settings Recorded<a class="headerlink" href="#all-formats-with-the-merge-settings-recorded" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_merge_settings</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_merge_settings</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">df</span> <span class="o">=</span> <span class="n">DetectionFilter</span><span class="p">()</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">data</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">load_detections</span><span class="p">(</span><span class="s2">"results/raw_detections.json"</span><span class="p">)</span>
@@ -2988,7 +2988,7 @@
 <a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="rapid-threshold-comparison">Rapid Threshold Comparison<a class="headerlink" href="#rapid-threshold-comparison" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">df</span> <span class="o">=</span> <span class="n">DetectionFilter</span><span class="p">()</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">data</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">load_detections</span><span class="p">(</span><span class="s2">"results/raw_detections.json"</span><span class="p">)</span>
@@ -2999,7 +2999,7 @@
 </code></pre></div>
 <h3 id="apply-the-threshold-from-f-beta-analysis">Apply the Threshold From F-Beta Analysis<a class="headerlink" href="#apply-the-threshold-from-f-beta-analysis" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.evaluation.filter_and_merge_detections</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionFilter</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="n">optimal</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"results/f_beta_score_analysis/optimal_thresholds.csv"</span><span class="p">)</span>
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">best_threshold</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">optimal</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">optimal</span><span class="p">[</span><span class="s2">"species"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Overall_Micro"</span><span class="p">,</span> <span class="s2">"confidence_threshold"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>

@@ -616,6 +616,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-with-pip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install with pip
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Install with pip">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gpu-and-nvidia-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU and NVIDIA Driver
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install-parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2422,6 +2450,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-with-pip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install with pip
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Install with pip">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gpu-and-nvidia-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU and NVIDIA Driver
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install-parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2531,7 +2587,7 @@
 <li>The plain <code>python</code> command is often a different version. So the commands below call Python 3.12 explicitly: <code>python3.12</code> on Linux and macOS, <code>py -3.12</code> on Windows.</li>
 </ul>
 </li>
-<li><strong>macOS</strong> works on Apple Silicon (M1 and later) only. PyTorch 2.5.1 and ONNX Runtime 1.27.0 publish no packages for Intel Macs.</li>
+<li><strong>macOS</strong> works on Apple Silicon (M1 and later) only. PyTorch 2.7.1 and ONNX Runtime 1.27.0 publish no packages for Intel Macs.</li>
 <li><strong>Disk space</strong> depends on the format and on whether CUDA libraries are included. Measured sizes of the environment: about 2 GB for <code>tflite</code> and CPU-only installs, about 6.5 GB for <code>pt</code> and <code>onnx</code> with CUDA, and about 13 GB for <code>engine</code>.</li>
 </ul>
 <hr />
@@ -2541,6 +2597,15 @@
 <li><code>install.py</code> looks for an NVIDIA GPU with <code>nvidia-smi</code>. If it finds one, it installs CUDA packages. Otherwise it installs CPU packages.</li>
 <li>Macs always get CPU packages and run inference on the CPU. The Apple GPU (MPS) is not used.</li>
 <li>The NVIDIA driver must be new enough for the CUDA version of your format. The <a href="#model-formats">Model Formats</a> table lists the minimum driver versions.</li>
+<li>NVIDIA Blackwell GPUs (RTX 50 series, B100, B200) need a PyTorch build for CUDA 12.8 or newer. The CUDA 11.8 and 12.6 builds have no code for them.<ul>
+<li><code>install.py</code> reads the compute capability of each GPU with <code>nvidia-smi</code>. Blackwell GPUs have 10.0 or higher.</li>
+<li>On such a GPU, <code>pt</code>, <code>onnx</code> and <code>engine</code> get the CUDA 12.8 build of PyTorch 2.7.1. The script says so in its output.</li>
+<li>CUDA 12.8 needs driver 570 or newer. With an older driver, the script stops and asks you to update the driver.</li>
+<li>If <code>nvidia-smi</code> is missing or fails, for example with <code>--mode cuda</code> when <code>nvidia-smi</code> is not on the PATH, the script cannot read the compute capability. It installs the usual build and prints a warning. On a Blackwell GPU, add <code>--blackwell</code>: <code>python install.py --mode cuda --blackwell</code>.</li>
+</ul>
+</li>
+<li>The CUDA 12.8 build supports GPUs from compute capability 7.5 (RTX 20 series) on. The CUDA 11.8 and 12.6 builds also support older GPUs, from compute capability 5.0.</li>
+<li>The builds differ in their CUDA libraries. On the same GPU, <code>.pt</code> models gave the same detections with the CUDA 11.8 build as on PyTorch 2.5.1, and very slightly different ones with the CUDA 12.6 and 12.8 builds: a few boxes in a thousand, and confidences by less than 0.003.</li>
 </ul>
 <hr />
 <h2 id="installation-commands">Installation Commands<a class="headerlink" href="#installation-commands" title="Permanent link">&para;</a></h2>
@@ -2622,8 +2687,46 @@
 <p>It prints the PyTorch version and whether PyTorch can use the GPU. On an NVIDIA system with a CUDA install, the output ends with <code>True</code>. On a Mac or with a CPU install, it ends with <code>False</code>.</p>
 <p>Next, <a href="#model-download">download a model</a> and run a first detection as in <a href="../cli/workflows/#simple-workflow-for-detection-only">Simple Workflow for Detection Only</a>.</p>
 <hr />
+<h2 id="install-with-pip">Install with pip<a class="headerlink" href="#install-with-pip" title="Permanent link">&para;</a></h2>
+<p>To use BirdBox as a library or from the command line without the repository, install the package <code>birdbox</code> from PyPI into a Python 3.12 environment:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pip<span class="w"> </span>install<span class="w"> </span>birdbox
+</code></pre></div>
+<p>With another Python version, pip only says <code>No matching distribution found for birdbox</code>. Check the version with <code>python --version</code>.</p>
+<p>A plain install takes the newest libraries that fit. To get the versions of the repository install (PyTorch 2.7.1, torchvision 0.22.1, numpy 2.0.2, OpenCV 4.13, librosa 0.11, matplotlib 3.10, Ultralytics 8.4.84, as in this install), add the extra <code>repro</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"birdbox[repro]"</span>
+</code></pre></div>
+<p>For the GPU, PyTorch must fit the NVIDIA driver, see <a href="#gpu-and-nvidia-driver">GPU and NVIDIA Driver</a>. The other model formats come as extras: <code>pip install "birdbox[onnx]"</code>, <code>"birdbox[tflite]"</code> or <code>"birdbox[engine]"</code>.</p>
+<p>The package has the commands <code>birdbox-detect</code>, <code>birdbox-filter-and-merge</code>, <code>birdbox-f-beta</code>, <code>birdbox-confusion-matrix</code> and <code>birdbox-hyperopt-merge</code>. They take the same options as the scripts in <code>src/</code> (<code>birdbox-detect</code> is <code>src/inference/detect_birds.py</code>). In Python, import from <code>birdbox.inference</code> and <code>birdbox.evaluation</code>, see <a href="../api/api-type/#setup">API Setup</a>. The models are not part of the package; <a href="#model-download">download them</a> as for the repository install. The pipeline scripts (<code>run_pipeline.sh</code> and its variants) need the repository.</p>
+<h3 id="gpu-and-nvidia-driver">GPU and NVIDIA Driver<a class="headerlink" href="#gpu-and-nvidia-driver" title="Permanent link">&para;</a></h3>
+<p>pip installs PyTorch from PyPI. On macOS and Windows, that build runs on the CPU only. On Linux it uses CUDA, and a plain install brings a recent CUDA version: in December 2026 PyTorch for CUDA 13, which needs an NVIDIA driver for CUDA 13 (580 or newer).</p>
+<p>If an NVIDIA GPU is present but PyTorch cannot use it, BirdBox runs on the CPU and prints the driver it found and what to install. If PyTorch can reach the GPU but has no code for it, as a PyTorch build for CUDA 12.6 for an RTX 50 series GPU, detection would fail; BirdBox then says so before it starts and prints what to install. To check it yourself:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>nvidia-smi<span class="w">   </span><span class="c1"># "CUDA Version" in the header: the newest CUDA version the driver supports</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"</span>
+</code></pre></div>
+<p>A PyTorch build for CUDA 12 runs with every driver for CUDA 12.0 or newer (525 or newer), a build for CUDA 11 with every driver for CUDA 11. To get a build that fits the driver, update the driver, or:</p>
+<ul>
+<li>
+<p><strong>Let uv choose.</strong> The installer <a href="https://docs.astral.sh/uv/" rel="noopener noreferrer" target="_blank">uv</a> reads the driver and takes the PyTorch build for it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>birdbox<span class="w"> </span>--torch-backend<span class="o">=</span>auto
+</code></pre></div>
+</li>
+<li>
+<p><strong>On Linux, install <code>birdbox[repro]</code>.</strong> It brings PyTorch 2.7.1 for CUDA 12.6. Not for RTX 50 series GPUs, see below.</p>
+</li>
+<li>
+<p><strong>Install PyTorch from the PyTorch index first</strong>, then BirdBox. For example, the versions of <code>repro</code> for CUDA 12.6, on Linux and Windows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.7.1+cu126<span class="w"> </span><span class="nv">torchvision</span><span class="o">==</span><span class="m">0</span>.22.1+cu126<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu126
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pip<span class="w"> </span>install<span class="w"> </span>birdbox
+</code></pre></div>
+<p>For a driver for CUDA 11, replace <code>cu126</code> with <code>cu118</code>. Other builds are listed on the <a href="https://pytorch.org/get-started/previous-versions/" rel="noopener noreferrer" target="_blank">PyTorch index</a>.</p>
+</li>
+</ul>
+<p><strong>RTX 50 series and other Blackwell GPUs</strong> (compute capability 10.0 or 12.0, see <code>nvidia-smi --query-gpu=name,compute_cap --format=csv</code>) need PyTorch 2.7 or newer, built for CUDA 12.8 or newer, and a driver for CUDA 12.8 or newer (570 or newer). The CUDA 12.6 build of <code>birdbox[repro]</code> and the example above cannot use them. <code>install.py</code> installs a fitting build on such GPUs, see <a href="#hardware">Hardware</a>. With uv, <code>--torch-backend=auto</code> takes a fitting build. With pip, install the CUDA 12.8 build of the <code>repro</code> versions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.7.1+cu128<span class="w"> </span><span class="nv">torchvision</span><span class="o">==</span><span class="m">0</span>.22.1+cu128<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
+</code></pre></div>
+<hr />
 <h2 id="install-parameters">Install Parameters<a class="headerlink" href="#install-parameters" title="Permanent link">&para;</a></h2>
-<p><code>install.py</code> accepts two optional arguments. A plain <code>python install.py</code> sets up <code>.pt</code> support and detects the GPU.</p>
+<p><code>install.py</code> accepts three optional arguments. A plain <code>python install.py</code> sets up <code>.pt</code> support and detects the GPU.</p>
 <table>
 <thead>
 <tr>
@@ -2645,6 +2748,12 @@
 <td style="text-align: left;"><code>CHOICE</code> / <code>auto</code></td>
 <td style="text-align: left;">No</td>
 <td style="text-align: left;">Compute mode for PyTorch and ONNX Runtime. <code>auto</code> installs CUDA packages when <code>nvidia-smi</code> finds an NVIDIA GPU. <code>cpu</code> forces CPU packages. <code>cuda</code> forces CUDA packages, for example when <code>nvidia-smi</code> is not on the PATH.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--blackwell</code></td>
+<td style="text-align: left;">flag / off</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Installs the CUDA 12.8 build of PyTorch, without reading the compute capability. For Blackwell GPUs when <code>nvidia-smi</code> is missing or fails. Needs driver 570 or newer. Not with <code>--mode cpu</code>. See <a href="#hardware">Hardware</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -2670,7 +2779,7 @@
 <tr>
 <td style="text-align: left;"><code>onnx</code></td>
 <td style="text-align: left;"><code>.onnx</code></td>
-<td style="text-align: left;">PyTorch and ONNX Runtime. CUDA 12.1 PyTorch on NVIDIA systems, needs driver 525 or newer.</td>
+<td style="text-align: left;">PyTorch and ONNX Runtime. CUDA 12.6 PyTorch on NVIDIA systems, needs driver 525 or newer.</td>
 <td style="text-align: left;">Any</td>
 </tr>
 <tr>
@@ -2682,11 +2791,12 @@
 <tr>
 <td style="text-align: left;"><code>engine</code></td>
 <td style="text-align: left;"><code>.engine</code></td>
-<td style="text-align: left;">CUDA 12.1 PyTorch, <code>tensorrt-cu12</code> 11.1 and ONNX Runtime</td>
+<td style="text-align: left;">CUDA 12.6 PyTorch, <code>tensorrt-cu12</code> 11.1 and ONNX Runtime</td>
 <td style="text-align: left;">NVIDIA GPU required</td>
 </tr>
 </tbody>
 </table>
+<p>Every format installs PyTorch 2.7.1. On Blackwell GPUs, <code>pt</code>, <code>onnx</code> and <code>engine</code> install its CUDA 12.8 build instead. See <a href="#hardware">Hardware</a>.</p>
 <p>An environment runs <code>.pt</code> models and the format it was installed for. An <code>engine</code> environment also runs <code>.onnx</code> models. Loading any other format stops with an error that names the install command. To use a second format, create a second environment, for example <code>.venv-onnx</code>, and run <code>install.py</code> with that format in it.</p>
 <p>Conversion benchmarks for the model types are given at <a href="../models-and-metrics/birds-with-labels-model-types/">Birds-With-Labels-Model-Types</a> and <a href="../models-and-metrics/just-bird-model-types/">Just-Bird-Model-Types</a>.</p>
 <div class="admonition warning">
@@ -2723,17 +2833,17 @@ For details see <a href="../models-and-metrics/overview/">Models and Metrics</a>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Linux</label><label for="__tabbed_2_2">macOS</label><label for="__tabbed_2_3">Windows (PowerShell)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sha256sum<span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sha256sum<span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
 </code></pre></div>
 <p>Each checked file should report <code>OK</code>.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span><span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span><span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
 </code></pre></div>
 <p>Each checked file should report <code>OK</code>.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">Get-FileHash</span> <span class="n">Just-Bird_fp32</span><span class="p">.</span><span class="n">pt</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Get-FileHash</span> <span class="n">Just-Bird_fp32</span><span class="p">.</span><span class="n">pt</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
 </code></pre></div>
 <p>Compare the printed hash with the line for that file in <code>SHA256SUMS.txt</code>.</p>
 </div>
