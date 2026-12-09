@@ -19,11 +19,13 @@ Examples:
     python install.py --model-format engine              # .engine, NVIDIA only
     python install.py --model-format onnx --mode cuda    # force CUDA for ORT
     python install.py --mode cpu                         # force CPU for all runtimes
+    python install.py --mode cuda --blackwell            # Blackwell GPU, nvidia-smi not on PATH
 """
 
 import argparse
 import json
 import platform
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +41,19 @@ PYTORCH_CUDA_INDEX_URL = "https://download.pytorch.org/whl/cu118"
 # shares instead of shipping a second CUDA 11.8 copy. The CUDA 13 candidate
 # brings its own libraries. cu121 needs NVIDIA driver 525 or newer.
 PYTORCH_CUDA12_INDEX_URL = "https://download.pytorch.org/whl/cu121"
+
+# NVIDIA Blackwell GPUs (compute capability 10.0 and higher: B100/B200, RTX 50
+# series) have no kernels in PyTorch 2.5.1. PyTorch 2.7 added them, in the
+# builds for CUDA 12.8 and newer. On these GPUs every CUDA PyTorch install
+# (pt, onnx, engine) uses this build instead. It is a CUDA 12 build, so for onnx
+# and engine it shares the CUDA 12 libraries as cu121 does. CUDA 12.8 needs
+# driver 570 or newer.
+BLACKWELL_MIN_COMPUTE_CAP = (10, 0)
+TORCH_BLACKWELL_VERSION = "2.7.1"
+TORCHVISION_BLACKWELL_VERSION = "0.22.1"
+PYTORCH_CUDA128_INDEX_URL = "https://download.pytorch.org/whl/cu128"
+BLACKWELL_MIN_DRIVER_CUDA = (12, 8)
+BLACKWELL_MIN_DRIVER = "570"
 
 # These two version constants drive the GPU candidate negotiation logic below.
 # If you update onnx.txt, keep ONNXRUNTIME_VERSION in sync.
@@ -122,6 +137,54 @@ def has_nvidia_gpu():
         return False
 
 
+def gpu_compute_capabilities():
+    """
+    Compute capability of each NVIDIA GPU, as (major, minor) tuples.
+    Empty when nvidia-smi is missing, fails, or cannot report it (older
+    drivers print [N/A] or do not know the compute_cap field).
+    """
+    try:
+        result = subprocess.run(
+            ["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+    except OSError:
+        return []
+    if result.returncode != 0:
+        return []
+    caps = []
+    for line in result.stdout.splitlines():
+        match = re.fullmatch(r"\s*(\d+)\.(\d+)\s*", line)
+        if match:
+            caps.append((int(match.group(1)), int(match.group(2))))
+    return caps
+
+
+def driver_cuda_version():
+    """
+    Highest CUDA version the NVIDIA driver supports, as (major, minor), read from
+    the "CUDA Version: 12.8" field in the header of plain nvidia-smi.
+    None when nvidia-smi is missing, fails, or prints no CUDA version.
+    """
+    try:
+        result = subprocess.run(
+            ["nvidia-smi"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    match = re.search(r"CUDA Version:\s*(\d+)\.(\d+)", result.stdout)
+    if not match:
+        return None
+    return int(match.group(1)), int(match.group(2))
+
+
 def is_macos():
     return platform.system() == "Darwin"
 
@@ -171,11 +234,107 @@ def require_supported_platform(mode):
         )
 
 
+def require_valid_blackwell_option(mode, blackwell):
+    """--blackwell selects a CUDA build, so it cannot go with CPU-only installs."""
+    if not blackwell:
+        return
+    if mode == "cpu":
+        raise SystemExit(
+            "ERROR: --blackwell installs CUDA PyTorch and cannot be used with "
+            "--mode cpu."
+        )
+    if is_macos():
+        raise SystemExit(
+            "ERROR: --blackwell is not available on macOS (no CUDA wheels)."
+        )
+
+
 # -----------------------------
 # PyTorch installer
 # -----------------------------
 
-def install_torch(mode, prefer_gpu=True, cuda_index_url=None):
+def cuda_torch_build(index_url, blackwell=False):
+    """
+    Choose the CUDA PyTorch build: (torch version, torchvision version, index URL).
+
+    Returns the pinned versions and index_url, unless a GPU has compute
+    capability 10.0 or higher (Blackwell) or blackwell is True (--blackwell).
+    PyTorch 2.5.1 cannot run on Blackwell GPUs, so they get the CUDA 12.8 build
+    of PyTorch 2.7.1. That build needs a driver for CUDA 12.8; with an older
+    driver the install stops with an error.
+
+    If nvidia-smi is missing or fails and blackwell is False, the pinned
+    versions are installed with a warning that names --blackwell.
+    """
+    if blackwell:
+        reason = "--blackwell given"
+        cause = "The GPU is treated as a Blackwell GPU"
+    else:
+        caps = gpu_compute_capabilities()
+        if not caps:
+            # Warn only when nvidia-smi itself is missing or fails (e.g. --mode
+            # cuda without nvidia-smi on the PATH). If it runs but cannot report
+            # the compute capability, the driver predates Blackwell support
+            # (570), so the GPU is not a Blackwell GPU.
+            if has_nvidia_gpu():
+                return TORCH_VERSION, TORCHVISION_VERSION, index_url
+            print(
+                "WARNING: Could not read the GPU's compute capability. "
+                f"Installing PyTorch {TORCH_VERSION}.\n"
+                "         RTX 50 series and other Blackwell GPUs (compute capability "
+                "10.0 or higher)\n"
+                f"         need PyTorch {TORCH_BLACKWELL_VERSION} for CUDA 12.8. "
+                "For those, run install.py with --blackwell."
+            )
+            return TORCH_VERSION, TORCHVISION_VERSION, index_url
+        cap = max(caps)
+        if cap < BLACKWELL_MIN_COMPUTE_CAP:
+            return TORCH_VERSION, TORCHVISION_VERSION, index_url
+        reason = f"Blackwell GPU detected (compute capability {cap[0]}.{cap[1]})"
+        cause = f"PyTorch {TORCH_VERSION} cannot run on it"
+
+    driver_cuda = driver_cuda_version()
+    if driver_cuda is not None and driver_cuda < BLACKWELL_MIN_DRIVER_CUDA:
+        raise SystemExit(
+            f"ERROR: {reason}: this needs PyTorch {TORCH_BLACKWELL_VERSION} for "
+            "CUDA 12.8,\n"
+            f"       and your NVIDIA driver supports CUDA {driver_cuda[0]}.{driver_cuda[1]} "
+            "only.\n"
+            f"       Update the NVIDIA driver to version {BLACKWELL_MIN_DRIVER} or "
+            "newer, then run install.py again.\n"
+            "       Or pass --mode cpu to install CPU packages."
+        )
+
+    print(
+        f"NOTE: {reason}.\n"
+        f"      {cause}, so this machine gets "
+        f"PyTorch {TORCH_BLACKWELL_VERSION} (CUDA 12.8) instead of {TORCH_VERSION}.\n"
+        f"      The models and the metrics in the docs were made with PyTorch "
+        f"{TORCH_VERSION},\n"
+        "      so results can differ slightly."
+    )
+    if driver_cuda is None:
+        print(
+            "WARNING: Could not read the CUDA version of the NVIDIA driver.\n"
+            f"         PyTorch {TORCH_BLACKWELL_VERSION} for CUDA 12.8 needs "
+            f"driver {BLACKWELL_MIN_DRIVER} or newer."
+        )
+    return TORCH_BLACKWELL_VERSION, TORCHVISION_BLACKWELL_VERSION, PYTORCH_CUDA128_INDEX_URL
+
+
+def install_cuda_torch(message, index_url, blackwell=False):
+    """Install CUDA PyTorch. message gets the CUDA label (e.g. cu121) as {label}."""
+    torch_version, torchvision_version, index_url = cuda_torch_build(index_url, blackwell)
+    cuda_label = index_url.rstrip("/").split("/")[-1]
+    print(message.format(label=cuda_label))
+    pip_install(
+        f"torch=={torch_version}",
+        f"torchvision=={torchvision_version}",
+        "--index-url", index_url,
+    )
+
+
+def install_torch(mode, prefer_gpu=True, cuda_index_url=None, blackwell=False):
     """
     Install PyTorch and torchvision for the selected compute mode.
 
@@ -185,9 +344,10 @@ def install_torch(mode, prefer_gpu=True, cuda_index_url=None):
 
     cuda_index_url overrides PYTORCH_CUDA_INDEX_URL for callers that need
     a specific CUDA toolkit version (cu121 for the onnx and engine installs).
+    Blackwell GPUs get the cu128 build in either case (see cuda_torch_build),
+    and so does every CUDA install with blackwell=True (--blackwell).
     """
     index_url = cuda_index_url or PYTORCH_CUDA_INDEX_URL
-    cuda_label = index_url.rstrip("/").split("/")[-1]
 
     if mode == "cpu":
         print("Forcing CPU PyTorch install.")
@@ -199,12 +359,7 @@ def install_torch(mode, prefer_gpu=True, cuda_index_url=None):
         return
 
     if mode == "cuda":
-        print(f"Forcing CUDA PyTorch install ({cuda_label}).")
-        pip_install(
-            f"torch=={TORCH_VERSION}",
-            f"torchvision=={TORCHVISION_VERSION}",
-            "--index-url", index_url,
-        )
+        install_cuda_torch("Forcing CUDA PyTorch install ({label}).", index_url, blackwell)
         return
 
     # AUTO mode
@@ -217,13 +372,25 @@ def install_torch(mode, prefer_gpu=True, cuda_index_url=None):
         return
 
     if prefer_gpu and has_nvidia_gpu():
-        print(f"Detected NVIDIA GPU -> installing CUDA PyTorch ({cuda_label}).")
-        pip_install(
-            f"torch=={TORCH_VERSION}",
-            f"torchvision=={TORCHVISION_VERSION}",
-            "--index-url", index_url,
+        install_cuda_torch(
+            "Detected NVIDIA GPU -> installing CUDA PyTorch ({label}).",
+            index_url,
+            blackwell,
         )
         return
+
+    if blackwell:
+        # Auto mode installs CPU PyTorch here, so --blackwell changes nothing.
+        if prefer_gpu:
+            print(
+                "NOTE: --blackwell has no effect: no NVIDIA GPU detected.\n"
+                "      To install CUDA PyTorch anyway, pass --mode cuda --blackwell."
+            )
+        else:
+            print(
+                "NOTE: --blackwell has no effect: this model format runs on the "
+                "CPU only."
+            )
 
     if not prefer_gpu and has_nvidia_gpu():
         print(
@@ -380,43 +547,49 @@ def install_requirements():
 # Per-format install routines
 # -----------------------------
 
-def install_for_pt(mode):
+def install_for_pt(mode, blackwell=False):
     """
     Native PyTorch .pt inference.
     GPU compute is handled directly by PyTorch/CUDA.
     """
     print("Setting up runtime for .pt model format.")
-    install_torch(mode, prefer_gpu=True)
+    install_torch(mode, prefer_gpu=True, blackwell=blackwell)
 
 
-def install_for_onnx(mode):
+def install_for_onnx(mode, blackwell=False):
     """
     ONNX Runtime .onnx inference (network-only Ultralytics export).
     Ultralytics only requests CUDAExecutionProvider when torch.cuda.is_available(),
     so onnxruntime-gpu needs CUDA PyTorch next to it. cu121 wheels share the
-    CUDA 12 libraries with the CUDA 12 onnxruntime-gpu candidate. onnxruntime itself is installed
+    CUDA 12 libraries with the CUDA 12 onnxruntime-gpu candidate (cu128 on
+    Blackwell GPUs, also CUDA 12). onnxruntime itself is installed
     after requirements.txt (see main), because its GPU check needs onnx.
     """
     print("Setting up runtime for .onnx model format.")
-    install_torch(mode, prefer_gpu=True, cuda_index_url=PYTORCH_CUDA12_INDEX_URL)
+    install_torch(
+        mode,
+        prefer_gpu=True,
+        cuda_index_url=PYTORCH_CUDA12_INDEX_URL,
+        blackwell=blackwell,
+    )
 
 
-def install_for_tflite(mode):
+def install_for_tflite(mode, blackwell=False):
     """
     LiteRT .tflite inference.
     TFLite models run on CPU; CUDA is not involved.
     """
     print("Setting up runtime for .tflite model format.")
-    install_torch(mode, prefer_gpu=False)
+    install_torch(mode, prefer_gpu=False, blackwell=blackwell)
     pip_install_format("tflite")
 
 
-def install_for_engine(mode):
+def install_for_engine(mode, blackwell=False):
     """
     TensorRT .engine inference. Requires an NVIDIA GPU.
     .engine files are compiled for a specific GPU and cannot run without one.
-    PyTorch is installed from the cu121 index to align with tensorrt-cu12,
-    which requires a CUDA 12.x driver.
+    PyTorch is installed from the cu121 index (cu128 on Blackwell GPUs) to
+    align with tensorrt-cu12, which requires a CUDA 12.x driver.
     """
     if not should_use_cuda(mode):
         raise SystemExit(
@@ -425,7 +598,12 @@ def install_for_engine(mode):
             "       Run on an NVIDIA machine, or pass --mode cuda to override."
         )
     print("Setting up runtime for TensorRT .engine model format.")
-    install_torch(mode, prefer_gpu=True, cuda_index_url=PYTORCH_CUDA12_INDEX_URL)
+    install_torch(
+        mode,
+        prefer_gpu=True,
+        cuda_index_url=PYTORCH_CUDA12_INDEX_URL,
+        blackwell=blackwell,
+    )
     pip_install_format("engine")
 
 
@@ -495,18 +673,31 @@ model formats and inference runtimes installed:
         ),
     )
 
+    parser.add_argument(
+        "--blackwell",
+        action="store_true",
+        help=(
+            f"Install PyTorch {TORCH_BLACKWELL_VERSION} for CUDA 12.8 instead of "
+            f"{TORCH_VERSION}, without reading the GPU's compute capability. "
+            "For Blackwell GPUs (RTX 50 series, B100, B200) when nvidia-smi "
+            "is missing or fails. Needs NVIDIA driver 570 or newer. "
+            "Not with --mode cpu."
+        ),
+    )
+
     args = parser.parse_args()
 
     print_env_info(args.model_format, args.mode)
     require_python_312()
     require_supported_platform(args.mode)
+    require_valid_blackwell_option(args.mode, args.blackwell)
 
     pip_install("--upgrade", "pip")
 
     # Order matters: PyTorch first, so requirements.txt (ultralytics) does not
     # pull a default torch wheel from PyPI. ONNX Runtime last, because its GPU
     # check needs onnx from requirements.txt.
-    FORMAT_INSTALLERS[args.model_format](args.mode)
+    FORMAT_INSTALLERS[args.model_format](args.mode, blackwell=args.blackwell)
 
     install_requirements()
 
