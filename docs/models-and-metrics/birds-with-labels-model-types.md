@@ -17,6 +17,8 @@ Each format targets a different deployment scenario. Install the matching runtim
 !!! danger "Each format needs an environment with its runtime"
     An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Create a separate environment for each format you use and run `python install.py --model-format <FORMAT>` in it. See [Install Parameters](../installation.md#install-parameters) for the full table.
 
+Birds-With-Labels also comes as `Birds-With-Labels_standalone_fp16.onnx`, which takes audio and runs without BirdBox. It is not part of the test below. See [Standalone ONNX Model](../installation.md#standalone-onnx-model).
+
 ---
 
 ## Format parity test

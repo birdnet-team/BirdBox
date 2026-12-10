@@ -87,9 +87,13 @@ ort.env.wasm.numThreads = 1;
 ort.env.logLevel = 'error';
 const bytes = new Uint8Array(readFileSync(MODEL));
 const options = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
-const session = await ort.InferenceSession.create(addGraphOutput(bytes, 'raw_all', FLOAT, ['num_raw', 9]), options);
-const merge = await ort.InferenceSession.create(mergeGraph(bytes), options);
 const entry = manifest.models.find(m => m.file === MODEL.split('/').pop());
+// A model with a bird class names its detections after the merge; `merged` holds them before that
+const BOXES = entry?.bird_class_id != null ? 'merged' : 'detections';
+let withRaw = addGraphOutput(bytes, 'raw_all', FLOAT, ['num_raw', 9]);
+if (BOXES === 'merged') withRaw = addGraphOutput(withRaw, 'merged', FLOAT, ['num_merged', 8]);
+const session = await ort.InferenceSession.create(withRaw, options);
+const merge = await ort.InferenceSession.create(mergeGraph(bytes), options);
 const FULL_GAP = entry?.phrase_gap ?? entry?.song_gap ?? GAPS[1];
 
 /** The largest relative deviation of two box lists (Infinity if their lengths differ). */
@@ -124,16 +128,16 @@ for (const file of files) {
     return (await merge.run({
       raw_all: new ort.Tensor('float32', kept, [rows.length, 9]),
       song_gap: new ort.Tensor('float32', Float32Array.of(gap), [1]),
-    })).detections;
+    }))[BOXES];
   };
 
   // As in the demo: raw_all at the lowest slider confidence
-  const first = await session.run(feeds(FULL_CONFS[0], FULL_GAP), ['raw_all', 'detections']);
+  const first = await session.run(feeds(FULL_CONFS[0], FULL_GAP), ['raw_all', BOXES]);
   const raw = first.raw_all;
   console.log(`${file.split('/').pop()}: ${(audio.length / 32000).toFixed(1)} s, ${raw.dims[0]} window boxes, ${METHOD}`);
   // The merge alone against the full graph
   for (const conf of FULL_CONFS) {
-    const full = conf === FULL_CONFS[0] ? first.detections : (await session.run(feeds(conf, FULL_GAP), ['detections'])).detections;
+    const full = conf === FULL_CONFS[0] ? first[BOXES] : (await session.run(feeds(conf, FULL_GAP), [BOXES]))[BOXES];
     const dev = deviation(await merged(raw, conf, FULL_GAP), full);
     report(dev === 0, `full graph at conf ${conf.toFixed(2)} gap ${FULL_GAP.toFixed(2)}: ${full.dims[0]} boxes, the same from its merge alone`
       + (dev ? `: max rel deviation ${dev.toExponential(1)}` : ''));
