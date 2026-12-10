@@ -41,7 +41,7 @@ Case is ignored (`.WAV` and `.wav` are both found).
 | `.onnx` | Cross-platform deployment. Quantized variants available. | ONNX Runtime (GPU or CPU) |
 | `.tflite` | Edge devices and mobile targets. | LiteRT / ai-edge-litert (CPU) |
 
-The pretrained models on [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" } come as `.pt` in fp32 and as `.onnx` and `.tflite` in fp16 and int8 (see [Model Download](../installation.md#model-download)). Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }.
+The pretrained models on [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" } come as `.pt` in fp32 and as `.onnx` and `.tflite` in fp16 and int8 (see [Model Download](../installation.md#model-download)). `Just-Bird_standalone_fp16.onnx` is not for `--model`. It runs without BirdBox (see [Standalone ONNX Model](../installation.md#standalone-onnx-model)). Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }.
 
 Each format needs an environment with its runtime. Install it before you switch formats.
 
