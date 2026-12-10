@@ -35,7 +35,7 @@ The models are not part of the package. [Download a model](../installation.md#mo
 from birdbox.inference.detect_birds import BirdCallDetector
 ```
 
-**From a repository checkout.** In the BirdBox environment of the [repository install](../installation.md), install the checkout once as a package, from the project root:
+**From a repository checkout.** In the BirdBox environment of the [repository install](../installation.md#install-from-the-repository), install the checkout once as a package, from the project root:
 
 ```bash
 pip install --no-deps .
