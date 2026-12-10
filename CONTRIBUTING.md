@@ -67,6 +67,29 @@ model files and are run by hand when a model or an export changes:
 Both run on `tests/test.wav` and the soundscapes of `tests/parity_audio`
 (`python tests/parity_audio/download.py` fetches them).
 
+## Library versions
+
+`requirements.txt` and `install.py` pin the exact library versions of the
+repository install. The PyPI package has the same pins in its extra `[repro]`. A
+plain `pip install birdbox` may take newer versions: in `pyproject.toml`, the
+libraries that make the detections have a range up to the newest tested version,
+so a new release of one of them reaches users only after a check.
+
+To raise a range:
+
+1. Make two environments, one with the versions of `[repro]` and one with the
+   new versions. Also try the new versions one at a time if the results differ.
+2. Run `detect_birds.py` in both on `tests/test.wav` and the soundscapes of
+   `tests/parity_audio`, with Just-Bird and Birds-With-Labels, and compare the
+   detections. For `onnxruntime` and `ai-edge-litert`, use the `.onnx` and
+   `.tflite` models.
+3. If the detections are the same, or the differences are acceptable, raise the
+   upper bound in `pyproject.toml` and update the test result in its comment.
+
+To change a pin, change it in `requirements.txt`, `install.py` and `[repro]`
+together. `tests/unit/test_dependency_versions.py` fails if they differ, if a pin
+is outside its range, or if another file still names the old PyTorch version.
+
 ## License headers
 
 New source files start with an SPDX header (after the shebang line, if any):
