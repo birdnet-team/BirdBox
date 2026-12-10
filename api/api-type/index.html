@@ -2375,7 +2375,7 @@
 <p>The models are not part of the package. <a href="../../installation/#model-download">Download a model</a>, for example <code>Just-Bird_fp32.pt</code>, into a folder <code>models/</code> next to your script, as in the examples. Then import:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
 </code></pre></div>
-<p><strong>From a repository checkout.</strong> In the BirdBox environment of the <a href="../../installation/">repository install</a>, install the checkout once as a package, from the project root:</p>
+<p><strong>From a repository checkout.</strong> In the BirdBox environment of the <a href="../../installation/#install-from-the-repository">repository install</a>, install the checkout once as a package, from the project root:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>.
 </code></pre></div>
 <p>Then the examples work as they are. Run it again after you change files in <code>src/</code>: an editable install (<code>pip install -e .</code>) is not possible, because the folder <code>src/</code> becomes the package <code>birdbox</code>. Without the install, put <code>src/</code> on the import path and leave out <code>birdbox.</code>:</p>
