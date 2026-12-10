@@ -716,6 +716,10 @@ def describe_merge_settings(settings: Dict) -> str:
             f"freq_iou={'time-only' if freq is None else freq}")
 
 
+# Progress bar over the windows of a single file (detect() without verbose)
+WINDOW_BAR = {'desc': "Windows", 'unit': "window"}
+
+
 class BirdCallDetector:
     """
     Detector for bird calls in audio files.
@@ -770,7 +774,8 @@ class BirdCallDetector:
                 and (when detecting a folder) whole-file preprocess (default: 1).
                 YOLO inference stays in this process and runs in batches.
             verbose: If True, print per-file details and clip-level progress bars.
-                If False, show a single file-level progress bar.
+                If False, show a single progress bar: over the windows of a
+                single file, or over the files of a folder.
             freq_iou_threshold: Just-Bird frequency IoU gate. None uses the Just-Bird
                 default. Other species mappings always keep the time-only merger.
                 Used by the 'reconstruct' merge only.
@@ -1243,7 +1248,7 @@ class BirdCallDetector:
         return futures
 
     def _detect_clips_parallel(self, clips: List[Dict], temp_dir: Path,
-                                progress_callback=None) -> List[Dict]:
+                                progress_callback=None, window_bar: bool = False) -> List[Dict]:
         """
         Hybrid clip pipeline: process-pool spectrogram rendering, batched YOLO.
 
@@ -1280,9 +1285,9 @@ class BirdCallDetector:
         if progress_callback is None:
             progress_bar = tqdm(
                 total=len(clips),
-                desc=f"Pipeline ({num_workers} processes)",
-                disable=not self.verbose,
+                disable=not (self.verbose or window_bar),
                 dynamic_ncols=True,
+                **(WINDOW_BAR if window_bar else {'desc': f"Pipeline ({num_workers} processes)"}),
             )
 
         try:
@@ -1592,6 +1597,16 @@ class BirdCallDetector:
         Returns:
             List of detections with timing and species information (merged or raw per no_merge)
         """
+        return self._detect_file(audio_path, progress_callback, no_merge=no_merge)
+
+    def _detect_file(
+        self,
+        audio_path: str,
+        progress_callback: Optional[Callable[[int, int, str], None]] = None,
+        no_merge: bool = False,
+        window_bar: bool = False,
+    ) -> List[Dict]:
+        """detect_single_file(); window_bar shows the bar over the file's windows also when not verbose."""
         # Load audio
         audio, sr = self.load_audio(audio_path)
         
@@ -1606,7 +1621,7 @@ class BirdCallDetector:
             self._log(f"\nRunning detection on {len(clips)} clips...")
             
             if self.num_workers > 1 and len(clips) > 1:
-                all_detections = self._detect_clips_parallel(clips, temp_dir, progress_callback)
+                all_detections = self._detect_clips_parallel(clips, temp_dir, progress_callback, window_bar)
             else:
                 all_detections = []
                 if progress_callback:
@@ -1615,7 +1630,8 @@ class BirdCallDetector:
                         all_detections.extend(clip_detections)
                         progress_callback(i + 1, len(clips), f"Detecting bird calls in {self.clip_length} second clips...")
                 else:
-                    for clip_data in tqdm(clips, desc="Detecting", disable=not self.verbose, dynamic_ncols=True):
+                    bar = WINDOW_BAR if window_bar else {'desc': "Detecting"}
+                    for clip_data in tqdm(clips, disable=not (self.verbose or window_bar), dynamic_ncols=True, **bar):
                         clip_detections = self.detect_in_clip(clip_data, temp_dir)
                         all_detections.extend(clip_detections)
             
@@ -1670,13 +1686,11 @@ class BirdCallDetector:
 
         try:
             if len(audio_files) == 1:
-                # Single file - use original logic
-                if self.verbose:
-                    detections = self.detect_single_file(audio_files[0], no_merge=no_merge)
-                else:
-                    with tqdm(total=len(audio_files), desc="Processing files", unit="file", dynamic_ncols=True) as pbar:
-                        detections = self.detect_single_file(audio_files[0], no_merge=no_merge)
-                        pbar.update(1)
+                # Single file: a file-level bar would stay at 0/1, so the bar counts windows
+                if not self.verbose:
+                    # On stderr, like the bar
+                    tqdm.write(f"Analyzing 1 file: {Path(audio_files[0]).name}", file=sys.stderr)
+                detections = self._detect_file(audio_files[0], no_merge=no_merge, window_bar=not self.verbose)
                 if output_path:
                     self.save_results(
                         detections,
@@ -2214,7 +2228,8 @@ Examples:
         action='store_true',
         help=(
             'Print per-file processing details and clip-level progress bars. '
-            'Default is a single file-level progress bar.'
+            'Default is a single progress bar, over the windows of a single file '
+            'or the files of a folder.'
         ),
     )
     

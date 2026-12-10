@@ -46,7 +46,7 @@ Detect bird calls in audio files of any length with a trained YOLO model. `detec
 | `--freq-iou` | `FLOAT` / `0.6` for Just-Bird, off otherwise | No | `reconstruct` merge with Just-Bird only. Minimum frequency IoU required before two `bird` detections are merged into one song. Birds-With-Labels ignores this flag and keeps the time-only merger. Pass a negative value to force the time-only merger for Just-Bird. |
 | `--num-workers` | `INT` / `1` | No | Number of CPU processes for spectrogram features, rendering, and multi-file preprocess. YOLO inference stays in the parent and runs in batches. |
 | `--no-merge` | flag / off | No | Evaluation mode: clip-level detections only, writes **`raw_detections.json`** and ignores `--output-format`. Use it with a low `--conf` (e.g. `0.001`) for `f_beta_score_analysis.py` and `filter_and_merge_detections.py`. |
-| `--verbose` | flag / off | No | Print per-file processing details, clip-level progress bars, and a detection summary. Default is a single file-level progress bar. |
+| `--verbose` | flag / off | No | Print per-file processing details, clip-level progress bars, and a detection summary. Default is a single progress bar, over the windows of a single file or the files of a folder. |
 
 !!! danger "Environment must match the model format"
     An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Run `python install.py --model-format <FORMAT>` in a separate environment for each format you want to use. See [Install Parameters](../installation.md#install-parameters) for the full table.
@@ -180,7 +180,8 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
     ```text
     ✓ Created output directory: results
     Saved run arguments to: results/args.yaml
-    Processing files: 100%|██████████| 1/1 [00:14<00:00, 14.12s/file]
+    Analyzing 1 file: recording.wav
+    Windows: 100%|██████████| 200/200 [00:14<00:00, 14.16window/s]
     Saved detections to: results/with_algorithm_metadata.json
     ```
 
@@ -241,7 +242,8 @@ The first line appears only when the output directory is new.
 === "Expected Output"
     ```text
     Saved run arguments to: results/args.yaml
-    Processing files: 100%|██████████| 1/1 [00:18<00:00, 18.00s/file]
+    Analyzing 1 file: long_recording.flac
+    Windows: 100%|██████████| 400/400 [00:18<00:00, 22.22window/s]
     Saved detections to CSV: results/simplified.csv
     ```
 
