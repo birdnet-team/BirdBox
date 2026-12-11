@@ -78,7 +78,7 @@ To use BirdBox in your own Python code, see the [API Reference](api/api-type.md#
 | :--- | :--- |
 | `pip install "birdbox[onnx]"` | Runs `.onnx` models, on the CPU. |
 | `pip install "birdbox[tflite]"` | Runs `.tflite` models, on the CPU. |
-| `pip install "birdbox[repro]"` | Installs the exact library versions BirdBox is tested with, instead of the newest ones. Use it for reproducible results. |
+| `pip install "birdbox[repro]"` | Installs the exact library versions BirdBox is tested with, instead of newer ones. Use it for reproducible results. |
 
 ---
 
