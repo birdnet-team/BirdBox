@@ -8,14 +8,16 @@
 #   python -m build                      -> dist/birdbox-<version>.tar.gz and .whl
 #   pip install dist/birdbox-<version>-py3-none-any.whl
 #
-# Dependencies as in the team's other packages (birdnet, birdnet-analyzer): lower bounds,
-# upper bounds only where something is known to break. The exact, tested versions of the
-# repository install (requirements.txt and install.py) are the extra [repro] (as birdnet's [repro]):
-#   pip install "birdbox[repro]"
-# A plain install may resolve newer libraries, and results can differ slightly: on
-# tests/test.wav the newest set on 8 Dec 2026 (torch 2.15, numpy 2.5, opencv 5.1,
-# Ultralytics 8.4.230) gave the same 128 detections, with times and confidences up to
-# 0.0007 apart.
+# Dependencies:
+#   - The libraries that make the detections have a tested range: from the version of the
+#     repository install (requirements.txt, install.py and the extra [repro]) to the newest
+#     version tested, so that a new release of a library cannot change results unnoticed.
+#   - The others have lower bounds, and upper bounds only where something is known to break.
+#   - The exact versions of the repository install: pip install "birdbox[repro]"
+# Tested on 10 Dec 2026, [repro] against the newest versions in the ranges, with Just-Bird
+# and Birds-With-Labels (.pt) on tests/test.wav and tests/parity_audio: the same 2809
+# detections, with confidences up to 0.00002 apart and one box with different edges.
+# How to raise a range: CONTRIBUTING.md, "Library versions".
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -53,14 +55,19 @@ dependencies = [
     "scipy>=1.13",
     # librosa 1.0 dropped the audioread fallback that audio_load.py relies on for files
     # soundfile cannot read
-    "librosa>=0.11,<1",
+    "librosa>=0.11,<0.12",
     "soundfile>=0.13",
-    "matplotlib>=3.10",
+    # Draws the spectrograms the model sees
+    "matplotlib>=3.10,<3.12",
     "seaborn>=0.13",
     "tqdm>=4.66",
-    "torch>=2.5",
-    # Ultralytics changes behaviour between minor versions
-    "ultralytics>=8.4.84,<8.5",
+    # Wide enough for PyTorch builds that fit new GPUs (Blackwell) and old NVIDIA drivers
+    "torch>=2.7,<2.16",
+    "torchvision>=0.22,<0.30",
+    "opencv-python>=4.13,<5.2",
+    # Up to the tested patch release: Ultralytics can change detections within 8.4 (with
+    # Just-Bird_fp16.onnx, 8.4.231 finds one of 1311 detections less than 8.4.84)
+    "ultralytics>=8.4.84,<8.4.232",
 ]
 
 [project.optional-dependencies]
@@ -82,14 +89,14 @@ repro = [
 ]
 # .onnx models (CPU). For a GPU, install onnxruntime-gpu instead, or use install.py.
 # requirements.txt and model_format_requirements/ use onnx 1.22.0 and onnxruntime 1.27.0.
-onnx = ["onnx>=1.17", "onnxruntime>=1.20"]
+onnx = ["onnx>=1.17", "onnxruntime>=1.27,<1.33"]
 # .tflite models (model_format_requirements/: ai-edge-litert 2.1.5)
-tflite = ["ai-edge-litert>=2.1"]
+tflite = ["ai-edge-litert>=2.1.5,<2.5"]
 # .engine models (NVIDIA, proprietary license): an engine only loads in the TensorRT
 # version that built it
 engine = ["tensorrt-cu12==11.1.0.106"]
 # src/inference/onnx_export.py (the demo's audio-to-detections graph)
-export = ["onnx>=1.17", "onnxslim>=0.1.90", "onnxruntime>=1.20"]
+export = ["onnx>=1.17", "onnxslim>=0.1.90", "onnxruntime>=1.27,<1.33"]
 
 [project.scripts]
 birdbox-detect = "birdbox.inference.detect_birds:main"

@@ -34,6 +34,13 @@ jobs:
           python -m build
           python -m twine check --strict dist/*
 
+      # Informs only: the libraries that have a newer version than pyproject.toml allows
+      - name: Newer library versions
+        continue-on-error: true
+        run: |
+          python -m pip install packaging
+          python .github/scripts/check_newer_versions.py
+
       - name: CITATION.cff has the package version
         run: |
           VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/__init__.py)
@@ -83,15 +90,17 @@ jobs:
           test "$(wc -l < /tmp/out_package/simplified.csv)" -gt 1
           echo "detections: $(($(wc -l < /tmp/out_package/simplified.csv) - 1)), identical"
 
-      # Plain install: the newest libraries that fit. It must install and detect; its numbers
-      # may differ slightly from [repro], so they are only printed.
+      # Plain install: the top of the tested ranges in pyproject.toml, and the newest of the
+      # other libraries. It must install and detect; its numbers may differ slightly from
+      # [repro], so they are only printed.
       - name: Plain install in a clean environment detects
         env:
           YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics-plain
         run: |
           python -m venv /tmp/plain
-          /tmp/plain/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          /tmp/plain/bin/pip install dist/*.whl
+          # The extra index has the CPU builds of PyTorch, which pip prefers to the CUDA builds
+          # of PyPI (2.15.0+cpu counts as newer than 2.15.0)
+          /tmp/plain/bin/pip install dist/*.whl --extra-index-url https://download.pytorch.org/whl/cpu
           /tmp/plain/bin/pip check
           /tmp/plain/bin/pip list | grep -i -E "^(torch|torchvision|numpy|opencv-python|librosa|matplotlib|ultralytics) "
           /tmp/plain/bin/birdbox-detect --audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt \
