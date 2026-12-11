@@ -135,7 +135,7 @@ All model files are available from two places, under the same names:
 - **[GitHub releases](https://github.com/birdnet-team/BirdBox/releases){ target="_blank" rel="noopener noreferrer" }** keep the files of each BirdBox version unchanged. Use them to reproduce published results.
 - **[TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" }** always has the current files.
 
-File names end with the number format of the weights: `fp32` for `.pt`, `fp16` or `int8` for `.onnx` and `.tflite`.
+File names end with the number format of the weights: `fp32` for `.pt`, `fp16` or `int8` for `.onnx` and `.tflite`. A file with `standalone` in its name is a [Standalone ONNX Model](#standalone-onnx-model) and does not run in BirdBox.
 
 ??? info "Check a downloaded file"
 
@@ -212,5 +212,45 @@ If ONNX Runtime does not work on the GPU, `install.py` says so and installs the 
 
 How closely the formats agree: [Just-Bird](models-and-metrics/just-bird-model-types.md), [Birds-With-Labels](models-and-metrics/birds-with-labels-model-types.md).
 
-!!! note "The demo's ONNX files"
-    The [Demo](demo.md) uses its own ONNX files (`docs/models/*.onnx`). `detect_birds.py` cannot load them.
+---
+
+## Standalone ONNX Model
+
+`Just-Bird_standalone_fp16.onnx` runs Just-Bird without BirdBox, for example in your own program. It is in the `Just-Bird` folder on the TUC-Cloud. Releases up to v2.2.1 do not have it.
+
+The file takes audio and returns finished detections. The spectrogram, the network, NMS and merging are all inside, so it only needs ONNX Runtime. It is the model the [Demo](demo.md) runs.
+
+!!! warning "Not for `detect_birds.py`"
+    `birdbox-detect` and `detect_birds.py` cannot load this file, nor the demo's other ONNX files (`docs/models/*.onnx`). For them, use `Just-Bird_fp32.pt`, `Just-Bird_fp16.onnx` or `Just-Bird_int8.onnx`.
+
+This example needs `pip install onnxruntime librosa`:
+
+```python
+import librosa
+import numpy as np
+import onnxruntime as ort
+
+audio, _ = librosa.load("recording.wav", sr=32000, mono=True)
+
+session = ort.InferenceSession(
+    "models/Just-Bird_standalone_fp16.onnx", providers=["CPUExecutionProvider"]
+)
+detections = session.run(["detections"], {
+    "audio": audio,
+    "conf": np.array([0.15], dtype=np.float32),
+    "song_gap": np.array([0.05], dtype=np.float32),
+})[0]
+
+for start, end, low, high, confidence, *_ in detections:
+    print(f"{start:.2f}-{end:.2f} s, {low:.0f}-{high:.0f} Hz, confidence {confidence:.2f}")
+```
+
+| Input | Shape | Meaning |
+| :--- | :--- | :--- |
+| `audio` | `(num_samples,)` | Mono audio at **32 kHz**, values from -1 to 1. The model does not resample. At another sample rate, the detections are wrong, without an error. |
+| `conf` | `(1,)` | Confidence threshold, 0.15 by default in BirdBox |
+| `song_gap` | `(1,)` | The [phrase gap](how-it-works/overview.md#phrase-gap) in seconds, 0.05 by default in BirdBox. 0 turns it off. |
+
+All inputs are `float32`. The output `detections` has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class, which is always 0 (`bird`).
+
+The whole recording is one input, so memory grows with its length. A 3-hour recording took about 6 GB of RAM.
