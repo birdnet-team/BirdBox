@@ -75,6 +75,11 @@ plain `pip install birdbox` may take newer versions: in `pyproject.toml`, the
 libraries that make the detections have a range up to the newest tested version,
 so a new release of one of them reaches users only after a check.
 
+The `publish` workflow lists the libraries that have a newer version than their
+range allows, so run it by hand before a release. A newer version alone is no
+reason to raise a range. Good reasons are a security fix, a conflict with
+another package, or support for a new GPU or Python version.
+
 To raise a range:
 
 1. Make two environments, one with the versions of `[repro]` and one with the
