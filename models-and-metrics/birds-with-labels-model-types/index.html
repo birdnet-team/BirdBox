@@ -2660,6 +2660,7 @@
 <p class="admonition-title">Each format needs an environment with its runtime</p>
 <p>An environment runs <code>.pt</code> models and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. Create a separate environment for each format you use and run <code>python install.py --model-format &lt;FORMAT&gt;</code> in it. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full table.</p>
 </div>
+<p>Birds-With-Labels also comes as <code>Birds-With-Labels_standalone_fp16.onnx</code>, which takes audio and runs without BirdBox. It is not part of the test below. See <a href="../../installation/#standalone-onnx-model">Standalone ONNX Model</a>.</p>
 <hr />
 <h2 id="format-parity-test">Format parity test<a class="headerlink" href="#format-parity-test" title="Permanent link">&para;</a></h2>
 <p>The table below is produced automatically by running <code>python tests/model_format_parity.py</code> from the repository root. The PyTorch model is the baseline. Every other format runs inference on the same recordings and its boxes after window fusion are matched against the baseline box by box. All formats use the same confidence threshold. It need not be the model's default, because the test compares the formats with each other, not with labels.</p>
