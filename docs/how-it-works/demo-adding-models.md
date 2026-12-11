@@ -27,9 +27,9 @@ The model menu lists the models in `docs/models/manifest.json`. The first one is
 
     For another model, add `--pt-model`, for example `--pt-model models/Birds-With-Labels_fp32.pt --output-path docs/models/Birds-With-Labels_fp16.onnx`.
 
-    `--precision fp16` stores the network weights in fp16, which halves the file (20 MB instead of 38 MB for Just-Bird, 51 MB instead of about 100 MB for Birds-With-Labels). Feature extraction and merging stay in fp32. On 13 test recordings (`tests/onnx_graph_parity.py`), the fp16 graphs reproduced the boxes of `detect_birds.py` with the `.pt` model: 99.7% for Just-Bird and, leaving the species aside, 99.6% for Birds-With-Labels (mean IoU 0.997 for both). The test itself also compares the species and reports 76.8% for Birds-With-Labels, because the graph's `detections` output calls every box `bird`. The demo reads the species from the graph's `stream_detect` function instead. The export prints the merge it baked in (`Merge (baked in)`, set with `--merge`) and the suggested defaults (`Default conf` and `Default song_gap`, set with `--conf` and `--song-gap`). It also stores them in the ONNX metadata. With window fusion, `Default song_gap` is the phrase gap.
+    `--precision fp16` stores the network weights in fp16, which halves the file (20 MB instead of 38 MB for Just-Bird, 51 MB instead of about 100 MB for Birds-With-Labels). Feature extraction and merging stay in fp32. On 13 test recordings (`tests/onnx_graph_parity.py`), the fp16 graphs reproduced the boxes of `detect_birds.py` with the `.pt` model: 99.7% for Just-Bird and, with the same species, 99.1% for Birds-With-Labels (mean IoU 0.997 for both). The export prints the merge it baked in (`Merge (baked in)`, set with `--merge`) and the suggested defaults (`Default conf` and `Default song_gap`, set with `--conf` and `--song-gap`). It also stores them in the ONNX metadata. With window fusion, `Default song_gap` is the phrase gap.
 
-2. Place the `.onnx` file under `docs/models/` if the export path was elsewhere.
+2. Place the `.onnx` file under `docs/models/` if the export path was elsewhere. The [standalone models](../installation.md#standalone-onnx-model) for download are copies of these files, so upload the new file there as well.
 
 3. Add an entry to `docs/models/manifest.json`, first in the list if the demo should start with it.
 
@@ -84,7 +84,7 @@ The model menu lists the models in `docs/models/manifest.json`. The first one is
     node demo_merge_parity.mjs ../../docs/models/Just-Bird_fp16.onnx
     ```
 
-    The script compares `fusion.js` or `songs.js`, whichever the manifest entry's `merge_method` names, with the graph's own detections for 48 slider settings (32 for song reconstruction) on `tests/test.wav` and fails on any difference. The network runs once. Each setting then runs only the graph's merge (`mergeGraph` in `onnx-graph.js`), so the check takes one to three minutes. Run it after exporting a new model or changing a merge in `src/inference/onnx_export.py`.
+    The script compares `fusion.js` or `songs.js`, whichever the manifest entry's `merge_method` names, with the graph's own merged boxes, before they get a species, for 48 slider settings (32 for song reconstruction) on `tests/test.wav` and fails on any difference. The network runs once. Each setting then runs only the graph's merge (`mergeGraph` in `onnx-graph.js`), so the check takes one to three minutes. Run it after exporting a new model or changing a merge in `src/inference/onnx_export.py`.
 
     The other demo tests in `tests/js` check the chunked and streamed runs, the boxes while recording and which boxes are dashed. They run in parallel processes, each on one ONNX Runtime thread like the demo, so the rows are the browser's:
 

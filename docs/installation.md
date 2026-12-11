@@ -216,16 +216,23 @@ How closely the formats agree: [Just-Bird](models-and-metrics/just-bird-model-ty
 
 ## Standalone ONNX Model
 
-`Just-Bird_standalone_fp16.onnx` runs Just-Bird without BirdBox, for example in your own program. It is in the `Just-Bird` folder on the TUC-Cloud. Releases up to v2.2.1 do not have it.
+Two files run without BirdBox, for example in your own program:
 
-The file takes audio and returns finished detections. The spectrogram, the network, NMS and merging are all inside, so it only needs ONNX Runtime. It is the model the [Demo](demo.md) runs.
+- `Just-Bird_standalone_fp16.onnx` finds bird sounds.
+- `Birds-With-Labels_standalone_fp16.onnx` also names their species. It is larger, and on a CPU it took about 2.4 times as long.
+
+They are in the folders `Just-Bird` and `Birds-With-Labels` on the TUC-Cloud. Releases up to v2.2.1 do not have them.
+
+The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. They are the models the [Demo](demo.md) runs.
 
 !!! warning "Not for `detect_birds.py`"
-    `birdbox-detect` and `detect_birds.py` cannot load this file, nor the demo's other ONNX files (`docs/models/*.onnx`). For them, use `Just-Bird_fp32.pt`, `Just-Bird_fp16.onnx` or `Just-Bird_int8.onnx`.
+    `birdbox-detect` and `detect_birds.py` cannot load these files. For them, use a file without `standalone` in its name.
 
 This example needs `pip install onnxruntime librosa`:
 
 ```python
+import json
+
 import librosa
 import numpy as np
 import onnxruntime as ort
@@ -241,16 +248,20 @@ detections = session.run(["detections"], {
     "song_gap": np.array([0.05], dtype=np.float32),
 })[0]
 
-for start, end, low, high, confidence, *_ in detections:
-    print(f"{start:.2f}-{end:.2f} s, {low:.0f}-{high:.0f} Hz, confidence {confidence:.2f}")
+names = json.loads(session.get_modelmeta().custom_metadata_map["names"])
+for start, end, low, high, confidence, _, _, class_id in detections:
+    name = names[str(int(class_id))]
+    print(f"{start:.2f}-{end:.2f} s, {low:.0f}-{high:.0f} Hz, {name}, confidence {confidence:.2f}")
 ```
 
 | Input | Shape | Meaning |
 | :--- | :--- | :--- |
 | `audio` | `(num_samples,)` | Mono audio at **32 kHz**, values from -1 to 1. The model does not resample. At another sample rate, the detections are wrong, without an error. |
-| `conf` | `(1,)` | Confidence threshold, 0.15 by default in BirdBox |
+| `conf` | `(1,)` | Confidence threshold. BirdBox uses 0.15 for Just-Bird and 0.21 for Birds-With-Labels. |
 | `song_gap` | `(1,)` | The [phrase gap](how-it-works/overview.md#phrase-gap) in seconds, 0.05 by default in BirdBox. 0 turns it off. |
 
-All inputs are `float32`. The output `detections` has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class, which is always 0 (`bird`).
+All inputs are `float32`. The output `detections` has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class. The example looks up the name of the class, which is an eBird code or `bird`.
 
-The whole recording is one input, so memory grows with its length. A 3-hour recording took about 6 GB of RAM.
+Birds-With-Labels has a second output, `labels`, with the same rows: the classes of the top three species of each box, then their scores. The class in `detections` is the top species if its score is 0.25 or more, and `bird` otherwise ([Species Names](how-it-works/overview.md#species-names)).
+
+The whole recording is one input, so memory grows with its length. With Just-Bird, a 3-hour recording took about 6 GB of RAM.

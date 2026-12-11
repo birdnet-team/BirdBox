@@ -202,6 +202,9 @@ function buildModel(envelope, name, nodes, inits, inputs, outputs) {
  *
  *   merge(raw_all, song_gap) -> detections
  *
+ * In a model with a bird class the output is `merged`: the detections before they get
+ * their species, which also depend on the boxes' labels.
+ *
  * raw_all holds the rows above the confidence threshold, which the full graph applies
  * before them, so a run takes milliseconds instead of a run of the network. Tests use it.
  *
@@ -213,8 +216,9 @@ export function mergeGraph(model) {
   if (!graphField) throw new Error('No graph in the ONNX model');
   const envelope = { before: model.subarray(0, graphField.tagStart), after: model.subarray(graphField.end) };
   const top = parseGraph(model.subarray(graphField.valueStart, graphField.valueEnd));
-  // The nodes between raw_all and the detections, and those the subgraphs of If nodes read
-  const roots = new Set(['detections']);
+  const output = top.producers.has('merged') ? 'merged' : 'detections';
+  // The nodes between raw_all and the output, and those the subgraphs of If nodes read
+  const roots = new Set([output]);
   let cut;
   for (let size = 0; size !== roots.size;) {
     size = roots.size;
@@ -229,7 +233,7 @@ export function mergeGraph(model) {
     top.nodes.filter(n => cut.nodes.has(n)),
     [...cut.leaves].filter(t => top.inits.has(t)).map(t => top.inits.get(t)),
     inputs.map(t => valueInfo(t, 'float32', null)),
-    [valueInfo('detections', null)],
+    [valueInfo(output, null)],
   );
 }
 
