@@ -221,7 +221,7 @@ Two files run without BirdBox, for example in your own program:
 - `Just-Bird_standalone_fp16.onnx` finds bird sounds.
 - `Birds-With-Labels_standalone_fp16.onnx` also names their species. It is larger, and on a CPU it took about 2.4 times as long.
 
-They are in the folders `Just-Bird` and `Birds-With-Labels` on the TUC-Cloud. Releases up to v2.2.1 do not have them.
+They are in the folders `Just-Bird` and `Birds-With-Labels` on the TUC-Cloud, and attached to every release from v2.2.2 on.
 
 The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. They are the models the [Demo](demo.md) runs.
 

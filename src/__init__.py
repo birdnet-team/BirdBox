@@ -14,4 +14,4 @@ Run from the repository (``python src/inference/detect_birds.py``), the modules 
 other through ``src/`` on ``sys.path`` instead, as before.
 """
 
-__version__ = "2.2.1"
+__version__ = "2.2.2"
