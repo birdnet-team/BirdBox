@@ -105,12 +105,20 @@ _SINGLE_SUITE_DEFAULT_REPORT = REPO_ROOT / "docs" / "data" / "model-types.md"
 _SINGLE_SUITE_DEFAULT_RESULTS_DIR = TESTS_DIR / "parity_results"
 
 # Default suite configuration (what runs when no path flags are given).
-JUST_BIRD_SUITE: Dict = {
-    "models_dir": TESTS_DIR / "models_for_test_just_bird",
-    "results_dir": TESTS_DIR / "parity_results_just_bird",
-    "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-model-types.md",
+# One suite per model: every file is compared with the .pt file of the same model.
+JUST_BIRD_N_SUITE: Dict = {
+    "title": "Just-Bird-N",
+    "models_dir": TESTS_DIR / "models_for_test_just_bird_n",
+    "results_dir": TESTS_DIR / "parity_results_just_bird_n",
+    "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-n-format-parity.md",
 }
-DEFAULT_SUITES = [JUST_BIRD_SUITE]
+JUST_BIRD_S_SUITE: Dict = {
+    "title": "Just-Bird-S",
+    "models_dir": TESTS_DIR / "models_for_test_just_bird_s",
+    "results_dir": TESTS_DIR / "parity_results_just_bird_s",
+    "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-s-format-parity.md",
+}
+DEFAULT_SUITES = [JUST_BIRD_N_SUITE, JUST_BIRD_S_SUITE]
 
 # Species mapping fallback when filenames do not match a known model family.
 DEFAULT_SPECIES_MAPPING = "Just-Bird"
@@ -589,44 +597,26 @@ def write_report(report_path: Path, args: argparse.Namespace,
     L: List[str] = []
     a = L.append  # shorthand
 
-    suite_name = args.species_mapping or "Model"
-    a(f"# {suite_name} Model Types and Format Parity")
+    suite_name = getattr(args, "title", None) or args.species_mapping or "Model"
+    a(f"# {suite_name} Format Parity")
     a("")
     a(
-        f"BirdBox's pretrained model is released in multiple runtime formats to cover "
-        f"different deployment targets. "
-        f"This page covers the **{suite_name}** model. "
-        f"It documents every available format and shows how each one compares against "
+        f"BirdBox's models are released in several runtime formats to cover "
+        f"different deployment targets ([Model Types](just-bird-model-types.md)). "
+        f"This page covers **{suite_name}**. "
+        f"It shows how each format compares against "
         f"the PyTorch baseline on identical recordings, so you can confirm that "
-        f"conversion or quantization does not degrade detection quality."
+        f"conversion or reduced weight precision does not degrade detection quality."
     )
     a("")
     a("---")
     a("")
 
-    # Supported formats overview.
-    a("## Supported model formats")
-    a("")
+    # Formats: on the Model Types page (formats, weight precision, sizes, speed).
     a(
-        "Each format targets a different deployment scenario. "
-        "Install the matching runtime with `python install.py --model-format <FORMAT>`. "
-        "See [Installation](../installation.md) for the full setup guide."
-    )
-    a("")
-    a("| Format | Typical use case | Runtime |")
-    a("| :--- | :--- | :--- |")
-    a("| `.pt` | PyTorch checkpoint. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |")
-    a("| `.onnx` | Cross-platform deployment, quantized variants available. | ONNX Runtime (GPU or CPU) |")
-    a("| `.tflite` | Edge devices and mobile targets. | LiteRT / ai-edge-litert (CPU) |")
-    a("")
-    a(
-        "!!! danger \"Each format needs an environment with its runtime\""
-    )
-    a(
-        "    An environment runs `.pt` models and the format it was installed for. "
-        "Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. "
-        "Create a separate environment for each format you use and run `python install.py --model-format <FORMAT>` in it. "
-        "See [Install Parameters](../installation.md#install-parameters) for the full table."
+        "What each format is and what fp16 and int8 mean for these models: "
+        "[Model Types](just-bird-model-types.md). Each format runs in an environment with its runtime, "
+        "see [Install Parameters](../installation.md#install-parameters)."
     )
     a("")
     a("---")
@@ -997,6 +987,7 @@ def run_suite(base_args: argparse.Namespace, suite: Dict) -> int:
     args.models_dir = str(suite["models_dir"])
     args.results_dir = str(suite["results_dir"])
     args.report = str(suite["report"])
+    args.title = suite.get("title")
     return run_orchestrator(args)
 
 
