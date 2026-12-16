@@ -2340,11 +2340,12 @@ def verify_onnx(
 
     deviation = float(np.abs(expected - actual).max())
     print(f"  Max absolute difference: {deviation:.6g}")
-    # Rounded Hz columns can differ by 1 at float boundaries.
+    # Rounded Hz columns can differ by 1 at float boundaries; window fusion averages rounded Hz
+    # values, so a fused box can differ by 1 Hz plus float noise.
     freq_diff = float(np.abs(expected[:, 2:4] - actual[:, 2:4]).max())
     non_freq_cols = [0, 1, 4, 5, 6, 7]
     non_freq = float(np.abs(expected[:, non_freq_cols] - actual[:, non_freq_cols]).max())
-    if non_freq > 1e-2 or freq_diff > 1.0 + 1e-6:
+    if non_freq > 1e-2 or freq_diff > 1.0 + 1e-3:
         print("  WARNING: outputs differ more than expected.")
     elif freq_diff > 0:
         print(
