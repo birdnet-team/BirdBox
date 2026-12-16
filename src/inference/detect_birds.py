@@ -1417,6 +1417,11 @@ class BirdCallDetector:
         """
         if output_formats is None:
             output_formats = ['json-with-algorithm-metadata']
+        if no_merge and self.standalone:
+            raise ValueError(
+                "The standalone graph returns merged detections only. For raw detections "
+                "(--no-merge) use a network file (.pt, .onnx or .tflite) of the same model."
+            )
         # Find all audio files
         audio_files = find_audio_files(audio_path, verbose=self.verbose)
         
@@ -2042,7 +2047,11 @@ release of this BirdBox version (downloaded once, SHA-256 checked).
     save_args_yaml(args, output_path)
     
     # Run detection
-    detections = detector.detect(args.audio, output_path, output_formats, no_merge=args.no_merge)
+    try:
+        detections = detector.detect(args.audio, output_path, output_formats, no_merge=args.no_merge)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
     
     # Print summary
     if args.verbose:
