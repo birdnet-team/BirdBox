@@ -3,7 +3,7 @@
 Copyright (c) 2025-2026 BirdNET-Team
 
 This file explains which license applies to which part of BirdBox. The license
-texts themselves ([LICENSE](LICENSE), [LICENSE-AGPL-3.0](LICENSE-AGPL-3.0)) are
+texts themselves ([LICENSE](LICENSE), [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0)) are
 authoritative.
 
 ## Summary
@@ -11,28 +11,17 @@ authoritative.
 - **BirdBox's own code is MIT.** Source code, scripts, documentation and images
   written by BirdNET-Team and contributors are licensed under the
   [MIT License](LICENSE), unless a file or the table below says otherwise.
-- **The project as a whole is subject to AGPL-3.0.** BirdBox is built on
-  [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) (the
-  `ultralytics` Python package), which is licensed under the
-  [GNU Affero General Public License v3.0](LICENSE-AGPL-3.0). Ultralytics also
-  treats models trained or fine-tuned with it as AGPL-3.0, so the BirdBox model
-  weights are AGPL-3.0 in every format.
-  Running BirdBox together with Ultralytics or the BirdBox weights, distributing
-  it in that form, or offering it to users over a network must therefore
-  comply with AGPL-3.0. In particular, if you
-  modify that combined work and let users interact with it over a network, you
-  must offer them its corresponding source code (AGPL-3.0, section 13). The
-  weights stay AGPL-3.0 even when they run without the `ultralytics` package,
-  for example as an ONNX graph in ONNX Runtime.
-- **Model weights.** The BirdBox model weights are Copyright (c) 2025-2026
-  BirdNET-Team and licensed under the GNU Affero General Public License v3.0.
-- **The MIT code can be reused on its own.** Files authored by BirdNET-Team and
-  contributors can be copied and reused under MIT terms in projects that use
-  neither Ultralytics nor the BirdBox weights.
+- **The model weights are Apache-2.0.** Just-Bird-N and Just-Bird-S are
+  DEIM-D-FINE detectors, fine-tuned by BirdNET-Team from the COCO checkpoints of
+  [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), which are licensed under the
+  [Apache License 2.0](LICENSE-APACHE-2.0). The fine-tuned weights are distributed
+  under the same license, in every format (`.pt`, `.onnx`, `.tflite`, the standalone
+  graph). Attribution and changes [below](#model-weights).
+- **No network code is shipped.** BirdBox loads the models as TorchScript, ONNX or
+  TFLite files that hold the whole computation. DEIM's code is not part of BirdBox
+  and not needed to run the models.
 
-Revisions of BirdBox published before this notice were distributed under
-AGPL-3.0-only. Copies obtained under those terms may continue to be used under
-them.
+Earlier versions of BirdBox keep the license terms they were published with.
 
 ## License by path
 
@@ -43,8 +32,8 @@ Paths are those of the repository. In the installed package `birdbox`, `src/` is
 | Everything authored by BirdNET-Team and contributors not listed below (`src/`, `tests/`, `taxonomies/*.py`, `install.py`, `run_*.sh`/`.ps1`/`.bat`, `docs/`, configuration) | MIT | Source files carry `SPDX-License-Identifier: MIT` headers. |
 | `mel_filterbank()` in `src/inference/onnx_export.py` | ISC | Adapted from `librosa.filters.mel` (librosa 0.11.0), marked with `SPDX-Snippet` tags. Rest of the file is MIT. Notice [below](#librosa). |
 | Inferno, magma and viridis colormap tables in `docs/javascripts/demo/colormaps.js` | CC0-1.0 | 8-bit samples of the matplotlib colormaps by Nathaniel J. Smith and Stéfan van der Walt, released under CC0. |
-| `docs/models/Just-Bird_fp16.onnx` | AGPL-3.0 | YOLO11 weights trained with Ultralytics, exported to ONNX. |
-| Model weights distributed outside this repository ([TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL)) | AGPL-3.0 | YOLO11 weights trained with Ultralytics. |
+| `docs/models/Just-Bird-N_fp16.onnx`, `docs/models/Just-Bird-S_fp16.onnx` | Apache-2.0 | The standalone graphs of the models (spectrogram, network, merge); their network weights are DEIM-D-FINE weights fine-tuned by BirdNET-Team. Notice [below](#model-weights). |
+| Model weights distributed outside this repository (the release assets of each [GitHub release](https://github.com/birdnet-team/BirdBox/releases), [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL)) | Apache-2.0 | The same models as `.pt`, `.onnx`, `.tflite` and standalone `.onnx` files. Notice [below](#model-weights). |
 | `tests/test.wav` and the spectrogram image `docs/img/example_viz.png` | CC-BY-4.0 | Soundscape `UHH_001_S01_20161121_150000` from the BirdNET Hawaii soundscape collection, and a spectrogram of it. Attribution [below](#audio-samples). |
 | `docs/audio/BirdNET_soundscape_32kHz.flac`, the screenshots `docs/img/demo_screenshot_light.png`, `docs/img/demo_screenshot_dark.png` and the figures `docs/img/how-it-works/window_fusion.png`, `docs/img/how-it-works/window_fusion_dark.png`, `docs/img/how-it-works/window_fusion_steps.png`, `docs/img/how-it-works/window_fusion_steps_dark.png`, `docs/img/how-it-works/spectrogram_views_stft.png`, `docs/img/how-it-works/spectrogram_views_logfloor.png`, `docs/img/how-it-works/spectrogram_views_window.png`, `docs/img/how-it-works/spectrogram_start_long.png`, `docs/img/how-it-works/spectrogram_start_cut.png`, `docs/img/how-it-works/spectrogram_start_diff.png` | MIT | Example soundscape `birdnet_analyzer/example/soundscape.wav` of [BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer) (Copyright (c) 2024 birdnet-team, MIT License), resampled from 48 kHz to 32 kHz. The same file is the sample of the BirdNET website demo. The screenshots show it in the Demo tab; the figures show a spectrogram of it with BirdBox detections. |
 | `docs/img/metrics/just_bird_label_example.png`, `docs/img/metrics/just_bird_label_example_dark.png` | CC-BY-4.0 | Spectrogram of a training clip from the Northeastern United States soundscape collection, with annotation boxes. Attribution [below](#training-clips-in-the-documentation-figures). |
@@ -57,10 +46,38 @@ Paths are those of the repository. In the installed package `birdbox`, `src/` is
 
 BirdBox installs or loads third-party packages that are not part of this
 repository and keep their own licenses: the Python packages in
-`requirements.txt`, `model_format_requirements/` and `install.py` (notably
-`ultralytics`, AGPL-3.0), and the scripts the documentation site loads from
+`requirements.txt`, `model_format_requirements/` and `install.py`, and the
+scripts the documentation site loads from
 CDNs (see `extra_javascript` in `mkdocs.yml`, and ONNX Runtime Web in
 `docs/javascripts/demo/ort-worker.js` for the Demo tab).
+
+## Model weights
+
+The weights of Just-Bird-N and Just-Bird-S (the networks inside every model file and
+inside `docs/models/Just-Bird-N_fp16.onnx` and `docs/models/Just-Bird-S_fp16.onnx`)
+were made by BirdNET-Team by fine-tuning these checkpoints:
+
+| Model | Start checkpoint | Source | License |
+|---|---|---|---|
+| Just-Bird-N | `deim_dfine_hgnetv2_n_coco.pth` (DEIM-D-FINE-N, COCO), SHA-256 `8536a97a57bad2951cb4679e8578be225e4a19db678ab568a44e538f4f0fc917` | [DEIM](https://github.com/Intellindust-AI-Lab/DEIM) model zoo, commit `09d35d5` | Apache-2.0 |
+| Just-Bird-S | `deim_dfine_hgnetv2_s_coco.pth` (DEIM-D-FINE-S, COCO), SHA-256 `a089c9eb798f8a0322e05f757fe8e8188eee34aa578788a35ec253bcec8a6b38` | same | Apache-2.0 |
+
+> DEIM: DETR with Improved Matching for Fast Convergence. Copyright (C)
+> INTELLINDUST INFORMATION TECHNOLOGY (SHENZHEN) CO., LTD. and all its affiliates.
+> Licensed under the Apache License, Version 2.0. DEIM builds on
+> [D-FINE](https://github.com/Peterande/D-FINE) and RT-DETR (Apache-2.0).
+
+Pretraining of these checkpoints, as their sources state: detection on COCO 2017
+(annotations CC BY 4.0, images under the Flickr terms of their owners), with an
+HGNetV2-B0 backbone initialized from PaddlePaddle's PP-HGNetV2 ImageNet-1k weights
+(Apache-2.0).
+
+Changes: the networks were trained further on BirdBox's spectrogram images of bird
+vocalizations (one class, `bird`, 256 x 256 log-floor spectrograms), and exported in
+deploy mode with an output in the layout BirdBox decodes, as TorchScript, ONNX and
+TFLite files; the ONNX and TFLite variants store their weights as fp16 or int8 and
+compute in fp32. Training code: [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train),
+`training_and_validation/dfine/`.
 
 ## Audio samples
 
