@@ -21,9 +21,8 @@ Usage (from the BirdBox repo root):
         --phrase-gaps 0.0 0.025 0.05 0.1 0.2
 
     python src/evaluation/hyperopt_merge.py \\
-        --model models/Just-Bird_fp32.pt \\
+        --model Just-Bird-S \\
         --audio datasets/Northeastern-US_testset/soundscape_data \\
-        --species-mapping Just-Bird \\
         --labels datasets/Northeastern-US_testset/annotations.csv \\
         --nms-ious 0.5 0.6 0.7 0.8 \\
         --phrase-gaps 0.05 0.1
@@ -51,7 +50,7 @@ BIRDBOX_ROOT = Path(__file__).resolve().parents[2]
 _IN_BIRDBOX_PACKAGE = (__package__ or "").split(".")[0] == "birdbox"
 if _IN_BIRDBOX_PACKAGE:
     from .f_beta_score_analysis import FBetaScoreAnalyzer
-    from ..inference.detect_birds import resolve_merge_settings
+    from ..inference.detect_birds import config, resolve_merge_settings
     from ..inference.utils.output_paths import (
         is_default_results_path,
         resolve_raw_detections_json,
@@ -63,7 +62,7 @@ if _IN_BIRDBOX_PACKAGE:
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from evaluation.f_beta_score_analysis import FBetaScoreAnalyzer
-    from inference.detect_birds import resolve_merge_settings
+    from inference.detect_birds import config, resolve_merge_settings
     from inference.utils.output_paths import (
         is_default_results_path,
         resolve_raw_detections_json,
@@ -75,6 +74,7 @@ else:
 SPECIES_CHOICES = [
     "Just-Bird",
 ]
+MODEL_NAMES = tuple(config.MODELS)
 
 
 def _conf_thresholds(conf_range: Tuple[float, float, float]) -> List[float]:
@@ -109,8 +109,8 @@ def summarize_results(df: pd.DataFrame, *, beta: float) -> Dict:
 def run_detect(
     *,
     audio: Path,
-    model: Path,
-    species_mapping: str,
+    model: str,
+    species_mapping: Optional[str],
     output_dir: Path,
     nms_iou: float,
     conf: float,
@@ -121,7 +121,7 @@ def run_detect(
         *DETECT_COMMAND,
         "--audio", str(audio),
         "--model", str(model),
-        "--species-mapping", species_mapping,
+        *(["--species-mapping", species_mapping] if species_mapping else []),
         "--output-path", str(output_dir),
         "--conf", str(conf),
         "--nms-iou", str(nms_iou),
@@ -193,7 +193,8 @@ def parse_args() -> argparse.Namespace:
             "the gap on each dump"
         ),
     )
-    parser.add_argument("--model", type=str, default=None, help="Checkpoint for --nms-ious")
+    parser.add_argument("--model", type=str, default=None,
+                        help="Model for --nms-ious: a BirdBox model name (Just-Bird-S, Just-Bird-N) or a model file")
     parser.add_argument("--audio", type=str, default=None, help="Wav or directory for --nms-ious")
     parser.add_argument(
         "--species-mapping",
@@ -231,12 +232,12 @@ def main() -> None:
     rows: List[Dict] = []
 
     if args.nms_ious:
-        if not args.model or not args.audio or not args.species_mapping:
-            raise SystemExit("--nms-ious requires --model, --audio, and --species-mapping")
-        model = Path(args.model)
+        if not args.model or not args.audio:
+            raise SystemExit("--nms-ious requires --model and --audio")
+        model = args.model
         audio = Path(args.audio)
-        if not model.is_file():
-            raise FileNotFoundError(f"Model not found: {model}")
+        if model not in MODEL_NAMES and not Path(model).is_file():
+            raise FileNotFoundError(f"Model not found: {model} (a file, or one of {', '.join(MODEL_NAMES)})")
         if not audio.exists():
             raise FileNotFoundError(f"Audio not found: {audio}")
         raw_jobs = []
