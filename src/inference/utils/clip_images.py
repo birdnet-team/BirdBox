@@ -17,7 +17,7 @@ figure: about 0.6 ms per window instead of about 39 ms, and no files.
    bottom, and the 252 frames of a window are stretched to 256 columns by nearest
    neighbour, as the figure's rasterization picks the frame under each pixel centre.
 3. **Network input** (``network_input``): uint8 RGB divided by 255 in float32, as the
-   former YOLO pipeline read the PNG files, as (N, 3, 256, 256).
+   former YOLO pipeline of BirdBox 2.2.2 read the PNG files, as (N, 3, 256, 256).
 
 ``onnx_export.BirdDetectionGraph.render`` computes the same images inside the ONNX graph.
 """

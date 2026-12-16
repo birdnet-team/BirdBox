@@ -65,7 +65,7 @@ Drop model files into the relevant models folder. Any file ending in .pt, .onnx
 or .tflite is picked up automatically, the standalone graph too
 (Just-Bird-S_standalone_fp16.onnx), so new exports work with no code changes.
 
-Species mapping is inferred from model filenames (e.g. ``Just-Bird_fp16.onnx`` →
+Species mapping is inferred from model filenames (e.g. ``Just-Bird-S_fp16.onnx`` →
 ``Just-Bird``). Pass ``--species-mapping`` to override. After changing the
 mapping, delete cached JSON in the results folder or pass ``--force``.
 """
@@ -273,7 +273,7 @@ def discover_models(models_dir: Path) -> List[Path]:
 
 
 def pick_baseline(models: List[Path]) -> Optional[Path]:
-    """Choose the .pt baseline (prefers a file named like Just-Bird_fp32.pt)."""
+    """Choose the .pt baseline (prefers a file named like Just-Bird-S_fp32.pt)."""
     candidates = [m for m in models if m.suffix.lower() == BASELINE_FORMAT]
     if not candidates:
         return None

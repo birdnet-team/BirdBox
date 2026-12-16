@@ -360,10 +360,7 @@ FUSION_NESTED_RATIO = 0.8
 # 0.230, the Southern Sierra Nevada hold-out (partly phrase labels) 0.387 ->
 # 0.391, Hawaii val (call labels) 0.579 -> 0.574.
 FUSION_DEFAULT_PHRASE_GAP = {JUST_BIRD_SPECIES_MAPPING: 0.05}
-# Default confidence threshold per mapping for direct use. Just-Bird: the best
-# IoU 0.5 micro F1 is at 0.13 to 0.14 on Hawaii val and 0.16 on Western-US val;
-# 0.15 is within 0.005 of the best there and on the Southern Sierra Nevada
-# hold-out (best at 0.08 to 0.09, not used for tuning). Each BirdBox model has its own
+# Default confidence threshold for direct use. Each BirdBox model has its own
 # default (config.MODELS: the best F1 at IoU 0.5 on the Hawai'i val recordings); a
 # mapping's default is that of the default model (Just-Bird-S).
 DEFAULT_CONF = 0.2

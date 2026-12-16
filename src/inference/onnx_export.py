@@ -24,9 +24,9 @@ Input  ``audio``       float32, shape ``(num_samples,)``
                        1.5 s grid is complete. Detections that fall only in
                        that silence are removed.
 Input  ``conf``        float32, shape ``(1,)``
-                       Confidence threshold. Required. Suggested default 0.15
-                       for Just-Bird (also stored in ONNX metadata as
-                       ``default_conf``).
+                       Confidence threshold. Required. Suggested default: the
+                       model's (Just-Bird-S 0.45, Just-Bird-N 0.35), stored in
+                       ONNX metadata as ``default_conf``.
 Input  ``song_gap``    float32, shape ``(1,)``
                        Required. Song-merge graphs: max gap in seconds between
                        detections to merge into the same song, suggested 0.1.
@@ -178,7 +178,7 @@ VMAX = 100.0
 MAX_FREQ = 15000
 MIN_FREQ = 50
 
-# The suggested conf comes from detect_birds.resolve_conf (0.15 for Just-Bird).
+# The suggested conf comes from the model file's metadata (detect_birds.resolve_conf otherwise).
 DEFAULT_NMS_IOU = 0.7
 DEFAULT_SONG_GAP = 0.1
 # Fusion graphs: the song_gap input is the phrase gap (0 = off); its default
@@ -2358,8 +2358,8 @@ def build_output_path(output_path: Optional[str], pt_model: str, precision: str)
     if output_path is not None:
         return Path(output_path)
 
-    # Released .pt files carry their weight data type (Just-Bird_fp32.pt). Drop it,
-    # so the export is named after the export precision only (Just-Bird_fp16.onnx).
+    # Released .pt files carry their weight data type (Just-Bird-S_fp32.pt). Drop it,
+    # so the export is named after the export precision only (Just-Bird-S_fp16.onnx).
     model_name = re.sub(r"_(fp32|fp16|int8)$", "", Path(pt_model).stem)
     return Path(
         DEFAULT_OUTPUT_TEMPLATE.format(
@@ -2435,7 +2435,7 @@ Examples:
         default=None,
         help=(
             "Suggested confidence threshold stored in ONNX metadata "
-            "(default: 0.15 for Just-Bird). Hosts must "
+            "(default: the model's, from its metadata). Hosts must "
             "pass a conf tensor on every run. This value is the usual starting point."
         ),
     )
