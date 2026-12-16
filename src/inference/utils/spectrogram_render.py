@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Spectrogram image rendering for inference.
+Spectrogram images as PNG files, drawn with matplotlib as for the training images.
 
-Kept in a torch-free module so ProcessPoolExecutor spawn workers do not
-import Ultralytics/PyTorch or initialize CUDA.
+Detection computes the same pixels in memory (clip_images.py). Kept in a torch-free
+module so ProcessPoolExecutor spawn workers do not import PyTorch or initialize CUDA.
 """
 
 from __future__ import annotations
