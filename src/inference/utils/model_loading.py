@@ -243,12 +243,9 @@ class TFLiteNetwork(Network):
         self.input = self.interpreter.get_input_details()[0]
         self.output = self.interpreter.get_output_details()[0]
         self.channels_last = int(self.input["shape"][-1]) == 3
-        self.max_batch = 1
-        self._allocated_batch = int(self.input["shape"][0])
-        try:
-            from ai_edge_litert.interpreter import load_delegate  # noqa: F401
-        except ImportError:
-            pass
+        # One clip per call: the exported graph has a fixed batch of 1
+        self.max_batch = int(self.input["shape"][0]) if int(self.input["shape"][0]) > 0 else 1
+        self._allocated_batch = self.max_batch
         self.metadata = _tflite_metadata(self.path)
 
     def _resize(self, batch: int) -> None:
