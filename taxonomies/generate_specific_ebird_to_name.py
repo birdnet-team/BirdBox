@@ -38,7 +38,7 @@ Workflow:
        hand. Keep the master list an unchanged copy.
 
 Usage:
-    python taxonomies/generate_specific_ebird_to_name.py Birds-With-Labels
+    python taxonomies/generate_specific_ebird_to_name.py <mapping name>
 """
 
 import json

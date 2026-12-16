@@ -14,8 +14,8 @@
 #     version tested, so that a new release of a library cannot change results unnoticed.
 #   - The others have lower bounds, and upper bounds only where something is known to break.
 #   - The exact versions of the repository install: pip install "birdbox[repro]"
-# Tested on 10 Dec 2026, [repro] against the newest versions in the ranges, with Just-Bird
-# and Birds-With-Labels (.pt) on tests/test.wav and tests/parity_audio: the same 2809
+# Tested on 10 Dec 2026, [repro] against the newest versions in the ranges, with the
+# models of BirdBox 2.2.2 (.pt) on tests/test.wav and tests/parity_audio: the same 2809
 # detections, with confidences up to 0.00002 apart and one box with different edges.
 # How to raise a range: CONTRIBUTING.md, "Library versions".
 

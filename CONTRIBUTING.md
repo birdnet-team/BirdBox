@@ -85,7 +85,7 @@ To raise a range:
 1. Make two environments, one with the versions of `[repro]` and one with the
    new versions. Also try the new versions one at a time if the results differ.
 2. Run `detect_birds.py` in both on `tests/test.wav` and the soundscapes of
-   `tests/parity_audio`, with Just-Bird and Birds-With-Labels, and compare the
+   `tests/parity_audio`, with the shipped models, and compare the
    detections. For `onnxruntime` and `ai-edge-litert`, use the `.onnx` and
    `.tflite` models.
 3. If the detections are the same, or the differences are acceptable, raise the

@@ -6,8 +6,8 @@ This section provides information for typical mistakes one can make when interac
 
 If BirdBox returns an empty results file, the most common cause is a model/mapping mismatch or a threshold that is set too high for exploratory work.
 
-- Verify that `--model` and `--species-mapping` belong together: `Just-Bird` for `Just-Bird_fp32.pt`, `Birds-With-Labels` for `Birds-With-Labels_fp32.pt`.
-- Lower the confidence threshold for exploratory runs. The defaults are 0.15 for Just-Bird and 0.21 for Birds-With-Labels. Try `--conf 0.1`, or `--conf 0.001` to capture every raw hit.
+- Verify that `--model` and `--species-mapping` belong together: `Just-Bird` for `Just-Bird_fp32.pt`.
+- Lower the confidence threshold for exploratory runs. The default is 0.15 for Just-Bird. Try `--conf 0.1`, or `--conf 0.001` to capture every raw hit.
 - Check audio format and quality. WAV and FLAC outperform lossy formats such as MP3 and OGG for faint or distant calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail).
 - Confirm that the audio file actually covers the time ranges recorded in your labels when running an evaluation.
 
@@ -26,7 +26,7 @@ False positives usually indicate that the confidence threshold is too permissive
 
 Box length depends on the merge (see [Merging the Windows](overview.md#merging-the-windows)) and should match how your labels are drawn.
 
-Both models use window fusion by default:
+Just-Bird uses window fusion by default:
 
 - **The model boxes single syllables, but your labels box phrases or songs:** raise `--phrase-gap` (default 0.05 s, try 0.1 to 0.5) so nearby syllables in the same band are joined.
 - **The model joins calls that your labels keep apart:** pass `--phrase-gap 0` for one box per call.

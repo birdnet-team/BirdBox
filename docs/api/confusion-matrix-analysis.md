@@ -180,7 +180,9 @@ Rows are the **predicted class**, columns are the **true (annotated) class**.
 
 ## Examples
 
-### Species Confusion Matrix (Birds-With-Labels)
+### Species Confusion Matrix
+
+The species matrix needs detections with species, from a model with species classes. Just-Bird's detections are all `bird`.
 
 ```python
 from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer

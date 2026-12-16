@@ -31,7 +31,7 @@ Sweep a range of confidence thresholds on raw (unmerged) detections and compute 
 !!! warning "Input Must Be Raw (Unmerged) Detections"
     This script expects the JSON output of `detect_birds.py --no-merge`. At each threshold it filters the raw boxes first and merges the survivors afterwards, as `detect_birds.py` does. Passing merged detections gives wrong results.
 
-The synopsis uses `--single-cls` for Just-Bird. Drop it for Birds-With-Labels to score each species.
+The synopsis uses `--single-cls` for Just-Bird. Drop it for a model with species classes to score each species.
 
 ## Parameters
 
@@ -42,7 +42,7 @@ The synopsis uses `--single-cls` for Just-Bird. Drop it for Birds-With-Labels to
 | `--conf-range` | `MIN MAX STEP` / `0.00 1.0 0.01` | No | Confidence threshold range to test. Three space-separated floats: minimum, maximum, and step size. The default tests 101 thresholds from 0.00 to 1.00 in steps of 0.01. |
 | `--beta` | `FLOAT` / `1.0` | No | Beta parameter for the F-beta score formula. Controls the precision/recall trade-off. See [choosing beta](#choosing-beta) below. |
 | `--iou-threshold` | `FLOAT` / `0.25` | No | IoU threshold for matching a detection to a ground truth label (0.0 to 1.0). |
-| `--merge` | `CHOICE` / `auto` | No | `fusion` (window ownership + weighted box fusion) or `reconstruct` (song merge with `--song-gap` and `--freq-iou`). `auto` uses `model_config.merge_method` from the JSON, which is `fusion` for both models. See [Window fusion](../how-it-works/overview.md#window-fusion). |
+| `--merge` | `CHOICE` / `auto` | No | `fusion` (window ownership + weighted box fusion) or `reconstruct` (song merge with `--song-gap` and `--freq-iou`). `auto` uses `model_config.merge_method` from the JSON, which is `fusion` for Just-Bird. See [Window fusion](../how-it-works/overview.md#window-fusion). |
 | `--phrase-gap` | `FLOAT` / from JSON or `0.05` | No | Fusion only. Join same-band boxes closer than this many seconds into one phrase box. `0` turns it off. Omit to use `model_config.phrase_gap` from the JSON, else the model default of 0.05 s. |
 | `--song-gap` | `FLOAT` / from JSON or `0.1` | No | `reconstruct` merge only. Max gap in seconds for merging surviving detections into song boxes at each threshold. Defaults to `model_config.song_gap_threshold` from the JSON. |
 | `--freq-iou` | `FLOAT` / `0.6` for Just-Bird, off otherwise | No | `reconstruct` merge with Just-Bird only. Minimum frequency IoU required before two bird detections merge into one song at each threshold. Omit to use the JSON value or `0.6`. Pass a negative value for the time-only merger. |
@@ -160,7 +160,7 @@ Use the `Overall_Micro` or `Overall_Macro` row to pick a single system-wide thre
 
 ## Examples
 
-The examples evaluate Just-Bird, so they pass `--single-cls`. For Birds-With-Labels, drop it.
+The examples evaluate Just-Bird, so they pass `--single-cls`.
 
 ### F1 Sweep (Default)
 

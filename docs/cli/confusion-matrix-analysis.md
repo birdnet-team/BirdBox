@@ -157,7 +157,9 @@ $$
 
 ## Examples
 
-### Species Confusion Matrix (Birds-With-Labels)
+### Species Confusion Matrix
+
+The species matrix needs detections with species, from a model with species classes. Just-Bird's detections are all `bird`.
 
 === "Command"
     ```bash

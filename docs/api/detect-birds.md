@@ -30,23 +30,21 @@ BirdCallDetector(
     freq_iou_threshold=None,
     merge_method=None,
     phrase_gap=None,
-    label_conf=None,
 )
 ```
 
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
 | `model_path` | `str` / none | **Yes** | Path to the trained YOLO model file (`.pt`, `.onnx` or `.tflite`). |
-| `species_mapping` | `str` / none | **Yes** | `'Just-Bird'` or `'Birds-With-Labels'`, the model the class IDs come from. It maps them to eBird codes and sets the default threshold. Must match the model. See [Species mapping](../data/audio-and-model.md#species-mapping). |
-| `conf_threshold` | `float` / `None` | No | Confidence threshold (0.0 to 1.0). Detections below this value are discarded. `None` uses the model default: `0.15` for Just-Bird and `0.21` for Birds-With-Labels. Use `0.001` to keep all raw detections for evaluation. |
+| `species_mapping` | `str` / none | **Yes** | `'Just-Bird'`, the model the class IDs come from. It maps them to eBird codes and sets the default threshold. Must match the model. See [Species mapping](../data/audio-and-model.md#species-mapping). |
+| `conf_threshold` | `float` / `None` | No | Confidence threshold (0.0 to 1.0). Detections below this value are discarded. `None` uses the model default: `0.15` for Just-Bird. Use `0.001` to keep all raw detections for evaluation. |
 | `nms_iou_threshold` | `float` / `0.7` | No | IoU threshold for Non-Maximum Suppression inside each 3-second clip. |
 | `song_gap_threshold` | `float` / `0.1` | No | `reconstruct` merge only. Maximum gap in seconds between two detections of the same species that are still merged into one song box. |
 | `num_workers` | `int` / `1` | No | Number of CPU processes for spectrogram features, rendering, and multi-file preprocess. YOLO inference stays in the parent and runs in batches. Above 1, scripts need [`if __name__ == "__main__":`](api-type.md#scripts-with-worker-processes). |
 | `verbose` | `bool` / `True` | No | If `True`, print per-file processing details and clip-level progress bars. If `False`, show a single progress bar, over the windows of a single file or the files of a folder. The CLI passes `False` unless `--verbose` is set. |
 | `freq_iou_threshold` | `float` / `None` | No | `reconstruct` merge with Just-Bird only: frequency IoU gate (`None` = `0.6`, negative = time-only). |
-| `merge_method` | `str` / `None` | No | `'fusion'` (window ownership + weighted box fusion) or `'reconstruct'` (song merge). `None` or `'auto'` picks `'fusion'` for both models. See [Window fusion](../how-it-works/overview.md#window-fusion). |
+| `merge_method` | `str` / `None` | No | `'fusion'` (window ownership + weighted box fusion) or `'reconstruct'` (song merge). `None` or `'auto'` picks `'fusion'` for Just-Bird. See [Window fusion](../how-it-works/overview.md#window-fusion). |
 | `phrase_gap` | `float` / `None` | No | Fusion only. Join same-band boxes closer than this many seconds into one phrase box. `0` keeps call-level boxes. `None` uses the model default of 0.05 s. |
-| `label_conf` | `float` / `None` | No | Birds-With-Labels only. A box is named after its top species when that species' score reaches this, and `bird` otherwise. `None` uses 0.25. See [Species Names](../how-it-works/overview.md#species-names). |
 
 !!! warning "Memory Usage"
     Extra workers are render processes, not extra model copies. The parent holds one YOLO model. Workers use additional RAM for matplotlib and librosa, not another set of weights.
@@ -161,7 +159,7 @@ Standalone version of the detector's merge, for raw detections saved with `--no-
 ```python
 from birdbox.inference.detect_birds import file_ends_from_raw, merge_detections, resolve_merge_settings
 
-settings = resolve_merge_settings(raw_json["model_config"])  # fusion for both models
+settings = resolve_merge_settings(raw_json["model_config"])  # fusion for Just-Bird
 filtered = [d for d in raw_json["detections"] if d["confidence"] >= 0.15]
 merged = merge_detections(filtered, **settings, file_end=file_ends_from_raw(raw_json["detections"]))
 ```
@@ -174,7 +172,6 @@ merged = merge_detections(filtered, **settings, file_end=file_ends_from_raw(raw_
 | `freq_iou_threshold` | `float` / `None` | No | `reconstruct` only. Frequency IoU gate. |
 | `phrase_gap` | `float` / `None` | No | Fusion only. Join same-band boxes closer than this into phrase boxes. `None` or `0` keeps call-level boxes. This function has no model default. `resolve_merge_settings` fills it in. |
 | `file_end` | `float`, `Dict[str, float]` or `None` | No | Fusion only. End of each file's last window. `file_ends_from_raw` builds the per-file dict from the unfiltered raw list, which keeps ownership identical to live detection. |
-| `label_conf` | `float` / `None` | No | Birds-With-Labels only. Species score a box needs to be named after its top species. `None` uses 0.25. |
 
 `resolve_merge_settings(model_config, song_gap, freq_iou, merge_method, phrase_gap)` returns these keyword arguments from a raw JSON's `model_config`. Explicit arguments win, then the JSON, then the model defaults (window fusion with a 0.05 s phrase gap).
 
@@ -193,13 +190,11 @@ merged = merge_detections(filtered, **settings, file_end=file_ends_from_raw(raw_
 | `freq_high_hz` | `float` | Upper frequency edge in Hz |
 | `filename` | `str` | Source filename (multi-file inputs only) |
 
-Birds-With-Labels adds `bird_id`, `species_confidence` and `alternatives`. See [Merged detection objects](../data/outputs.md#merged-detection-objects).
-
 ---
 
 ## The reconstruct_songs Function
 
-The song merge on its own. `merge_detections` calls it for `merge_method='reconstruct'`. The default merge of both models is window fusion, so use `merge_detections` to merge saved raw detections as detection does.
+The song merge on its own. `merge_detections` calls it for `merge_method='reconstruct'`. The default merge of Just-Bird is window fusion, so use `merge_detections` to merge saved raw detections as detection does.
 
 ```python
 from birdbox.inference.detect_birds import reconstruct_songs
@@ -239,7 +234,7 @@ paths = find_audio_files(audio_path)
 
 ## Examples
 
-The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommended model. It detects bird vocalizations with a single `bird` class. For species-level output, use the Birds-With-Labels model with its species mapping, as in the directory batch example.
+The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommended model. It detects bird vocalizations with a single `bird` class.
 
 ### Basic Detection
 
@@ -266,9 +261,9 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
     from birdbox.inference.detect_birds import BirdCallDetector
 
     detector = BirdCallDetector(
-        model_path="models/Birds-With-Labels_fp32.pt",
-        species_mapping="Birds-With-Labels",
-    )  # conf_threshold defaults to 0.21 for Birds-With-Labels
+        model_path="models/Just-Bird_fp32.pt",
+        species_mapping="Just-Bird",
+    )
 
     detections = detector.detect(
         "/path/to/audio/folder",
