@@ -7,13 +7,10 @@ scipy==1.15.2
 librosa==0.11.0
 soundfile==0.13.1
 
-# Machine learning / Deep learning
-ultralytics==8.4.84
+# Machine learning: PyTorch is installed by install.py (pinned there), onnxruntime
+# (CPU) or onnxruntime-gpu too. onnx: the standalone graph's export, and install.py's
+# check of the GPU build of onnxruntime
 onnx==1.22.0
-onnxslim==0.1.94
-# ultralytics dependency, pinned for reproducible installs
-opencv-python==4.13.0.92
-# onnxruntime (CPU) or onnxruntime-gpu is installed by install.py
 
 # Visualization
 matplotlib==3.10.9

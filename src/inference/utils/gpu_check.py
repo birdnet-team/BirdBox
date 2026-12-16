@@ -31,7 +31,6 @@ DOCS_URL = "https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-
 # build on drivers for CUDA 11, the CUDA 12.8 build (for Blackwell GPUs) on
 # drivers for CUDA 12.8 or newer (570 or newer).
 _REPRO_TORCH = "2.7.1"
-_REPRO_TORCHVISION = "0.22.1"
 
 # Blackwell GPUs (RTX 50 series, compute capability 10.0 and 12.0) need
 # PyTorch 2.7 or newer built for CUDA 12.8 or newer; the builds for older CUDA
@@ -89,7 +88,7 @@ def _install_command(driver_cuda: Tuple[int, int], blackwell: bool) -> Optional[
     else:
         return None
     return (
-        f"pip install torch=={_REPRO_TORCH}+{tag} torchvision=={_REPRO_TORCHVISION}+{tag} "
+        f"pip install torch=={_REPRO_TORCH}+{tag} "
         f"--index-url https://download.pytorch.org/whl/{tag}"
     )
 

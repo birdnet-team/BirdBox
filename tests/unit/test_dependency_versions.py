@@ -18,7 +18,7 @@ PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["
 EXTRAS = PROJECT["optional-dependencies"]
 
 # The libraries that make the detections: plain installs stay within the tested versions
-TESTED_RANGE = ["torch", "torchvision", "ultralytics", "opencv-python", "librosa", "matplotlib"]
+TESTED_RANGE = ["torch", "librosa", "matplotlib"]
 
 
 def by_name(requirements):
@@ -80,20 +80,18 @@ def test_tested_range_starts_at_the_repro_version(name):
 def test_repro_matches_the_repository_install():
     pins = {name: pinned(specifier) for name, specifier in requirements_file("requirements.txt").items()}
     pins["torch"] = constant("install.py", "TORCH_VERSION")
-    pins["torchvision"] = constant("install.py", "TORCHVISION_VERSION")
     assert REPRO == {name: pins.get(name) for name in REPRO}
 
 
 def test_gpu_message_names_the_repro_pytorch():
     path = "src/inference/utils/gpu_check.py"
     assert constant(path, "_REPRO_TORCH") == REPRO["torch"]
-    assert constant(path, "_REPRO_TORCHVISION") == REPRO["torchvision"]
 
 
 @pytest.mark.parametrize("path", [".github/workflows/publish.yml", "docs/installation.md"])
 def test_install_commands_name_the_repro_pytorch(path):
     text = (ROOT / path).read_text(encoding="utf-8")
-    for name in ("torch", "torchvision"):
+    for name in ("torch",):
         versions = set(re.findall(rf"\b{name}==([0-9.]+)", text))
         assert versions == {REPRO[name]}
 
@@ -103,7 +101,7 @@ def test_install_commands_name_the_repro_pytorch(path):
     ("export", "onnxruntime", "model_format_requirements/onnx.txt"),
     ("tflite", "ai-edge-litert", "model_format_requirements/tflite.txt"),
     ("onnx", "onnx", "requirements.txt"),
-    ("export", "onnxslim", "requirements.txt"),
+    ("export", "onnx", "requirements.txt"),
 ])
 def test_extras_accept_the_versions_of_the_repository_install(extra, name, path):
     assert by_name(EXTRAS[extra])[name].contains(pinned(requirements_file(path)[name]))
