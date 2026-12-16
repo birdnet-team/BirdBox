@@ -5,7 +5,7 @@
 
 The merge gap is applied in F-beta (filter-then-merge) and can be searched from
 one ``detect_birds --no-merge`` dump (cheap; no new detect). With window fusion
-(the default for both models) the gap is ``phrase_gap``. With the song merge
+(the default for Just-Bird) the gap is ``phrase_gap``. With the song merge
 (``--merge reconstruct``) it is ``song_gap``. ``nms_iou`` is applied at detect
 time, so each NMS value needs a full inference pass (expensive; wall time is
 dominated by those detect runs).
@@ -21,9 +21,9 @@ Usage (from the BirdBox repo root):
         --phrase-gaps 0.0 0.025 0.05 0.1 0.2
 
     python src/evaluation/hyperopt_merge.py \\
-        --model models/Birds-With-Labels_fp32.pt \\
+        --model models/Just-Bird_fp32.pt \\
         --audio datasets/Northeastern-US_testset/soundscape_data \\
-        --species-mapping Birds-With-Labels \\
+        --species-mapping Just-Bird \\
         --labels datasets/Northeastern-US_testset/annotations.csv \\
         --nms-ious 0.5 0.6 0.7 0.8 \\
         --phrase-gaps 0.05 0.1
@@ -74,7 +74,6 @@ else:
 
 SPECIES_CHOICES = [
     "Just-Bird",
-    "Birds-With-Labels",
 ]
 
 
@@ -166,7 +165,7 @@ def parse_args() -> argparse.Namespace:
         default="auto",
         help=(
             "Merge method to score. 'auto' uses the detections JSON or the model "
-            "default (fusion for both models)"
+            "default (fusion for Just-Bird)"
         ),
     )
     parser.add_argument(

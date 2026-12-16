@@ -49,7 +49,7 @@ Each format needs an environment with its runtime. Install it before you switch 
     An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Run `python install.py --model-format <FORMAT>` in a separate environment for each format. See [Install Parameters](../installation.md#install-parameters) for the full format-to-runtime table.
 
 !!! info "Format parity"
-    Detection quality of the `.onnx` and `.tflite` formats is validated by running inference on the same audio and comparing results against the `.pt` baseline. See [Just-Bird format parity](../models-and-metrics/just-bird-model-types.md) and [Birds-With-Labels format parity](../models-and-metrics/birds-with-labels-model-types.md) for the current scores.
+    Detection quality of the `.onnx` and `.tflite` formats is validated by running inference on the same audio and comparing results against the `.pt` baseline. See [Just-Bird format parity](../models-and-metrics/just-bird-model-types.md) for the current scores.
 
 ---
 
@@ -63,12 +63,11 @@ Allowed values for the species-mapping parameter:
 | Value | Classes |
 | :--- | :--- |
 | `Just-Bird` | One `bird` class for calls of any species |
-| `Birds-With-Labels` | 632 species, an `unknown` class for calls of unknown species, and a `bird` class (see [Birds-With-Labels](../models-and-metrics/birds-with-labels.md)) |
 
 Each key resolves to `id_to_ebird`, `ebird_to_name`, and display colors in `src/config.py`. The mapping name is stored in detection JSON as `model_config.species_mapping`.
 
 !!! danger "Mapping must match the model"
-    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Birds-With-Labels_fp32.pt` with `Birds-With-Labels`).
+    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Just-Bird_fp32.pt` with `Just-Bird`).
 
 ---
 

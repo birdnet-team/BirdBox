@@ -15,7 +15,7 @@ flowchart TD
   bouts["Human labels, per song<br/>Northeastern US,<br/>Western US, Amazon Basin,<br/>Bird-Sounds-Global"]
   t1["Teacher 1<br/>trained on Hawai'i only"]
   r1["Round-1 call labels"]
-  t2["Teacher 2<br/>the call teacher of<br/>Birds-With-Labels"]
+  t2["Teacher 2<br/>a call teacher<br/>on all bout sets"]
   r2["Round-2 call labels<br/>looser rule for<br/>call-sized boxes,<br/>nested boxes dropped"]
   ssn["Human labels, per call<br/>Southern Sierra Nevada"]
   final["Just-Bird<br/>10 epochs"]
@@ -34,7 +34,7 @@ flowchart TD
   coco --> final
 ```
 
-The arrows have the same meaning as in [Birds-With-Labels Training](birds-with-labels-training.md#training-recipe). A teacher says where the calls are, inside the labels people drew per song. The next model learns from the call labels made this way. The teacher's scores are not distilled into the next model, so there are no dotted arrows. Each of the three models starts from the COCO weights.
+A teacher says where the calls are, inside the labels people drew per song. The next model learns from the call labels made this way. The teacher's scores are not distilled into the next model, so there are no dotted arrows. Each of the three models starts from the COCO weights.
 
 On the Just-Bird pages, labels per song are called bout labels.
 

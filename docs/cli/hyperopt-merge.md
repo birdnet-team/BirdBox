@@ -7,7 +7,7 @@ Optional grid search of the merge gap and, if you want, `--nms-iou` on a **froze
 
 Each setting is scored with the same F-beta protocol as [`f_beta_score_analysis.py`](f-beta-score-analysis.md). Raw detections are filtered by confidence and merged. Then they are matched to `annotations.csv` with the Hungarian algorithm on 2D IoU. Confidence is swept at every grid point. The reported number is the best **Overall_Micro** F-beta.
 
-The gap that is searched depends on the merge method. Both models merge with window fusion, so by default the search tries `--phrase-gaps`. With `--merge reconstruct` it tries `--song-gaps` instead.
+The gap that is searched depends on the merge method. Just-Bird merges with window fusion, so by default the search tries `--phrase-gaps`. With `--merge reconstruct` it tries `--song-gaps` instead.
 
 Learning-rate and augmentation search lives in [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train) and is also optional. Do not mix the two. Freeze the merge settings while training, then run this search on the winning weights.
 
@@ -112,13 +112,13 @@ Direct call to `hyperopt_merge.py` without the shell driver:
 | `--raw-detections` | `PATH` / none | Yes, unless `--nms-ious` | Existing raw detections **file** or results directory from [`detect_birds.py --no-merge`](detect-birds.md). Used for a gap-only search. Ignored with `--nms-ious`. |
 | `--labels` | `PATH` / none | **Yes** | Ground truth `annotations.csv`. Filenames are matched without extensions. |
 | `--output-path` | `PATH` / `results/hyperopt_merge` | No | Root directory for per-setting F-beta runs and `summary.csv`. |
-| `--merge` | `CHOICE` / `auto` | No | Merge method to score: `auto`, `fusion` or `reconstruct`. `auto` uses the method in the detections JSON, which is window fusion for both models. |
+| `--merge` | `CHOICE` / `auto` | No | Merge method to score: `auto`, `fusion` or `reconstruct`. `auto` uses the method in the detections JSON, which is window fusion for Just-Bird. |
 | `--phrase-gaps` | `FLOAT [...]` / `0.0 0.025 0.05 0.1 0.2` | No | Phrase gaps in seconds to try with window fusion. |
 | `--song-gaps` | `FLOAT [...]` / `0.0 0.1 0.2 0.5 1.0 2.0` | No | Song gaps in seconds to try with `--merge reconstruct`. Ignored with fusion. |
 | `--nms-ious` | `FLOAT [...]` / unset | No | If set, re-run detect `--no-merge` **once per NMS IoU** (the expensive path), then sweep the gap on each dump. Requires `--model`, `--audio`, and `--species-mapping`. Omit this to reuse one dump (Option A). |
 | `--model` | `PATH` / none | With `--nms-ious` | Frozen YOLO checkpoint. |
 | `--audio` | `PATH` / none | With `--nms-ious` | Audio file or directory (typically the test set `soundscape_data/` folder). |
-| `--species-mapping` | `CHOICE` / none | With `--nms-ious` | `Just-Bird` or `Birds-With-Labels`. Must match the model. See [species mapping](../data/audio-and-model.md#species-mapping). |
+| `--species-mapping` | `CHOICE` / none | With `--nms-ious` | `Just-Bird`. Must match the model. See [species mapping](../data/audio-and-model.md#species-mapping). |
 | `--detect-conf` | `FLOAT` / `0.001` | No | Confidence used when re-running detect for `--nms-ious`. Keep it low so F-beta can sweep later. |
 | `--detect-workers` | `INT` / `8` | No | CPU workers for those detect passes. |
 | `--iou-threshold` | `FLOAT` / `0.25` | No | IoU for matching detections to labels. Use the same value as [`f_beta_score_analysis.py`](f-beta-score-analysis.md). |
@@ -221,11 +221,11 @@ This is the default option in `run_hpo.sh`. Wall time is F-beta only (one dump, 
 === "Command"
     ```bash
     python src/evaluation/hyperopt_merge.py \
-        --model models/Birds-With-Labels_fp32.pt \
+        --model models/Just-Bird_fp32.pt \
         --audio datasets/Northeastern-US_testset/soundscape_data \
-        --species-mapping Birds-With-Labels \
+        --species-mapping Just-Bird \
         --labels datasets/Northeastern-US_testset/annotations.csv \
-        --output-path results/Birds-With-Labels/hyperopt_merge \
+        --output-path results/Just-Bird/hyperopt_merge \
         --nms-ious 0.5 0.6 0.7 0.8 \
         --phrase-gaps 0.05 0.1 \
         --detect-workers 18 \

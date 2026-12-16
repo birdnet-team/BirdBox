@@ -12,7 +12,10 @@ Alternatively, you can train your own model on a custom dataset by using the cod
 To run benchmarks with a model of your choice and a custom dataset see [CLI Reference](../cli/workflows.md).
 
 !!! tip "Recommended model"
-    [Just-Bird](just-bird.md) is the recommended model and the default in the [Demo](../demo.md) and the pipeline scripts. It detects bird vocalizations with a single `bird` class. For species-level detection, use the [Birds-With-Labels](birds-with-labels.md) model. It finds calls as Just-Bird does and names their species where it can.
+    [Just-Bird](just-bird.md) is BirdBox's model and the default in the [Demo](../demo.md) and the pipeline scripts. It detects bird vocalizations with a single `bird` class. For species, combine its boxes with BirdNET, see [Species from BirdNET](just-bird-species-from-birdnet.md).
+
+!!! info "Birds-With-Labels"
+    Birds-With-Labels, the species model, was removed in BirdBox 2.3.0. It stays usable with `pip install birdbox==2.2.2` and the models of the [v2.2.2 release](https://github.com/birdnet-team/BirdBox/releases/tag/v2.2.2){ target="_blank" rel="noopener noreferrer" }. A successor that names the boxes with BirdNET is proposed in [BirdBox #120](https://github.com/birdnet-team/BirdBox/issues/120){ target="_blank" rel="noopener noreferrer" }.
 
 ---
 
@@ -27,10 +30,7 @@ The utilized datasets are:
 - [Southern Sierra Nevada mountain range](https://doi.org/10.5281/zenodo.7525805){ target="_blank" rel="noopener noreferrer" }
 - [Western United States](https://doi.org/10.5281/zenodo.7050014){ target="_blank" rel="noopener noreferrer" }
 
-BirdBox provides two models, both trained on all five datasets and on Bird-Sounds-Global, annotated soundscapes from xeno-canto:
-
-- [Just-Bird](just-bird.md) (recommended), a single `bird` class
-- [Birds-With-Labels](birds-with-labels.md), 634 classes: the 281 species of the five datasets, 351 further species from Bird-Sounds-Global, the class `unknown` and `bird` for calls of any species
+[Just-Bird](just-bird.md), with a single `bird` class, is trained on all five datasets and on Bird-Sounds-Global, annotated soundscapes from xeno-canto.
 
 ---
 
@@ -40,17 +40,17 @@ Each dataset is split once into a training, a validation and a test split. The s
 The counted quantity is the number of labels within a split, not the number of files.
 For example, a file with five aldfly annotations is counted as five, not one.
 
-The two models use these splits differently:
+Just-Bird uses these splits as follows:
 
-| | Birds-With-Labels | Just-Bird |
-| :--- | :--- | :--- |
-| Training | train splits (Bird-Sounds-Global included) | train and test splits of all datasets, and the val split of Bird-Sounds-Global |
-| Validation | val splits | val splits of Hawai'i and Southern Sierra Nevada only (labelled per call) |
-| Test | test splits | none: tested on a site it never saw, with a model trained without that site |
-| Train/val/test share of the boxes | 69.5/14.9/15.5 | 97.4/2.6/0 |
+| | Just-Bird |
+| :--- | :--- |
+| Training | train and test splits of all datasets, and the val split of Bird-Sounds-Global |
+| Validation | val splits of Hawai'i and Southern Sierra Nevada only (labelled per call) |
+| Test | none: tested on a site it never saw, with a model trained without that site |
+| Train/val/test share of the boxes | 97.4/2.6/0 |
 
-Birds-With-Labels is a species model and is tested in-domain on the test splits, so it keeps the 70/15/15 split. Bird-Sounds-Global has its own split, by recording rather than by species. Just-Bird is measured on an unseen site instead, so the test splits are more useful as training data. It validates on call labels only, and with over 600,000 training boxes a small validation set is enough.
-See [Just-Bird Data Splits](just-bird-training.md#data-splits) and [Birds-With-Labels Species Distribution](birds-with-labels-training.md#species-distribution-across-splits) for the counts.
+Just-Bird is measured on an unseen site, so the test splits are more useful as training data. It validates on call labels only, and with over 600,000 training boxes a small validation set is enough. Bird-Sounds-Global has its own split, by recording rather than by species.
+See [Just-Bird Data Splits](just-bird-training.md#data-splits) for the counts.
 
 ### Limitations
 
@@ -76,13 +76,11 @@ This makes it impossible to split them into three datasets.
 Synthetic data could help here: the rare vocalizations could be cut out and inserted into several different background noises, and the new data could then be split. This was not done.
 
 Instead, every species with **fewer than 100 annotations** counts as **rare**.
-For Birds-With-Labels, rare species are used for training only.
-The metrics on the val splits (during training and tuning) and on the test splits are computed with the species that could be split.
-The splits that Just-Bird uses were made later and fold rare species into the class `unknown` before splitting, so their boxes are split like all others. For Just-Bird every box is a `bird` anyway.
+The splits that Just-Bird uses fold rare species into the class `unknown` before splitting, so their boxes are split like all others. For Just-Bird every box is a `bird` anyway.
 
 ### Clipping
 
-Within each dataset, the amount of labels of a species has been reduced if it exceeded **10,000**. This applies to both models. Bird-Sounds-Global was not clipped.
+Within each dataset, the amount of labels of a species has been reduced if it exceeded **10,000**. Bird-Sounds-Global was not clipped.
 However, this **limit** is **soft** because we can only discard or keep entire three second clips.
 If a spectrogram contains a species which should be clipped, but also a rare one, the entire spectrogram is kept.
 Thus adding another annotation above 10,000.

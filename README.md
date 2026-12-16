@@ -43,7 +43,7 @@ If an NVIDIA GPU is not used, see [GPU and NVIDIA Driver](https://birdnet-team.g
 
 ## Demo
 
-Try the [Demo](https://birdnet-team.github.io/BirdBox/demo/) in your browser: it runs the Just-Bird model (or Birds-With-Labels, from the model menu) on your device, with no installation and no upload. Load a recording, tune the confidence and phrase gap, review and edit the boxes, and export them in the BirdBox output formats.
+Try the [Demo](https://birdnet-team.github.io/BirdBox/demo/) in your browser: it runs the Just-Bird model on your device, with no installation and no upload. Load a recording, tune the confidence and phrase gap, review and edit the boxes, and export them in the BirdBox output formats.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/birdnet-team/BirdBox/main/docs/img/demo_screenshot_dark.png">

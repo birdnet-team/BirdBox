@@ -210,18 +210,13 @@ Blackwell GPUs need driver 570 or newer. Use a separate environment for each for
 
 If ONNX Runtime does not work on the GPU, `install.py` says so and installs the CPU version. A TensorRT `.engine` file only loads in the TensorRT version that built it (here 11.1.0.106), on the same kind of GPU.
 
-How closely the formats agree: [Just-Bird](models-and-metrics/just-bird-model-types.md), [Birds-With-Labels](models-and-metrics/birds-with-labels-model-types.md).
+How closely the formats agree: [Just-Bird](models-and-metrics/just-bird-model-types.md).
 
 ---
 
 ## Standalone ONNX Model
 
-Two files run without BirdBox, for example in your own program:
-
-- `Just-Bird_standalone_fp16.onnx` finds bird sounds.
-- `Birds-With-Labels_standalone_fp16.onnx` also names their species. It is larger, and on a CPU it took about 2.4 times as long.
-
-They are in the folders `Just-Bird` and `Birds-With-Labels` on the TUC-Cloud, and attached to every release from v2.2.2 on.
+`Just-Bird_standalone_fp16.onnx` runs without BirdBox, for example in your own program, and finds bird sounds. It is in the folder `Just-Bird` on the TUC-Cloud, and attached to every release from v2.2.2 on.
 
 The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. They are the models the [Demo](demo.md) runs.
 
@@ -257,11 +252,9 @@ for start, end, low, high, confidence, _, _, class_id in detections:
 | Input | Shape | Meaning |
 | :--- | :--- | :--- |
 | `audio` | `(num_samples,)` | Mono audio at **32 kHz**, values from -1 to 1. The model does not resample. At another sample rate, the detections are wrong, without an error. |
-| `conf` | `(1,)` | Confidence threshold. BirdBox uses 0.15 for Just-Bird and 0.21 for Birds-With-Labels. |
+| `conf` | `(1,)` | Confidence threshold. BirdBox uses 0.15 for Just-Bird. |
 | `song_gap` | `(1,)` | The [phrase gap](how-it-works/overview.md#phrase-gap) in seconds, 0.05 by default in BirdBox. 0 turns it off. |
 
 All inputs are `float32`. The output `detections` has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class. The example looks up the name of the class, which is an eBird code or `bird`.
-
-Birds-With-Labels has a second output, `labels`, with the same rows: the classes of the top three species of each box, then their scores. The class in `detections` is the top species if its score is 0.25 or more, and `bird` otherwise ([Species Names](how-it-works/overview.md#species-names)).
 
 The whole recording is one input, so memory grows with its length. With Just-Bird, a 3-hour recording took about 6 GB of RAM.

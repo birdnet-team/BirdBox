@@ -9,11 +9,10 @@
  * per model, check and audio length.
  * Each job's output is printed when it ends, and the run fails if any job fails.
  *
- * The models run the same JavaScript except for their merge: window fusion
- * (Just-Bird) or song reconstruction (Birds-With-Labels). So every check runs on the
- * first model of docs/models/manifest.json, the demo's default, and the others run
- * the checks of their merge and one chunk parity check of their graph. --all runs
- * every check on every model, as after exporting a new model.
+ * The models run the same JavaScript, so every check runs on the first model of
+ * docs/models/manifest.json, the demo's default, and the others run the checks of
+ * their merge and one chunk parity check of their graph. --all runs every check on
+ * every model, as after exporting a new model.
  *
  * Usage (Node 18 or newer):
  *   cd tests/js && npm install
@@ -75,8 +74,7 @@ jobs.push(['demo_zoom_levels.mjs']);
 // A recording's live spectrogram, against the finished one, for different starts of a microphone
 jobs.push(['demo_live_start.mjs']);
 // About the seconds a job takes on Just-Bird with 4 jobs on a GitHub runner (three
-// times a desktop's), per second of audio where the job sets it. Birds-With-Labels
-// takes about twice as long.
+// times a desktop's), per second of audio where the job sets it.
 const SECONDS = {
   'demo_merge_parity.mjs': 240, 'demo_resampler.mjs': 290, 'demo_floor.mjs': 340,
   'demo_fusion_parts.mjs': 210, 'demo_live_start.mjs': 25, 'demo_zoom_levels.mjs': 15,
@@ -91,7 +89,7 @@ const cost = job => {
   const only = job.find(a => a.startsWith('--only=')), base = SECONDS[only ? `${job[0]} ${only}` : job[0]];
   let s = audio && PER_AUDIO_SECOND[job[0]] ? PER_AUDIO_SECOND[job[0]] * Math.max(...audio) * (base ?? 1) : base ?? 0;
   if (job.includes('--one-run')) s /= 2;
-  return s * (name(job[1] ?? '').startsWith('Birds-With-Labels') ? 2 : 1);
+  return s;
 };
 // The longest jobs first, so the last ones to finish are short. A shard takes each job
 // in turn if it is the part with the least time so far.
