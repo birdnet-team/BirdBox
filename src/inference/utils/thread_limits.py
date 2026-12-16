@@ -39,12 +39,12 @@ def apply_worker_thread_limits(n: int = 1) -> None:
         pass
 
 
-def configure_parent_inference_threads(num_workers: int, yolo_device: Optional[str]) -> None:
+def configure_parent_inference_threads(num_workers: int, device: Optional[str]) -> None:
     """
     Stop the parent process from using every core for intra-op threads.
 
     On GPU, pin the parent to 1 host thread and leave cores for workers.
-    On CPU YOLO, leave leftover cores for the model.
+    On the CPU, leave leftover cores for the network.
     When ``num_workers > 1``, also pin the parent's BLAS so librosa in the
     parent does not compete with the pool.
     """
@@ -61,13 +61,10 @@ def configure_parent_inference_threads(num_workers: int, yolo_device: Optional[s
         torch = None
 
     cpu_count = os.cpu_count() or 1
-    use_cpu_yolo = False
+    use_cpu = device == "cpu" or device is None
     if torch is not None:
-        use_cpu_yolo = (
-            yolo_device == "cpu"
-            or (yolo_device is None and not torch.cuda.is_available())
-        )
-        if use_cpu_yolo:
+        use_cpu = device == "cpu" or (device is None and not torch.cuda.is_available())
+        if use_cpu:
             infer_threads = max(1, cpu_count - num_workers) if num_workers > 1 else cpu_count
             torch.set_num_threads(infer_threads)
         else:
@@ -79,7 +76,7 @@ def configure_parent_inference_threads(num_workers: int, yolo_device: Optional[s
 
     if num_workers > 1:
         apply_worker_thread_limits(1)
-        if torch is not None and use_cpu_yolo:
-            # Restore YOLO intra-op threads after BLAS pin.
+        if torch is not None and use_cpu:
+            # Restore the network's intra-op threads after the BLAS pin.
             infer_threads = max(1, cpu_count - num_workers)
             torch.set_num_threads(infer_threads)

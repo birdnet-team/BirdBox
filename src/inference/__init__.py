@@ -4,7 +4,7 @@
 Bird call detection inference module.
 
 This module provides tools to detect bird calls in arbitrary-length audio files
-using trained YOLO models.
+with the Just-Bird models (DEIM-D-FINE detectors).
 """
 
 __all__ = ['BirdCallDetector', 'merge_detections', 'reconstruct_songs', 'log_floor']
