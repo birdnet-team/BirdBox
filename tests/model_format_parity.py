@@ -42,9 +42,9 @@ Usage
     python tests/model_format_parity.py
 
     # Point at a specific model folder (single-suite mode)
-    python tests/model_format_parity.py --models-dir tests/models_for_test_just_bird \
-        --report docs/models-and-metrics/just-bird-model-types.md \
-        --results-dir tests/parity_results_just_bird
+    python tests/model_format_parity.py --models-dir tests/models_for_test_just_bird_s \
+        --report docs/models-and-metrics/just-bird-s-format-parity.md \
+        --results-dir tests/parity_results_just_bird_s
 
     # Ignore cached results and run every model again
     python tests/model_format_parity.py --force
@@ -53,7 +53,8 @@ Usage
     python tests/model_format_parity.py --audio my_recordings/ extra.wav
 
 Default suite (run when no ``--models-dir`` is given):
-  - tests/models_for_test_just_bird  →  docs/models-and-metrics/just-bird-model-types.md
+  - tests/models_for_test_just_bird_n  →  docs/models-and-metrics/just-bird-n-format-parity.md
+  - tests/models_for_test_just_bird_s  →  docs/models-and-metrics/just-bird-s-format-parity.md
 
 Models that already have a result JSON in the results folder are not run again.
 Their stored detections feed straight into the report. Delete a model's JSON or
