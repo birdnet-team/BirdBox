@@ -38,7 +38,9 @@ LABELS_CSV="datasets/${DATASET_NAME}/annotations.csv"
 
 
 #### select model #####
-MODEL_PATH="models/Just-Bird_fp32.pt"
+# A BirdBox model (Just-Bird-S, Just-Bird-N: downloaded on first use) or a model file
+MODEL_PATH="Just-Bird-S"
+# MODEL_PATH="Just-Bird-N"
 
 
 #### select the species mapping (according to dataset and model) #####
