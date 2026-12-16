@@ -44,7 +44,7 @@ $LABELS_CSV = "datasets\$DATASET_NAME\annotations.csv"
 
 
 #### select model #####
-$MODEL_PATH = "models\Just-Bird_fp32.pt"
+$MODEL_PATH = "Just-Bird-S"
 
 
 #### select the species mapping (according to dataset and model) #####
