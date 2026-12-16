@@ -68,18 +68,18 @@ jobs:
             /tmp/repro/bin/$c --help > /dev/null
           done
 
-      # From the release being published (it needs Just-Bird_fp32.pt as an asset); run by
+      # From the release being published (it needs Just-Bird-N_fp32.pt as an asset); run by
       # hand for TestPyPI, from the latest release.
-      - name: Download Just-Bird of the release
+      - name: Download Just-Bird-N of the release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release download ${RELEASE_TAG:+"$RELEASE_TAG"} --repo "$GITHUB_REPOSITORY" --pattern Just-Bird_fp32.pt --dir /tmp/models
+        run: gh release download ${RELEASE_TAG:+"$RELEASE_TAG"} --repo "$GITHUB_REPOSITORY" --pattern Just-Bird-N_fp32.pt --dir /tmp/models
 
       - name: "[repro]: detection with the installed package equals the repository script"
         run: |
           # tests/test.wav, a 5 min soundscape, on the CPU
-          ARGS="--audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-format all --num-workers 2"
+          ARGS="--audio tests/test.wav --model /tmp/models/Just-Bird-N_fp32.pt --species-mapping Just-Bird --output-format all --num-workers 2"
           /tmp/repro/bin/birdbox-detect $ARGS --output-path /tmp/out_package
           /tmp/repro/bin/python src/inference/detect_birds.py $ARGS --output-path /tmp/out_repo
           for f in simplified.csv raven_selection_table.txt xeno-canto-annota.json; do
@@ -99,7 +99,7 @@ jobs:
           /tmp/plain/bin/pip install dist/*.whl --extra-index-url https://download.pytorch.org/whl/cpu
           /tmp/plain/bin/pip check
           /tmp/plain/bin/pip list | grep -i -E "^(torch|numpy|librosa|matplotlib) "
-          /tmp/plain/bin/birdbox-detect --audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt \
+          /tmp/plain/bin/birdbox-detect --audio tests/test.wav --model /tmp/models/Just-Bird-N_fp32.pt \
               --species-mapping Just-Bird --output-format simplified-csv --num-workers 2 --output-path /tmp/out_plain
           test "$(wc -l < /tmp/out_plain/simplified.csv)" -gt 1
           echo "plain install: $(($(wc -l < /tmp/out_plain/simplified.csv) - 1)) detections ([repro]: $(($(wc -l < /tmp/out_package/simplified.csv) - 1)))"
