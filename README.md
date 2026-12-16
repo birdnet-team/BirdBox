@@ -10,7 +10,7 @@
 
 </div>
 
-BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It leverages YOLO (You Only Look Once) object detection on spectrogram images to identify and localize bird vocalizations in time and frequency.
+BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It runs an object detector (DEIM-D-FINE, a real-time detection transformer) on spectrogram images to identify and localize bird vocalizations in time and frequency. There are two models: Just-Bird-S (more accurate, the default) and Just-Bird-N (small and fast, the browser demo's default).
 
 ⚠️ **Note**: This project is still under active development. Performance may vary.
 
@@ -25,11 +25,14 @@ pip install birdbox            # Python 3.12
 pip install "birdbox[repro]"   # the tested library versions of the repository install
 ```
 
-Then download a model, for example `Just-Bird_fp32.pt` from the [latest release](https://github.com/birdnet-team/BirdBox/releases/latest), and run:
+Then run:
 
 ```bash
-birdbox-detect --audio recording.wav --model Just-Bird_fp32.pt --species-mapping Just-Bird
+birdbox-detect --audio recording.wav                     # Just-Bird-S, downloaded on first use
+birdbox-detect --audio recording.wav --model Just-Bird-N --format onnx
 ```
+
+The model files of each version are attached to its [release](https://github.com/birdnet-team/BirdBox/releases/latest) with a `SHA256SUMS.txt`; BirdBox checks the files it downloads against it. The YOLO11 models of BirdBox 2.2.2 and earlier (including Birds-With-Labels) need `pip install birdbox==2.2.2`.
 
 If an NVIDIA GPU is not used, see [GPU and NVIDIA Driver](https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-driver): PyTorch must fit the driver, and `uv pip install birdbox --torch-backend=auto` picks the build for it. For the other model formats and the pipeline scripts, see [Installation](https://birdnet-team.github.io/BirdBox/installation/).
 
