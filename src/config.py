@@ -83,7 +83,7 @@ MODELS = {
     'Just-Bird-N': {
         'species_mapping': 'Just-Bird',
         'architecture': 'DEIM-D-FINE-N',
-        'conf': 0.35,
+        'conf': 0.36,
         'phrase_gap': 0.05,
     },
 }
