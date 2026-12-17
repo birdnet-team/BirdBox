@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * BirdBox browser demo (the Demo tab of the docs): bird vocalization boxes
- * with a self-contained BirdBox ONNX graph (log-floor spectrogram, YOLO, NMS inside), Just-Bird
- * by default; the models are listed in docs/models/manifest.json.
+ * with a self-contained BirdBox ONNX graph (log-floor spectrogram, DEIM-D-FINE detector, NMS inside),
+ * Just-Bird-N by default; the models are listed in docs/models/manifest.json.
  *
  * The graph runs once per recording at the lowest confidence and reports its
  * per-window boxes a few seconds of audio at a time, so boxes appear while it
