@@ -58,7 +58,7 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 *Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md)
 
 <a id="ref-jocher"></a>
-**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. AGPL-3.0. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper. This is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
+**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper. This is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
 
 *Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md)
 
@@ -180,4 +180,24 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 <a id="ref-mixup"></a>
 **[36]** Zhang, H., Cisse, M., Dauphin, Y. N., & Lopez-Paz, D. (2018). "mixup: Beyond empirical risk minimization." International Conference on Learning Representations (ICLR).
 
-*Cited in:* [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md)
+*Cited in:* [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md), [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md)
+
+<a id="ref-huang"></a>
+**[37]** Huang, S., Lu, Z., Cun, X., Yu, Y., Zhou, X., & Shen, X. (2025). "DEIM: DETR with Improved Matching for Fast Convergence." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR). [https://github.com/Intellindust-AI-Lab/DEIM](https://github.com/Intellindust-AI-Lab/DEIM){ target="_blank" rel="noopener noreferrer" }
+
+*Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md), [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md), [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md)
+
+<a id="ref-peng"></a>
+**[38]** Peng, Y., Li, H., Wu, P., Zhang, Y., Sun, X., & Wu, F. (2025). "D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement." International Conference on Learning Representations (ICLR).
+
+*Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md), [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md), [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md)
+
+<a id="ref-zhao"></a>
+**[39]** Zhao, Y., Lv, W., Xu, S., Wei, J., Wang, G., Dang, Q., Liu, Y., & Chen, J. (2024). "DETRs Beat YOLOs on Real-time Object Detection." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 16965–16974.
+
+*Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md), [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md)
+
+<a id="ref-carion"></a>
+**[40]** Carion, N., Massa, F., Synnaeve, G., Usunier, N., Kirillov, A., & Zagoruyko, S. (2020). "End-to-End Object Detection with Transformers." Computer Vision – ECCV 2020, 213–229.
+
+*Cited in:* [How It Works › Inference › Algorithm Overview](how-it-works/overview.md), [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md)
