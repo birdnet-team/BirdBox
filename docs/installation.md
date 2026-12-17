@@ -8,13 +8,13 @@ BirdBox is a Python package. It needs **Python 3.12** and runs on Linux, Windows
 pip install birdbox
 ```
 
-Then [download a model](#model-download), for example [Just-Bird_fp32.pt](https://github.com/birdnet-team/BirdBox/releases/latest/download/Just-Bird_fp32.pt), and detect the bird calls in a recording:
+Then detect the bird calls in a recording:
 
 ```bash
-birdbox-detect --audio recording.wav --model Just-Bird_fp32.pt --species-mapping Just-Bird
+birdbox-detect --audio recording.wav
 ```
 
-The detections are saved in the folder `results/`. See [Detecting Birds](cli/detect-birds.md) for all options.
+The first run downloads the default model, [Just-Bird-S](models-and-metrics/just-bird.md), from the release of the installed BirdBox version (42 MB, see [Model Download](#model-download)). The detections are saved in the folder `results/`. See [Detecting Birds](cli/detect-birds.md) for all options.
 
 - **No Python 3.12?** Create a [Python environment](#python-environment) first. With another Python version, pip says `No matching distribution found for birdbox`.
 - **NVIDIA GPU?** Install BirdBox [with uv](#gpu-and-nvidia-driver) instead, so that it uses the GPU.
@@ -94,7 +94,7 @@ uv pip install birdbox --torch-backend=auto
 If BirdBox is already installed, let uv replace PyTorch:
 
 ```bash
-uv pip install birdbox --torch-backend=auto --reinstall-package torch --reinstall-package torchvision
+uv pip install birdbox --torch-backend=auto --reinstall-package torch
 ```
 
 To check, run this. It prints `True` if BirdBox can use the GPU:
@@ -118,7 +118,7 @@ If BirdBox finds an NVIDIA GPU that it cannot use, it says so when it starts and
     Then install that build, here `cu126`. For another one, replace all three `cu126`.
 
     ```bash
-    pip install torch==2.7.1+cu126 torchvision==0.22.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+    pip install torch==2.7.1+cu126 --index-url https://download.pytorch.org/whl/cu126
     pip install birdbox
     ```
 
@@ -126,20 +126,33 @@ If BirdBox finds an NVIDIA GPU that it cannot use, it says so when it starts and
 
 ## Model Download
 
-The models are not part of BirdBox. Start with [Just-Bird](models-and-metrics/just-bird.md), the recommended model: [Just-Bird_fp32.pt](https://github.com/birdnet-team/BirdBox/releases/latest/download/Just-Bird_fp32.pt). [Models and Metrics](models-and-metrics/overview.md) describes all models.
+BirdBox has two models, [Just-Bird-S and Just-Bird-N](models-and-metrics/just-bird.md). Both find bird vocalizations with one `bird` class. Just-Bird-S is more accurate and the default of `birdbox-detect` and the Python API; Just-Bird-N is smaller and faster, and the default of the [Demo](demo.md).
 
-The examples in these docs expect models in a folder `models/`, for example `models/Just-Bird_fp32.pt`. The repository already has that folder.
+You do not need to download them yourself. Name the model, the format and the precision of its weights, and BirdBox takes the file from the folder `models/` in the current folder if it is there, or else downloads it once from the [GitHub release](https://github.com/birdnet-team/BirdBox/releases){ target="_blank" rel="noopener noreferrer" } of the installed BirdBox version, checks it against the release's `SHA256SUMS.txt` and keeps it in a cache (`~/.cache/birdbox/models/`, or `BIRDBOX_MODEL_DIR`):
 
-All model files are available from two places, under the same names:
+```bash
+birdbox-detect --audio recording.wav --model Just-Bird-N --format onnx --precision fp16
+```
+
+| `--format` | File | Runs with | `--precision` |
+| :--- | :--- | :--- | :--- |
+| `pt` (default) | `Just-Bird-S_fp32.pt` | PyTorch, on the CPU or an NVIDIA GPU | `fp32` |
+| `onnx` | `Just-Bird-S_fp16.onnx`, `Just-Bird-S_int8.onnx` | ONNX Runtime, on the CPU or an NVIDIA GPU | `fp16` (default) or `int8` |
+| `tflite` | `Just-Bird-S_fp16.tflite`, `Just-Bird-S_int8.tflite` | LiteRT, on the CPU | `fp16` (default) or `int8` |
+| `standalone` | `Just-Bird-S_standalone_fp16.onnx` | ONNX Runtime: the whole pipeline in one graph, see [below](#standalone-onnx-model) | `fp16` |
+
+`fp16` and `int8` describe how the weights are stored; every format computes in fp32, see [Model Types](models-and-metrics/just-bird-model-types.md). Not every model is released in every precision: Just-Bird-N has no `int8` ONNX file, because it would be only 17% smaller.
+
+A path works as well: `--model models/Just-Bird-S_fp16.onnx` runs that file as it is. All model files are available from two places, under the same names:
 
 - **[GitHub releases](https://github.com/birdnet-team/BirdBox/releases){ target="_blank" rel="noopener noreferrer" }** keep the files of each BirdBox version unchanged. Use them to reproduce published results.
 - **[TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" }** always has the current files.
 
-File names end with the number format of the weights: `fp32` for `.pt`, `fp16` or `int8` for `.onnx` and `.tflite`. A file with `standalone` in its name is a [Standalone ONNX Model](#standalone-onnx-model) and does not run in BirdBox.
+The YOLO11 models of BirdBox 2.2.2 and earlier (`Just-Bird_fp32.pt`, Birds-With-Labels) do not run in this version; use `pip install birdbox==2.2.2` for them.
 
 ??? info "Check a downloaded file"
 
-    `SHA256SUMS.txt` in each release lists the checksum of every model file. Run this in the folder with the downloaded files:
+    BirdBox checks the files it downloads. For a file you downloaded yourself, `SHA256SUMS.txt` in each release lists the checksum of every model file. Run this in the folder with the downloaded files:
 
     === "Linux"
 
@@ -160,7 +173,7 @@ File names end with the number format of the weights: `fp32` for `.pt`, `fp16` o
     === "Windows (PowerShell)"
 
         ```powershell
-        Get-FileHash Just-Bird_fp32.pt -Algorithm SHA256
+        Get-FileHash Just-Bird-S_fp32.pt -Algorithm SHA256
         ```
 
         Compare the hash with the line for that file in `SHA256SUMS.txt`.
@@ -202,31 +215,22 @@ The pipeline scripts use the environment that is active. If the repository folde
 | `--model-format` | Runs | On an NVIDIA GPU |
 | :--- | :--- | :--- |
 | `pt` (default) | `.pt` | Yes, with driver 450 or newer |
-| `onnx` | `.pt` and `.onnx` | Yes, with driver 525 or newer |
+| `onnx` | `.pt`, `.onnx` and the standalone graph | Yes, with driver 525 or newer |
 | `tflite` | `.pt` and `.tflite` | No, CPU only |
-| `engine` | `.pt`, `.onnx` and `.engine` | Only there, with driver 525 or newer |
 
 Blackwell GPUs need driver 570 or newer. Use a separate environment for each format.
 
-If ONNX Runtime does not work on the GPU, `install.py` says so and installs the CPU version. A TensorRT `.engine` file only loads in the TensorRT version that built it (here 11.1.0.106), on the same kind of GPU.
+If ONNX Runtime does not work on the GPU, `install.py` says so and installs the CPU version.
 
-How closely the formats agree: [Just-Bird](models-and-metrics/just-bird-model-types.md), [Birds-With-Labels](models-and-metrics/birds-with-labels-model-types.md).
+How closely the formats agree: [Just-Bird](models-and-metrics/just-bird-model-types.md).
 
 ---
 
 ## Standalone ONNX Model
 
-Two files run without BirdBox, for example in your own program:
+`Just-Bird-N_standalone_fp16.onnx` and `Just-Bird-S_standalone_fp16.onnx` run without BirdBox, for example in your own program. They are attached to every release from v2.3.0 on and are on the TUC-Cloud. The [Demo](demo.md) runs the same files.
 
-- `Just-Bird_standalone_fp16.onnx` finds bird sounds.
-- `Birds-With-Labels_standalone_fp16.onnx` also names their species. It is larger, and on a CPU it took about 2.4 times as long.
-
-They are in the folders `Just-Bird` and `Birds-With-Labels` on the TUC-Cloud, and attached to every release from v2.2.2 on.
-
-The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. They are the models the [Demo](demo.md) runs.
-
-!!! warning "Not for `detect_birds.py`"
-    `birdbox-detect` and `detect_birds.py` cannot load these files. For them, use a file without `standalone` in its name.
+The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. `birdbox-detect --model Just-Bird-S --format standalone` runs them as well; its results match the other formats, except that it has no raw (unmerged) output for `--no-merge`.
 
 This example needs `pip install onnxruntime librosa`:
 
@@ -240,15 +244,16 @@ import onnxruntime as ort
 audio, _ = librosa.load("recording.wav", sr=32000, mono=True)
 
 session = ort.InferenceSession(
-    "models/Just-Bird_standalone_fp16.onnx", providers=["CPUExecutionProvider"]
+    "models/Just-Bird-N_standalone_fp16.onnx", providers=["CPUExecutionProvider"]
 )
+meta = session.get_modelmeta().custom_metadata_map
 detections = session.run(["detections"], {
     "audio": audio,
-    "conf": np.array([0.15], dtype=np.float32),
-    "song_gap": np.array([0.05], dtype=np.float32),
+    "conf": np.array([float(meta["default_conf"])], dtype=np.float32),
+    "song_gap": np.array([float(meta["default_song_gap"])], dtype=np.float32),
 })[0]
 
-names = json.loads(session.get_modelmeta().custom_metadata_map["names"])
+names = json.loads(meta["names"])
 for start, end, low, high, confidence, _, _, class_id in detections:
     name = names[str(int(class_id))]
     print(f"{start:.2f}-{end:.2f} s, {low:.0f}-{high:.0f} Hz, {name}, confidence {confidence:.2f}")
@@ -257,11 +262,9 @@ for start, end, low, high, confidence, _, _, class_id in detections:
 | Input | Shape | Meaning |
 | :--- | :--- | :--- |
 | `audio` | `(num_samples,)` | Mono audio at **32 kHz**, values from -1 to 1. The model does not resample. At another sample rate, the detections are wrong, without an error. |
-| `conf` | `(1,)` | Confidence threshold. BirdBox uses 0.15 for Just-Bird and 0.21 for Birds-With-Labels. |
-| `song_gap` | `(1,)` | The [phrase gap](how-it-works/overview.md#phrase-gap) in seconds, 0.05 by default in BirdBox. 0 turns it off. |
+| `conf` | `(1,)` | Confidence threshold. The model's default is in its metadata (`default_conf`), see [Just-Bird](models-and-metrics/just-bird.md). |
+| `song_gap` | `(1,)` | The [phrase gap](how-it-works/overview.md#phrase-gap) in seconds, 0.05 by default in BirdBox (`default_song_gap`). 0 turns it off. |
 
 All inputs are `float32`. The output `detections` has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class. The example looks up the name of the class, which is an eBird code or `bird`.
 
-Birds-With-Labels has a second output, `labels`, with the same rows: the classes of the top three species of each box, then their scores. The class in `detections` is the top species if its score is 0.25 or more, and `bird` otherwise ([Species Names](how-it-works/overview.md#species-names)).
-
-The whole recording is one input, so memory grows with its length. With Just-Bird, a 3-hour recording took about 6 GB of RAM.
+The whole recording is one input, so memory grows with its length. A 3-hour recording took about 5.5 GB of RAM with either model, 1.3 GB of it for the audio itself (ONNX Runtime 1.27 on the CPU).

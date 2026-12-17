@@ -5,12 +5,12 @@
   
   <p><strong>Deep Learning Bird Call Detection & Evaluation System</strong></p>
   
-  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20code%20%7C%20AGPL--3.0%20project-brightgreen.svg" alt="License: MIT code, AGPL-3.0 project"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20code%20%7C%20Apache--2.0%20weights-brightgreen.svg" alt="License: MIT code, Apache-2.0 model weights"></a>
   <a href="https://www.python.org/downloads/release/python-31210/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/python-3.12-blue.svg" alt="Python 3.12"></a>
 
 </div>
 
-BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It leverages YOLO (You Only Look Once) object detection on spectrogram images to identify and localize bird vocalizations in time and frequency.
+BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It runs an object detector (DEIM-D-FINE, a DETR) on spectrogram images to identify and localize bird vocalizations in time and frequency.
 
 ⚠️ **Note**: This project is still under active development. Performance may vary.
 
@@ -41,7 +41,7 @@ The boxes are the detections of [Just-Bird](models-and-metrics/just-bird.md) wit
 
 ## Key Features
 
-- **Browser Demo** - Runs Just-Bird or Birds-With-Labels in the browser, with no installation
+- **Browser Demo** - Runs Just-Bird in the browser, with no installation
 - **Multiple Audio Formats** - Supports WAV, FLAC, OGG, MP3 (WAV/FLAC recommended for best results) 
 - **Arbitrary-Length Audio Processing** - Handle audio from seconds to hours  
 - **Window Fusion and Song Reconstruction** - Merge the boxes of overlapping windows into calls or phrases, or adjacent detections into continuous songs
@@ -70,9 +70,6 @@ The boxes are the detections of [Just-Bird](models-and-metrics/just-bird.md) wit
 
 BirdBox's own source code is licensed under the [MIT License](https://github.com/birdnet-team/BirdBox/blob/main/LICENSE).
 
-BirdBox is built on [Ultralytics YOLO11](https://github.com/ultralytics/ultralytics), which is licensed under the [AGPL-3.0](https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-AGPL-3.0). Ultralytics also treats models trained or fine-tuned with it as AGPL-3.0, so the BirdBox model weights (`.pt` and every exported format) are AGPL-3.0 as well. As a result, the project as a whole is subject to the AGPL-3.0:
-
-- **Using BirdBox with Ultralytics or the BirdBox models** (running, redistributing, or offering it over a network) has to comply with the AGPL-3.0. If you modify it and let users interact with it over a network, you must offer them its source code.
-- **Reusing BirdBox's own code** on its own, in a project that uses neither Ultralytics nor the BirdBox models, is possible under the MIT terms.
+The model weights (Just-Bird-N and Just-Bird-S, in every format) are DEIM-D-FINE detectors fine-tuned by BirdNET-Team from the COCO checkpoints of [DEIM](https://github.com/Intellindust-AI-Lab/DEIM){ target="_blank" rel="noopener noreferrer" }, and like those are licensed under the [Apache License 2.0](https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-APACHE-2.0){ target="_blank" rel="noopener noreferrer" }. BirdBox does not depend on DEIM's code: the model files hold the whole computation.
 
 A few files are under other licenses (a function adapted from librosa, xeno-canto audio samples, AviList-derived taxonomy data). See [NOTICE.md](https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md) for the full breakdown.

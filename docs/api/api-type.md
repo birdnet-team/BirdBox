@@ -29,7 +29,7 @@ Install the package `birdbox` into a Python 3.12 environment, as in [Install wit
 pip install birdbox
 ```
 
-The models are not part of the package. [Download a model](../installation.md#model-download), for example `Just-Bird_fp32.pt`, into a folder `models/` next to your script, as in the examples. Then import:
+The models are not part of the package. BirdBox downloads a model the first time you name it (`model_path="Just-Bird-S"`, see [Model Download](../installation.md#model-download)); a file in a folder `models/` next to your script is used without download, as in the examples. Then import:
 
 ```python
 from birdbox.inference.detect_birds import BirdCallDetector
@@ -62,8 +62,7 @@ from birdbox.inference.detect_birds import BirdCallDetector
 
 def main():
     detector = BirdCallDetector(
-        model_path="models/Just-Bird_fp32.pt",
-        species_mapping="Just-Bird",
+        model_path="Just-Bird-S",
         num_workers=4,
     )
     detector.detect("recording.wav", output_path="results")

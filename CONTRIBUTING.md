@@ -9,8 +9,8 @@ By submitting a contribution (code, documentation, or other files you wrote) to
 this repository, you agree that it is licensed under the [MIT License](LICENSE),
 the license of BirdBox's own code. You keep the copyright to your contribution.
 
-BirdBox as a whole is subject to the AGPL-3.0 because it builds on Ultralytics
-YOLO11 and ships YOLO11-trained weights. See [NOTICE.md](NOTICE.md) for details.
+BirdBox's model weights are Apache-2.0, as the DEIM checkpoints they are
+fine-tuned from. See [NOTICE.md](NOTICE.md) for details.
 
 Please only contribute material you have the right to submit:
 
@@ -19,7 +19,9 @@ Please only contribute material you have the right to submit:
   it comes from and under which license in the pull request, and add an entry to
   [NOTICE.md](NOTICE.md). The license must allow redistribution, e.g. a
   permissive or Creative Commons license.
-- **Model weights** trained with Ultralytics are AGPL-3.0.
+- **Model weights** must come with a license that allows redistribution, and
+  their sources (code, start weights, pretraining data) must be listed in
+  [NOTICE.md](NOTICE.md).
 
 ## Tests
 
@@ -85,7 +87,7 @@ To raise a range:
 1. Make two environments, one with the versions of `[repro]` and one with the
    new versions. Also try the new versions one at a time if the results differ.
 2. Run `detect_birds.py` in both on `tests/test.wav` and the soundscapes of
-   `tests/parity_audio`, with Just-Bird and Birds-With-Labels, and compare the
+   `tests/parity_audio`, with the shipped models, and compare the
    detections. For `onnxruntime` and `ai-edge-litert`, use the `.onnx` and
    `.tflite` models.
 3. If the detections are the same, or the differences are acceptable, raise the

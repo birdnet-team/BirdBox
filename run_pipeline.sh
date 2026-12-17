@@ -27,7 +27,6 @@ fi
 # Each dataset is a folder datasets/<name>/ with the audio in soundscape_data/
 # and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
 # writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
-# DATASET_NAME="Birds-With-Labels_testset"
 # DATASET_NAME="Western-US"
 # DATASET_NAME="Hawaii_testset"
 DATASET_NAME="Northeastern-US_testset"
@@ -39,13 +38,13 @@ LABELS_CSV="datasets/${DATASET_NAME}/annotations.csv"
 
 
 #### select model #####
-MODEL_PATH="models/Just-Bird_fp32.pt"
-# MODEL_PATH="models/Birds-With-Labels_fp32.pt"
+# A BirdBox model (Just-Bird-S, Just-Bird-N: downloaded on first use) or a model file
+MODEL_PATH="Just-Bird-S"
+# MODEL_PATH="Just-Bird-N"
 
 
 #### select the species mapping (according to dataset and model) #####
 SPECIES_MAPPING="Just-Bird"
-# SPECIES_MAPPING="Birds-With-Labels"
 
 
 #### toggle single class mode (true for Just-Bird) #####
@@ -55,7 +54,6 @@ USE_SINGLE_CLS=true
 
 #### select output path #####
 OUTPUT_PATH="results/Just-Bird"
-# OUTPUT_PATH="results/Birds-With-Labels"
 
 
 #########################################################################
@@ -73,7 +71,7 @@ if [ "${USE_SINGLE_CLS}" = true ]; then
 fi
 
 # Merge settings for steps 2 and 3. Empty keeps the model's defaults:
-# window fusion with a 0.05 s phrase gap for Just-Bird and Birds-With-Labels.
+# window fusion with a 0.05 s phrase gap for Just-Bird.
 MERGE_FLAGS=()
 # MERGE_FLAGS=(--phrase-gap 0)    # window fusion: one box per call
 # MERGE_FLAGS=(--phrase-gap 0.3)  # window fusion: longer phrase boxes
@@ -111,7 +109,7 @@ python src/evaluation/f_beta_score_analysis.py \
 
 
 # Step 3: From raw detections, filter at the model's default confidence
-# (0.15 for Just-Bird, 0.21 for Birds-With-Labels, add --conf to change it) and merge.
+# (0.15 for Just-Bird, add --conf to change it) and merge.
 echo "Filtering raw detections at the model's default confidence and merging for confusion matrix..."
 python src/evaluation/filter_and_merge_detections.py \
     --raw-detections "${OUTPUT_PATH}" \

@@ -14,7 +14,7 @@ The detection script runs on a single audio file or on a whole directory.
 Both examples rely on the default values of the CLI parameters.
 For full control, see [Complete Workflow Script](#complete-workflow-script).
 
-The examples use Just-Bird. For Birds-With-Labels, pass `--model models/Birds-With-Labels_fp32.pt --species-mapping Birds-With-Labels`.
+The examples use Just-Bird.
 
 Select the tab below that matches your operating system.
 
@@ -25,8 +25,7 @@ Select the tab below that matches your operating system.
     ```bash
     python src/inference/detect_birds.py \
         --audio path/to/recording.wav \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 === "Windows (PowerShell)"
@@ -34,8 +33,7 @@ Select the tab below that matches your operating system.
     ```powershell
     python src/inference/detect_birds.py `
         --audio path/to/recording.wav `
-        --model models/Just-Bird_fp32.pt `
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 === "Windows (CMD)"
@@ -43,8 +41,7 @@ Select the tab below that matches your operating system.
     ```cmd
     python src/inference/detect_birds.py ^
         --audio path/to/recording.wav ^
-        --model models/Just-Bird_fp32.pt ^
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 ### Batch Directory Processing
@@ -54,8 +51,7 @@ Select the tab below that matches your operating system.
     ```bash
     python src/inference/detect_birds.py \
         --audio path/to/audio/folder \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 === "Windows (PowerShell)"
@@ -63,8 +59,7 @@ Select the tab below that matches your operating system.
     ```powershell
     python src/inference/detect_birds.py `
         --audio path/to/audio/folder `
-        --model models/Just-Bird_fp32.pt `
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 === "Windows (CMD)"
@@ -72,8 +67,7 @@ Select the tab below that matches your operating system.
     ```cmd
     python src/inference/detect_birds.py ^
         --audio path/to/audio/folder ^
-        --model models/Just-Bird_fp32.pt ^
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 !!! info "Species Mapping Values"
@@ -91,9 +85,9 @@ Run detection with `--no-merge`, before any merging. The F-beta analysis merges 
 
 Steps 2 to 4 use default paths under `results/`. Step 1 writes `results/raw_detections.json`, or `results/run_N/raw_detections.json` if `results/` already has outputs. Later steps follow `results/.active_run` and find `raw_detections.json` and `simplified.csv` by themselves.
 
-The example uses Just-Bird, so steps 2 and 4 pass `--single-cls`. For Birds-With-Labels, change the model and mapping in step 1 and drop `--single-cls`.
+The example uses Just-Bird, so steps 2 and 4 pass `--single-cls`, which scores every label as `bird`.
 
-Step 3 filters at the model's default threshold (0.15 for Just-Bird, 0.21 for Birds-With-Labels). To use the best threshold from step 2 instead, pass it with `--conf`. Step 2 prints it as the best **Overall_Micro** threshold.
+Step 3 filters at the model's default threshold (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)). To use the best threshold from step 2 instead, pass it with `--conf`. Step 2 prints it as the best **Overall_Micro** threshold.
 
 === "Linux / macOS"
 
@@ -101,8 +95,7 @@ Step 3 filters at the model's default threshold (0.15 for Just-Bird, 0.21 for Bi
     # Step 1: Run inference with low confidence and --no-merge to get raw detections
     python src/inference/detect_birds.py \
         --audio path/to/audio/folder \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird \
+        --model Just-Bird-S \
         --output-path results \
         --conf 0.001 \
         --no-merge
@@ -130,8 +123,7 @@ Step 3 filters at the model's default threshold (0.15 for Just-Bird, 0.21 for Bi
     # Step 1: Run inference with low confidence and --no-merge to get raw detections
     python src/inference/detect_birds.py `
         --audio path/to/audio/folder `
-        --model models/Just-Bird_fp32.pt `
-        --species-mapping Just-Bird `
+        --model Just-Bird-S `
         --output-path results `
         --conf 0.001 `
         --no-merge
@@ -159,8 +151,7 @@ Step 3 filters at the model's default threshold (0.15 for Just-Bird, 0.21 for Bi
     rem Step 1: Run inference with low confidence and --no-merge to get raw detections
     python src/inference/detect_birds.py ^
         --audio path/to/audio/folder ^
-        --model models/Just-Bird_fp32.pt ^
-        --species-mapping Just-Bird ^
+        --model Just-Bird-S ^
         --output-path results ^
         --conf 0.001 ^
         --no-merge

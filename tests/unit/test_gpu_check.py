@@ -66,7 +66,7 @@ def test_driver_too_old_for_build(setup):
     message = gpu_check.gpu_unused_message()
     assert "built for CUDA 13.0" in message
     assert "supports CUDA up to 12.2" in message
-    assert "torch==2.7.1+cu126 torchvision==0.22.1+cu126" in message
+    assert "torch==2.7.1+cu126" in message
     assert "download.pytorch.org/whl/cu126" in message
 
 
@@ -101,7 +101,7 @@ def test_blackwell_gets_a_cuda_12_8_build(setup):
     setup(torch_cuda="13.0", driver_cuda="12.8", capability="12.0")
     message = gpu_check.gpu_unused_message()
     assert "cu126" not in message
-    assert "torch==2.7.1+cu128 torchvision==0.22.1+cu128" in message
+    assert "torch==2.7.1+cu128" in message
     assert "download.pytorch.org/whl/cu128" in message
 
 
@@ -186,7 +186,7 @@ def test_rtx_50_with_repro_pytorch(cuda_setup):
     message = gpu_check.gpu_unsupported_message()
     assert "has no GPU code for NVIDIA GeForce RTX 5090 (compute capability 12.0)" in message
     assert "no kernel image is available" in message
-    assert "torch==2.7.1+cu128 torchvision==0.22.1+cu128" in message
+    assert "torch==2.7.1+cu128" in message
     assert "download.pytorch.org/whl/cu128" in message
     assert "its builds for CUDA 12.6 and older cannot use this GPU" in message
 

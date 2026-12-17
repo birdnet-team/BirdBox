@@ -241,9 +241,9 @@ class FBetaScoreAnalyzer:
             single_cls_name: Class name to use when single_cls=True.
             freq_iou_threshold: Just-Bird frequency IoU gate for the song merge.
             merge_method: 'fusion' or 'reconstruct'; None uses the JSON value or
-                the species-mapping default (fusion for both models).
+                the species-mapping default (fusion for Just-Bird).
             phrase_gap: Fusion only; None uses the JSON value, then the mapping
-                default (0.05 s for both models).
+                default (0.05 s for Just-Bird).
         """
         self.iou_threshold = iou_threshold
         self.beta = beta
@@ -1116,7 +1116,7 @@ Examples:
         help=(
             'fusion (window ownership + weighted box fusion) or reconstruct (song merge '
             'with --song-gap / --freq-iou). auto (default): the JSON value, else fusion '
-            'for Just-Bird and Birds-With-Labels, reconstruct otherwise.'
+            'for Just-Bird, reconstruct otherwise.'
         ),
     )
 
@@ -1126,13 +1126,13 @@ Examples:
         default=None,
         metavar='SECONDS',
         help=('Fusion only. Join same-band boxes closer than SECONDS into one phrase box; 0 = off. '
-              'Default: JSON value, then 0.05 for Just-Bird and Birds-With-Labels, 0 otherwise.'),
+              'Default: JSON value, then 0.05 for Just-Bird, 0 otherwise.'),
     )
 
     parser.add_argument(
         '--single-cls',
         action='store_true',
-        help='Treat all classes as one class for evaluation (similar to YOLO single_cls=True).'
+        help='Treat all classes as one class for evaluation (every label and detection counts as bird).'
     )
 
     parser.add_argument(

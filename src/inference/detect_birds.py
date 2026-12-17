@@ -4,14 +4,15 @@
 """
 Detect bird calls in arbitrary-length audio files.
 
-This script loads audio files (WAV, FLAC, OGG, MP3), processes them using the same log-floor 
-spectrogram pipeline as training, and detects bird calls using a trained YOLO model. It returns 
-timestamped detections with species labels and confidence scores.
+This script loads audio files (WAV, FLAC, OGG, MP3), processes them using the same log-floor
+spectrogram pipeline as training, and detects bird calls with BirdBox's Just-Bird models
+(DEIM-D-FINE detectors). It returns timestamped detections with species labels and
+confidence scores.
 
 Usage:
-    python src/inference/detect_birds.py --audio path/to/audio.wav --model path/to/model.pt
-    python src/inference/detect_birds.py --audio audio.flac --model model.pt --output-path results
-    python src/inference/detect_birds.py --audio audio.mp3 --model model.pt --conf 0.25 --nms-iou 0.5 --verbose
+    python src/inference/detect_birds.py --audio path/to/audio.wav
+    python src/inference/detect_birds.py --audio audio.flac --model Just-Bird-N --output-path results
+    python src/inference/detect_birds.py --audio audio.mp3 --model models/Just-Bird-S_fp16.onnx --conf 0.3 --verbose
 """
 
 import os
@@ -20,27 +21,12 @@ import argparse
 import json
 import tempfile
 import shutil
-import threading
 import csv
-from collections import deque
 from pathlib import Path
 from typing import List, Dict, Tuple, Callable, Optional
 import multiprocessing
-from concurrent.futures import ProcessPoolExecutor, Future, wait, FIRST_COMPLETED
+from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from concurrent.futures.process import BrokenProcessPool
-
-# Try to import file locking (Unix/Linux)
-try:
-    import fcntl
-    HAS_FCNTL = True
-except ImportError:
-    HAS_FCNTL = False
-    # Windows fallback
-    try:
-        import msvcrt
-        HAS_MSVCRT = True
-    except ImportError:
-        HAS_MSVCRT = False
 
 # Installed (pip install birdbox), this module is part of the package `birdbox` and uses
 # package imports. Run from the repository or imported with src/ on sys.path, it puts
@@ -50,7 +36,7 @@ if not _IN_BIRDBOX_PACKAGE:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Spawn workers re-import this file as __mp_main__ when the CLI is the
-# program entry point. Skip torch/YOLO so render processes stay CPU-only.
+# program entry point. Skip the model runtimes so worker processes stay CPU-only.
 _IS_SPAWN_BOOTSTRAP = (
     __name__ == "__mp_main__"
     or multiprocessing.current_process().name != "MainProcess"
@@ -82,22 +68,18 @@ import librosa
 from tqdm import tqdm
 
 try:
-    from .utils.spectrogram_render import (
-        render_spectrogram_image,
-        render_spectrogram_worker,
-    )
+    from .utils.spectrogram_render import render_spectrogram_image
+    from .utils import clip_images
 except ImportError:
-    from utils.spectrogram_render import (
-        render_spectrogram_image,
-        render_spectrogram_worker,
-    )
+    from utils.spectrogram_render import render_spectrogram_image
+    from utils import clip_images
+
+if _IN_BIRDBOX_PACKAGE:
+    from .. import config
+else:
+    import config
 
 if not _IS_SPAWN_BOOTSTRAP:
-    if _IN_BIRDBOX_PACKAGE:
-        from .. import config
-    else:
-        import config
-
     try:
         from .utils import log_floor
         from .utils.audio_load import load_audio_signal
@@ -107,18 +89,11 @@ if not _IS_SPAWN_BOOTSTRAP:
             configure_parent_inference_threads,
         )
         from .utils.raven_export import save_raven_tables
-        from .utils import bird_labels
         from .utils.xeno_canto_export import build_xeno_canto_json
         from .utils.gpu_check import report_gpu_problems
-        from .utils.yolo_loading import (
-            load_yolo,
-            prepare_yolo_for_model,
-            yolo_predict_kwargs,
-            is_engine_model,
-            is_onnx_model,
-            is_tflite_model,
-            onnx_static_batch,
-        )
+        from .utils.model_assets import resolve_model
+        from .utils.model_loading import decode_predictions, is_standalone_onnx, load_network
+        from .utils.standalone import StandaloneGraph, resample_to_graph_rate, rows_to_detections
         from .utils.output_paths import (
             algorithm_metadata_json_path,
             format_output_path,
@@ -139,18 +114,11 @@ if not _IS_SPAWN_BOOTSTRAP:
             configure_parent_inference_threads,
         )
         from utils.raven_export import save_raven_tables
-        from utils import bird_labels
         from utils.xeno_canto_export import build_xeno_canto_json
         from utils.gpu_check import report_gpu_problems
-        from utils.yolo_loading import (
-            load_yolo,
-            prepare_yolo_for_model,
-            yolo_predict_kwargs,
-            is_engine_model,
-            is_onnx_model,
-            is_tflite_model,
-            onnx_static_batch,
-        )
+        from utils.model_assets import resolve_model
+        from utils.model_loading import decode_predictions, is_standalone_onnx, load_network
+        from utils.standalone import StandaloneGraph, resample_to_graph_rate, rows_to_detections
         from utils.output_paths import (
             algorithm_metadata_json_path,
             format_output_path,
@@ -348,7 +316,7 @@ def reconstruct_songs(
 #      These middles tile the file, so each call is kept once, from its most
 #      central view;
 #   2. weighted box fusion: boxes of one window that overlap at 2D IoU >= 0.4
-#      (YOLO's per-window NMS at 0.7 leaves such near-duplicates) are averaged,
+#      (the per-window NMS at 0.7 leaves such near-duplicates) are averaged,
 #      weighted by confidence, with the strongest member's confidence;
 #   3. drop nested boxes: a box with at least 80% of its area inside a larger
 #      box of the same species is removed (a syllable inside its phrase box).
@@ -380,11 +348,8 @@ MERGE_METHODS = ('fusion', 'reconstruct')
 # Mappings that use fusion by default: models that box single calls. On
 # call-labelled test sets fusion beats the song merge (IoU 0.5 micro F1, former
 # single-dataset models: Hawaii 0.582 vs 0.515, Southern-Sierra-Nevada 0.637 vs
-# 0.615). Birds-With-Labels boxes single calls too since November 2026 (bird
-# class, call labels): its bird boxes merge species-blind as Just-Bird's do; see
-# BirdBox-Train training_and_validation/runs/Birds-With-Labels-Calls/RESULTS.md.
-BIRDS_WITH_LABELS_SPECIES_MAPPING = "Birds-With-Labels"
-FUSION_SPECIES_MAPPINGS = (JUST_BIRD_SPECIES_MAPPING, BIRDS_WITH_LABELS_SPECIES_MAPPING)
+# 0.615).
+FUSION_SPECIES_MAPPINGS = (JUST_BIRD_SPECIES_MAPPING,)
 FUSION_WBF_IOU = 0.4
 FUSION_JOIN_GAP = -0.05
 FUSION_JOIN_FREQ_IOU = 0.8
@@ -393,17 +358,13 @@ FUSION_NESTED_RATIO = 0.8
 # any annotation convention. A 0.05 s gap, IoU 0.5 micro F1 against off, each
 # at its best confidence: Western-US val (song labels, deployed model) 0.230 ->
 # 0.230, the Southern Sierra Nevada hold-out (partly phrase labels) 0.387 ->
-# 0.391, Hawaii val (call labels) 0.579 -> 0.574. Birds-With-Labels takes the
-# same gap: on val its bird boxes score within 0.006 of no gap on the call labels.
-FUSION_DEFAULT_PHRASE_GAP = {JUST_BIRD_SPECIES_MAPPING: 0.05, BIRDS_WITH_LABELS_SPECIES_MAPPING: 0.05}
-# Default confidence threshold per mapping for direct use. Just-Bird: the best
-# IoU 0.5 micro F1 is at 0.13 to 0.14 on Hawaii val and 0.16 on Western-US val;
-# 0.15 is within 0.005 of the best there and on the Southern Sierra Nevada
-# hold-out (best at 0.08 to 0.09, not used for tuning). Birds-With-Labels (bird
-# score): 0.21 is within 0.001 of the best micro F1 at IoU 0.5 on the call labels
-# (val, species ignored, best at 0.25) and finds about as many boxes as Just-Bird.
+# 0.391, Hawaii val (call labels) 0.579 -> 0.574.
+FUSION_DEFAULT_PHRASE_GAP = {JUST_BIRD_SPECIES_MAPPING: 0.05}
+# Default confidence threshold for direct use. Each BirdBox model has its own
+# default (config.MODELS: the best F1 at IoU 0.5 on the Hawai'i val recordings); a
+# mapping's default is that of the default model (Just-Bird-S).
 DEFAULT_CONF = 0.2
-MAPPING_DEFAULT_CONF = {JUST_BIRD_SPECIES_MAPPING: 0.15, BIRDS_WITH_LABELS_SPECIES_MAPPING: 0.21}
+MAPPING_DEFAULT_CONF = {JUST_BIRD_SPECIES_MAPPING: config.MODELS[config.DEFAULT_MODEL]['conf']}
 
 
 def resolve_merge_method(species_mapping: Optional[str], requested: Optional[str]) -> str:
@@ -416,9 +377,12 @@ def resolve_merge_method(species_mapping: Optional[str], requested: Optional[str
     return requested
 
 
-def resolve_conf(species_mapping: Optional[str], requested: Optional[float] = None) -> float:
-    """Confidence threshold: the requested value, else the mapping's default
-    (MAPPING_DEFAULT_CONF, DEFAULT_CONF for other mappings)."""
+def resolve_conf(species_mapping: Optional[str], requested: Optional[float] = None,
+                 model: Optional[str] = None) -> float:
+    """Confidence threshold: the requested value, else the model's default (config.MODELS),
+    else the mapping's (MAPPING_DEFAULT_CONF, DEFAULT_CONF for other mappings)."""
+    if requested is None and model in config.MODELS:
+        requested = config.MODELS[model]['conf']
     if requested is None:
         requested = MAPPING_DEFAULT_CONF.get(species_mapping, DEFAULT_CONF)
     return float(requested)
@@ -653,21 +617,11 @@ def merge_detections(
     freq_iou_threshold: Optional[float] = None,
     phrase_gap: Optional[float] = None,
     file_end=None,
-    label_conf: Optional[float] = None,
 ) -> List[Dict]:
     """Merge raw detections with 'fusion' or 'reconstruct' (filter by confidence first).
 
     file_end is passed to fuse_window_detections (float, filename dict or None).
-    Detections of a bird-class model merge species-blind and are named afterwards
-    (bird_labels.merge_and_label, species score threshold label_conf).
     """
-    if bird_labels.is_bird_labelled(detections):
-        return bird_labels.merge_and_label(
-            detections,
-            lambda blind: merge_detections(
-                blind, merge_method, song_gap_threshold, freq_iou_threshold, phrase_gap, file_end),
-            bird_labels.DEFAULT_LABEL_CONF if label_conf is None else label_conf,
-        )
     if merge_method == 'fusion':
         return fuse_window_detections(detections, phrase_gap=phrase_gap, file_end=file_end)
     return reconstruct_songs(detections, song_gap_threshold, freq_iou_threshold=freq_iou_threshold)
@@ -684,7 +638,7 @@ def resolve_merge_settings(
     merge_detections keyword arguments for a raw detections JSON.
 
     Explicit arguments win, then the JSON model_config, then the defaults
-    (fusion for Just-Bird and Birds-With-Labels, song merge with gap 0.1 s otherwise; phrase gap
+    (fusion for Just-Bird, song merge with gap 0.1 s otherwise; phrase gap
     from resolve_phrase_gap).
     """
     species_mapping = model_config.get('species_mapping')
@@ -702,7 +656,6 @@ def resolve_merge_settings(
         'song_gap_threshold': song_gap,
         'freq_iou_threshold': resolve_freq_iou_threshold(species_mapping, freq_iou),
         'phrase_gap': resolve_phrase_gap(species_mapping, method, phrase_gap),
-        **({'label_conf': model_config['label_conf']} if 'label_conf' in model_config else {}),
     }
 
 
@@ -723,56 +676,44 @@ WINDOW_BAR = {'desc': "Windows", 'unit': "window"}
 class BirdCallDetector:
     """
     Detector for bird calls in audio files.
-    
+
     This class handles the complete pipeline from audio loading to detection,
     using the same processing approach as training.
     """
-    
-    # Class-level locks for thread/process-safe YOLO model inference
-    # YOLO models are not thread-safe when multiple instances run inference simultaneously
-    _inference_lock = threading.Lock()  # For thread-level locking (same process)
-    _lock_file_path = None  # For process-level locking (file-based, works across processes)
-    # Bird class id of a model with one (set in __init__), else None.
-    bird_id: Optional[int] = None
-    _predictor_kwargs: Dict = {}
-    
-    @classmethod
-    def _get_lock_file(cls):
-        """Get or create the lock file for process-level locking."""
-        if cls._lock_file_path is None:
-            # Create lock file in system temp directory
-            lock_dir = Path(tempfile.gettempdir())
-            cls._lock_file_path = lock_dir / "birdbox_yolo_inference.lock"
-            # Create the lock file if it doesn't exist
-            cls._lock_file_path.touch(exist_ok=True)
-        return cls._lock_file_path
-    
+
     # Frequency range constants (same as in dataset_conversion/get_labels.py)
     MAX_FREQ = 15000  # Hz
     MIN_FREQ = 50     # Hz
-    
-    def __init__(self, model_path: str, species_mapping: str, conf_threshold: Optional[float] = None,
+
+    def __init__(self, model_path: Optional[str] = None, species_mapping: Optional[str] = None,
+                 conf_threshold: Optional[float] = None,
                  nms_iou_threshold: float = 0.7, song_gap_threshold: float = 0.1,
                  num_workers: int = 1, verbose: bool = True,
                  freq_iou_threshold: Optional[float] = None,
                  merge_method: Optional[str] = None,
                  phrase_gap: Optional[float] = None,
-                 label_conf: Optional[float] = None):
+                 model_format: Optional[str] = None,
+                 precision: Optional[str] = None,
+                 device: Optional[str] = None):
         """
         Initialize the bird call detector.
-        
+
         Args:
-            model_path: Path to the trained YOLO model (.pt, .onnx, .tflite)
-            species_mapping: Species mapping of the model ('Just-Bird' or 'Birds-With-Labels')
+            model_path: A model file (.pt, .onnx, .tflite, or the standalone .onnx), or
+                the name of a BirdBox model ('Just-Bird-S', 'Just-Bird-N'), which is
+                taken from ./models/, the model cache or the release of this BirdBox
+                version (model_assets.resolve_model). None: Just-Bird-S.
+            species_mapping: Species mapping of the model ('Just-Bird'). None takes it
+                from the model file.
             conf_threshold: Confidence threshold for detections (0-1). None uses the
-                mapping's default (0.15 for Just-Bird, 0.21 for Birds-With-Labels).
+                model's default (0.45 for Just-Bird-S, 0.36 for Just-Bird-N).
                 Pass 0.001 to keep nearly all boxes for evaluation.
-            nms_iou_threshold: IoU threshold for YOLO's NMS inside each clip (0-1)
+            nms_iou_threshold: IoU threshold for the NMS inside each clip (0-1)
             song_gap_threshold: 'reconstruct' merge only. Max gap (seconds) between
                 detections to merge into the same song (default: 0.1)
-            num_workers: Number of CPU processes for spectrogram features, rendering,
-                and (when detecting a folder) whole-file preprocess (default: 1).
-                YOLO inference stays in this process and runs in batches.
+            num_workers: Number of CPU processes for spectrogram features and (when
+                detecting a folder) whole-file preprocess (default: 1). The network
+                runs in this process, in batches.
             verbose: If True, print per-file details and clip-level progress bars.
                 If False, show a single progress bar: over the windows of a
                 single file, or over the files of a folder.
@@ -781,51 +722,64 @@ class BirdCallDetector:
                 Used by the 'reconstruct' merge only.
             merge_method: 'fusion' (window ownership + weighted box fusion) or
                 'reconstruct' (song merge). None / 'auto' picks fusion for
-                Just-Bird and Birds-With-Labels.
+                Just-Bird.
             phrase_gap: Fusion only. Join same-band boxes closer than this many
                 seconds into one phrase box. 0 keeps call-level boxes. None uses
-                the mapping's default (0.05 s for Just-Bird and Birds-With-Labels).
-            label_conf: Models with a bird class only. A box is named after its
-                top species when that species' score reaches this, and "bird"
-                otherwise. None uses bird_labels.DEFAULT_LABEL_CONF.
+                the mapping's default (0.05 s for Just-Bird).
+            model_format: With a model name: 'pt' (default), 'onnx', 'tflite' or
+                'standalone'.
+            precision: With a model name: 'fp32' (pt), 'fp16' or 'int8' (onnx, tflite),
+                'fp16' (standalone). None: the first of these per format.
+            device: 'cuda' or 'cpu'. None: the GPU if the runtime can use it.
         """
         if _IS_SPAWN_BOOTSTRAP:
             raise RuntimeError(_SPAWN_WORKER_ERROR)
         self.verbose = verbose
-        self._yolo_device = prepare_yolo_for_model(model_path)
-        configure_parent_inference_threads(num_workers, self._yolo_device)
-        self.model = load_yolo(model_path)
-        if not (is_tflite_model(model_path) or is_engine_model(model_path)):
+        model_path = resolve_model(model_path, model_format, precision, verbose=verbose)
+        self.standalone = is_standalone_onnx(model_path)
+        if self.standalone:
+            self.network = StandaloneGraph(model_path, device)
+        else:
+            self.network = load_network(model_path, device)
+        self.device = self.network.device
+        configure_parent_inference_threads(num_workers, self.device)
+        if self.network.model_format == "pt":
             report_gpu_problems()  # says why a present NVIDIA GPU is not used or cannot be used
         self.model_path = str(model_path)
-        conf_threshold = resolve_conf(species_mapping, conf_threshold)
+        self.model_format = self.network.model_format
+        metadata = self.network.metadata
+        self.model_name = metadata.get('model') or config.model_name_from_path(model_path)
+        known = config.MODELS.get(self.model_name, {})
+        if species_mapping is None:
+            species_mapping = metadata.get('species_mapping') or known.get('species_mapping') or 'Just-Bird'
+        if conf_threshold is None and metadata.get('default_conf') is not None:
+            conf_threshold = float(metadata['default_conf'])
+        conf_threshold = resolve_conf(species_mapping, conf_threshold, self.model_name)
         self.conf_threshold = conf_threshold
         self.nms_iou_threshold = nms_iou_threshold
         self.song_gap_threshold = song_gap_threshold
         self.freq_iou_threshold = resolve_freq_iou_threshold(species_mapping, freq_iou_threshold)
+        if self.standalone:
+            merge_method = self.network.merge_method
         self.merge_method = resolve_merge_method(species_mapping, merge_method)
         self.phrase_gap = resolve_phrase_gap(species_mapping, self.merge_method, phrase_gap)
         self.num_workers = num_workers
         self._cpu_pool: Optional[ProcessPoolExecutor] = None
         self._cpu_pool_workers: Optional[int] = None
         self.settings = log_floor.get_spectrogram_settings()
-        
+
         # Load species-specific mappings
         self.species_mapping = species_mapping
         self.species_mappings = config.get_species_mapping(species_mapping)
         self.id_to_ebird = self.species_mappings['id_to_ebird']
         self.bird_colors = self.species_mappings['bird_colors']
-        # A model with one class more than the mapping, named "bird", finds the
-        # boxes with that class and names them with the species (bird_labels).
-        names = getattr(self.model, 'names', None) or {}
-        bird_id = bird_labels.bird_class_id(names)
-        self.bird_id = bird_id if bird_id is not None and len(names) == len(self.id_to_ebird) + 1 else None
-        self.label_conf = bird_labels.DEFAULT_LABEL_CONF if label_conf is None else label_conf
-        self._predictor_kwargs = {}
-        if self.bird_id is not None:
-            self.id_to_ebird = {**self.id_to_ebird, self.bird_id: bird_labels.BIRD_CLASS_NAME}
-            self._predictor_kwargs = {'predictor': bird_labels.make_predictor(self.bird_id)}
-        
+        names = self.network.names
+        if names and len(names) != len(self.id_to_ebird):
+            raise ValueError(
+                f"{Path(model_path).name} has {len(names)} classes, the species mapping "
+                f"{species_mapping} {len(self.id_to_ebird)}. Pass the mapping the model was trained with."
+            )
+
         # Feature (log-floor) and spectrogram settings (same as training)
         self.colormap = 'inferno'
         self.vmin = 0.0
@@ -834,20 +788,19 @@ class BirdCallDetector:
         self.clip_hop = self.clip_length / 2  # 1.5 seconds (50% overlap)
         self.height_width = self.species_mappings['height_width']  # 256
         self.feature_segment_seconds = self.species_mappings['feature_segment_seconds']  # 60 s compute segments
-        
+
         # Precompute mel scale range for frequency conversion
         self.max_mel = librosa.hz_to_mel(self.MAX_FREQ, htk=True)
         self.min_mel = librosa.hz_to_mel(self.MIN_FREQ, htk=True)
         self.mel_range = self.max_mel - self.min_mel
-        
-        self._log(f"Loaded model: {model_path}")
+
+        self._log(f"Loaded model: {model_path}" + (f" ({self.model_name})" if self.model_name else ""))
+        self._log(f"Format: {'standalone graph' if self.standalone else self.model_format}, device: {self.device}")
         self._log(f"Species mapping: {self.species_mapping}")
         self._log(f"Species count: {len(self.id_to_ebird)}")
         self._log(f"Confidence threshold: {conf_threshold}")
-        self._log(f"NMS IoU threshold: {nms_iou_threshold}")
-        if self.bird_id is not None:
-            self._log(f"Bird class {self.bird_id}: boxes from the bird score, named by species "
-                      f"(species score >= {self.label_conf}, else \"bird\")")
+        if not self.standalone:
+            self._log(f"NMS IoU threshold: {nms_iou_threshold}")
         self._log(f"Merge method: {self.merge_method}")
         if self.merge_method == 'fusion':
             self._log(f"Phrase gap: {self.phrase_gap}s" if self.phrase_gap else "Phrase gap: off")
@@ -858,70 +811,56 @@ class BirdCallDetector:
         if num_workers > 1:
             self._log(
                 f"CPU process pool: {num_workers} workers "
-                f"(features, spectrograms, multi-file preprocess)"
+                f"(features, multi-file preprocess)"
             )
 
     def _log(self, *args, **kwargs):
         """Print only when verbose logging is enabled."""
         if self.verbose:
             print(*args, **kwargs)
-    
-    def pixels_to_hz(self, y_pixel: float) -> float:
+
+    def pixels_to_hz(self, y_pixel):
         """
-        Convert y-axis pixel coordinate to frequency in Hz.
-        
+        Convert y-axis pixel coordinates to frequency in Hz.
+
         This reverses the conversion done in dataset_conversion/get_labels.py (BirdBox-Train repository):
         1. Hz → Mel (HTK) → Normalize [0,1] → Invert y-axis → Pixels [0,256]
-        
+
         Args:
-            y_pixel: Y-coordinate in pixels (0-256, where 0 is top/high freq)
-            
+            y_pixel: Y-coordinate(s) in pixels (0-256, where 0 is top/high freq)
+
         Returns:
-            Frequency in Hz
+            Frequency in Hz, rounded (an int for a scalar, an int array for an array)
         """
-        image_height = self.height_width  # 256
-        
-        # Normalize pixel to [0, 1]
-        y_normalized = y_pixel / image_height
-        
-        # Un-invert y-axis (in get_labels.py: y_center = 1 - y_center)
-        # Lower pixel values (top of image) = higher frequencies
-        y_normalized = 1.0 - y_normalized
-        
-        # Convert from normalized [0,1] back to mel scale
-        mel_value = y_normalized * self.mel_range + self.min_mel
-        
-        # Convert mel to Hz using HTK scale (same as training)
-        freq_hz = librosa.mel_to_hz(mel_value, htk=True)
-        
-        # Clip to valid range
-        freq_hz = np.clip(freq_hz, self.MIN_FREQ, self.MAX_FREQ)
-        
-        # Round to integer (same as original annotations)
-        return int(round(freq_hz))
-    
+        # Pixel to [0, 1], y-axis un-inverted (in get_labels.py: y_center = 1 - y_center),
+        # then mel (HTK, as in training) to Hz
+        mel_value = (1.0 - np.asarray(y_pixel, dtype=np.float64) / self.height_width) * self.mel_range + self.min_mel
+        freq_hz = np.clip(librosa.mel_to_hz(mel_value, htk=True), self.MIN_FREQ, self.MAX_FREQ)
+        rounded = np.rint(freq_hz).astype(np.int64)
+        return int(rounded) if rounded.ndim == 0 else rounded
+
     def load_audio(self, audio_path: str) -> Tuple[np.ndarray, int]:
         """
         Load audio file with automatic fallback for compatibility.
-        
+
         Supports multiple formats: WAV, FLAC, OGG, MP3
         Uses soundfile (fast) with librosa fallback for problematic files.
-        
-        Note: Model was trained on WAV files. Lossy formats (MP3, OGG) may affect 
+
+        Note: Model was trained on WAV files. Lossy formats (MP3, OGG) may affect
         detection performance, especially for faint calls or high frequencies.
-        
+
         Args:
             audio_path: Path to the audio file
-            
+
         Returns:
             audio: Audio signal as numpy array
             sr: Sample rate
-            
+
         Raises:
             Exception: If file cannot be loaded by any method
         """
         self._log(f"\nLoading audio: {audio_path}")
-        
+
         # Check for lossy formats and warn user
         audio_path_obj = Path(audio_path)
         lossy_formats = {'.mp3', '.ogg'}
@@ -931,7 +870,7 @@ class BirdCallDetector:
             self._log("   - Use WAV or FLAC formats")
             self._log("   - If using MP3/OGG, ensure high bitrate (≥256 kbps)")
             self._log("   - Be aware of potential performance degradation for faint/distant calls\n")
-        
+
         used_fallback = False
 
         def log_fallback(sf_error: Exception) -> None:
@@ -949,13 +888,16 @@ class BirdCallDetector:
         self._log(f"Sample rate: {sr} Hz")
         if used_fallback:
             self._log("(Loaded via librosa fallback)")
-        
+
         return audio, sr
-    
+
     def create_spectrogram_image(self, features: np.ndarray, output_path: str):
         """
-        Create a spectrogram image from log-floor features (same as training).
-        
+        Write the spectrogram image of one clip as a PNG file, as in training.
+
+        Detection itself computes the same pixels in memory (clip_images); this
+        writes them with matplotlib, for looking at a clip.
+
         Args:
             features: log-floor features (0..100 image scale)
             output_path: Where to save the image
@@ -969,15 +911,15 @@ class BirdCallDetector:
             vmin=self.vmin,
             vmax=self.vmax,
         )
-    
+
     def process_audio_to_clips(self, audio: np.ndarray, sr: int) -> List[Dict]:
         """
         Process audio into feature clips with sliding window.
-        
+
         Args:
             audio: Audio signal
             sr: Sample rate
-            
+
         Returns:
             List of clips with features and timing information
         """
@@ -986,7 +928,7 @@ class BirdCallDetector:
             + (f"(rolling {self.settings['floor_window']:g} s floor)..." if self.settings['floor_window']
                else "(60 s segment floor, deprecated)...")
         )
-        
+
         # Inference-specific feature processing that handles continuous audio
         # (unlike training which must avoid cross-boundary clips between chunks)
         executor = None
@@ -1002,149 +944,90 @@ class BirdCallDetector:
             executor=executor,
             num_workers=workers,
         )
-        
+
         return clips
-    
-    def detect_in_clip(self, clip_data: Dict, temp_dir: Path) -> List[Dict]:
+
+    def clip_image(self, clip_data: Dict) -> np.ndarray:
+        """The network's input image of one clip, RGB uint8 (256, 256, 3): from its
+        'features', or from the colormap 'levels' a worker computed."""
+        if 'levels' in clip_data:
+            return clip_images.levels_to_image(clip_data['levels'], self.colormap)
+        return clip_images.levels_to_image(
+            clip_images.colormap_levels(clip_data['features'], self.vmin, self.vmax), self.colormap)
+
+    def _detect_clip_batch(self, clips: List[Dict]) -> List[Dict]:
+        """Images, network, NMS and detection dicts for a batch of clips."""
+        if not clips:
+            return []
+        images = clip_images.network_input(self.clip_image(c) for c in clips)
+        predictions = self.network(images)
+        detections = []
+        for (boxes, scores, classes), clip_data in zip(
+            decode_predictions(predictions, self.conf_threshold, self.nms_iou_threshold), clips
+        ):
+            detections.extend(self.boxes_to_detections(boxes, scores, classes, clip_data))
+        return detections
+
+    def detect_in_clip(self, clip_data: Dict, temp_dir: Optional[Path] = None) -> List[Dict]:
         """
         Run detection on a single clip.
-        
+
         Args:
             clip_data: Dictionary with 'features', 'start_time', 'end_time'
-            temp_dir: Temporary directory for spectrogram images
-            
+            temp_dir: Unused, kept for callers of earlier versions
+
         Returns:
             List of detections with timing and species information
         """
-        # Create spectrogram image
-        temp_image = temp_dir / f"temp_{clip_data['start_time']:.1f}s.png"
-        self.create_spectrogram_image(clip_data['features'], str(temp_image))
-        
-        # Run inference with locks to prevent interference between concurrent sessions
-        # YOLO models are not thread-safe when multiple instances run inference simultaneously
-        # Use both thread lock (for same process) and file lock (for different processes)
-        with BirdCallDetector._inference_lock:
-            # File-based lock works across processes (e.g., several worker processes)
-            lock_file_path = BirdCallDetector._get_lock_file()
-            lock_file = None
-            try:
-                lock_file = open(lock_file_path, 'w')
-                
-                # Try to acquire file lock (works across processes)
-                if HAS_FCNTL:
-                    # Unix/Linux: use fcntl
-                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
-                elif HAS_MSVCRT:
-                    # Windows: use msvcrt
-                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
-                
-                # Run inference
-                results = self.model(
-                    str(temp_image),
-                    **yolo_predict_kwargs(
-                        self._yolo_device,
-                        conf=self.conf_threshold,
-                        iou=self.nms_iou_threshold,
-                        verbose=False,
-                    ),
-                    **self._predictor_kwargs,
-                )[0]
-                
-            except (IOError, OSError, AttributeError):
-                # Fallback: if file locking fails, just use the thread lock
-                # (works within same process, which is the common case)
-                results = self.model(
-                    str(temp_image),
-                    **yolo_predict_kwargs(
-                        self._yolo_device,
-                        conf=self.conf_threshold,
-                        iou=self.nms_iou_threshold,
-                        verbose=False,
-                    ),
-                    **self._predictor_kwargs,
-                )[0]
-            finally:
-                # Always release the file lock and close file
-                if lock_file is not None:
-                    try:
-                        if HAS_FCNTL:
-                            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
-                        elif HAS_MSVCRT:
-                            msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
-                    except (IOError, OSError, AttributeError):
-                        pass  # Ignore unlock errors
-                    finally:
-                        lock_file.close()
-        
-        detections = self._parse_box_detections(results, clip_data)
-        
-        # Clean up temp image
-        temp_image.unlink(missing_ok=True)
-        
-        return detections
-    
-    def _parse_box_detections(self, results, clip_data: Dict) -> List[Dict]:
+        if self.standalone:
+            raise ValueError("The standalone graph detects whole recordings; use detect() or a network file")
+        return self._detect_clip_batch([clip_data])
+
+    def boxes_to_detections(self, boxes: np.ndarray, scores: np.ndarray, classes: np.ndarray,
+                            clip_data: Dict) -> List[Dict]:
         """
-        Parse YOLO box results into detection dictionaries.
-        
+        Detection dicts of one clip's boxes (xyxy in pixels of the 256x256 image).
+
+        Time from x, frequency from y (pixels_to_hz); boxes that lie in the silence
+        padded after a short file are dropped or cut at its end.
         Thread-safe: only reads immutable instance attributes (clip_length, id_to_ebird, etc.).
         """
         detections = []
-        
-        species_topk = getattr(results, 'species_topk', None)
-        if results.boxes is not None and len(results.boxes) > 0:
-            for index, box in enumerate(results.boxes):
-                xyxy = box.xyxy[0].cpu().numpy()
-                conf = float(box.conf[0])
-                cls = int(box.cls[0])
-                
-                image_width = 256
-                clip_duration = self.clip_length
-                
-                x1_pixels, y1_pixels, x2_pixels, y2_pixels = xyxy
-                
-                time_start_in_clip = (x1_pixels / image_width) * clip_duration
-                time_end_in_clip = (x2_pixels / image_width) * clip_duration
-                
-                abs_time_start = clip_data['start_time'] + time_start_in_clip
-                abs_time_end = clip_data['start_time'] + time_end_in_clip
-
-                # Silence padding extends a short file to one full clip.
-                # Keep only the part that overlaps the original audio.
-                content_end = clip_data.get('content_end_time')
-                if content_end is not None:
-                    if abs_time_start >= content_end:
-                        continue
-                    if abs_time_end > content_end:
-                        abs_time_end = content_end
-                    if abs_time_end <= abs_time_start:
-                        continue
-                
-                species = self.id_to_ebird.get(cls, f"unknown_{cls}")
-                
-                # y1 (top of box) = high frequency, y2 (bottom of box) = low frequency
-                freq_high_hz = self.pixels_to_hz(y1_pixels)
-                freq_low_hz = self.pixels_to_hz(y2_pixels)
-                
-                detections.append({
-                    'species': species,
-                    'species_id': cls,
-                    'confidence': conf,
-                    'time_start': abs_time_start,
-                    'time_end': abs_time_end,
-                    'freq_low_hz': freq_low_hz,
-                    'freq_high_hz': freq_high_hz,
-                    'clip_start': clip_data['start_time'],
-                    'clip_end': clip_data['end_time'],
-                })
-                if species_topk is not None:
-                    row = species_topk[index].tolist()
-                    k = len(row) // 2
-                    detections[-1].update(bird_labels.label_species(
-                        row[:k], row[k:], self.id_to_ebird, self.bird_id, self.label_conf))
-        
+        if len(boxes) == 0:
+            return detections
+        boxes = np.asarray(boxes, dtype=np.float64)
+        image_width = 256
+        starts = clip_data['start_time'] + boxes[:, 0] / image_width * self.clip_length
+        ends = clip_data['start_time'] + boxes[:, 2] / image_width * self.clip_length
+        # y1 (top of box) = high frequency, y2 (bottom of box) = low frequency
+        highs = self.pixels_to_hz(boxes[:, 1])
+        lows = self.pixels_to_hz(boxes[:, 3])
+        # Silence padding extends a short file to one full clip.
+        # Keep only the part that overlaps the original audio.
+        content_end = clip_data.get('content_end_time')
+        for start, end, low, high, conf, cls in zip(starts, ends, lows, highs, scores, classes):
+            start, end = float(start), float(end)
+            if content_end is not None:
+                if start >= content_end:
+                    continue
+                if end > content_end:
+                    end = content_end
+                if end <= start:
+                    continue
+            cls = int(cls)
+            detections.append({
+                'species': self.id_to_ebird.get(cls, f"unknown_{cls}"),
+                'species_id': cls,
+                'confidence': float(conf),
+                'time_start': start,
+                'time_end': end,
+                'freq_low_hz': int(low),
+                'freq_high_hz': int(high),
+                'clip_start': clip_data['start_time'],
+                'clip_end': clip_data['end_time'],
+            })
         return detections
-    
+
     def _get_cpu_pool(self, num_workers: int) -> ProcessPoolExecutor:
         """Reuse a spawn process pool across files so workers are not respawned."""
         if self._cpu_pool is not None and self._cpu_pool_workers != num_workers:
@@ -1171,167 +1054,33 @@ class BirdCallDetector:
         """Backward-compatible alias used by detect() cleanup."""
         self._close_cpu_pool()
 
-    def _render_kwargs(self) -> Dict:
-        return {
-            "sr": self.settings["sr"],
-            "hop_length": self.settings["hop_length"],
-            "colormap": self.colormap,
-            "vmin": self.vmin,
-            "vmax": self.vmax,
-        }
-
     def _infer_batch_size(self) -> int:
-        if is_engine_model(self.model_path) or is_tflite_model(self.model_path):
-            return 1
-        if is_onnx_model(self.model_path):
-            if not hasattr(self, '_onnx_batch'):
-                self._onnx_batch = onnx_static_batch(self.model_path)
-            if self._onnx_batch:
-                return self._onnx_batch
+        """Clips per network call (the network splits them further if its input has a fixed batch)."""
         return max(64, self.num_workers * 4)
 
-    def _yolo_batch_kwargs(self, batch_size: int) -> Dict:
-        predict_kwargs = yolo_predict_kwargs(
-            self._yolo_device,
-            conf=self.conf_threshold,
-            iou=self.nms_iou_threshold,
-            verbose=False,
-            stream=False,
-        )
-        predict_kwargs.update(self._predictor_kwargs)
-        # TensorRT engines and TFLite often have a fixed/export-time batch size.
-        if not is_engine_model(self.model_path) and not is_tflite_model(self.model_path):
-            predict_kwargs["batch"] = batch_size
-        return predict_kwargs
-
-    def _infer_rendered_clips(self, clips: List[Dict]) -> List[Dict]:
-        """Run batched YOLO on clips that already have an ``image_path``."""
-        all_detections = []
+    def _detect_clips(self, clips: List[Dict], progress_callback=None, window_bar: bool = False) -> List[Dict]:
+        """Detect in all clips of a file, a batch at a time."""
         batch_size = self._infer_batch_size()
-        for start in range(0, len(clips), batch_size):
-            chunk = clips[start:start + batch_size]
-            image_paths = [clip_data["image_path"] for clip_data in chunk]
-            try:
-                results = self.model(
-                    image_paths,
-                    **self._yolo_batch_kwargs(len(image_paths)),
-                )
-            finally:
-                for image_path in image_paths:
-                    Path(image_path).unlink(missing_ok=True)
-            if not isinstance(results, list):
-                results = [results]
-            for result, clip_data in zip(results, chunk):
-                all_detections.extend(self._parse_box_detections(result, clip_data))
-        return all_detections
-
-    def _submit_render_chunk(
-        self,
-        executor: ProcessPoolExecutor,
-        chunk: List[Dict],
-        temp_dir: Path,
-        chunk_index: int,
-    ) -> List[Future]:
-        render_kwargs = self._render_kwargs()
-        futures = []
-        for j, clip_data in enumerate(chunk):
-            image_path = (
-                temp_dir
-                / f"clip_{chunk_index:04d}_{j:04d}_{clip_data['start_time']:.3f}s.png"
-            )
-            job = {
-                "features": np.ascontiguousarray(clip_data["features"], dtype=np.float32),
-                "output_path": str(image_path),
-                **render_kwargs,
-            }
-            futures.append(executor.submit(render_spectrogram_worker, job))
-        return futures
-
-    def _detect_clips_parallel(self, clips: List[Dict], temp_dir: Path,
-                                progress_callback=None, window_bar: bool = False) -> List[Dict]:
-        """
-        Hybrid clip pipeline: process-pool spectrogram rendering, batched YOLO.
-
-        Keeps two render chunks in flight so workers stay busy while the parent
-        runs a larger YOLO batch.
-        """
-        num_workers = min(self.num_workers, len(clips))
-        chunk_size = self._infer_batch_size()
-        prefetch_chunks = 2
-        chunks = [clips[i:i + chunk_size] for i in range(0, len(clips), chunk_size)]
-
-        self._log(
-            f"Rendering spectrograms with {num_workers} processes "
-            f"(batched inference, chunk size {chunk_size})..."
-        )
-        executor = self._get_cpu_pool(self.num_workers)
-
         all_detections = []
-        completed = 0
-        pending: deque = deque()
-        next_index = 0
-
-        def submit_more():
-            nonlocal next_index
-            while next_index < len(chunks) and len(pending) < prefetch_chunks:
-                pending.append((
-                    chunks[next_index],
-                    self._submit_render_chunk(executor, chunks[next_index], temp_dir, next_index),
-                ))
-                next_index += 1
-
-        submit_more()
         progress_bar = None
         if progress_callback is None:
-            progress_bar = tqdm(
-                total=len(clips),
-                disable=not (self.verbose or window_bar),
-                dynamic_ncols=True,
-                **(WINDOW_BAR if window_bar else {'desc': f"Pipeline ({num_workers} processes)"}),
-            )
-
+            bar = WINDOW_BAR if window_bar else {'desc': "Detecting"}
+            progress_bar = tqdm(total=len(clips), disable=not (self.verbose or window_bar),
+                                dynamic_ncols=True, **bar)
         try:
-            while pending:
-                chunk, futures = pending.popleft()
-                image_paths = [future.result() for future in futures]
-                submit_more()
-                try:
-                    results = self.model(
-                        image_paths,
-                        **self._yolo_batch_kwargs(len(image_paths)),
-                    )
-                finally:
-                    for image_path in image_paths:
-                        Path(image_path).unlink(missing_ok=True)
-
-                if not isinstance(results, list):
-                    results = [results]
-
-                for result, clip_data in zip(results, chunk):
-                    all_detections.extend(self._parse_box_detections(result, clip_data))
-
-                completed += len(chunk)
+            for start in range(0, len(clips), batch_size):
+                chunk = clips[start:start + batch_size]
+                all_detections.extend(self._detect_clip_batch(chunk))
+                done = start + len(chunk)
                 if progress_callback:
-                    progress_callback(
-                        completed,
-                        len(clips),
-                        f"Rendering + detecting ({num_workers} processes)...",
-                    )
+                    progress_callback(done, len(clips), f"Detecting bird calls in {self.clip_length} second clips...")
                 elif progress_bar is not None:
                     progress_bar.update(len(chunk))
         finally:
-            while pending:
-                _, futures = pending.popleft()
-                for future in futures:
-                    try:
-                        future.result()
-                    except Exception:
-                        pass
             if progress_bar is not None:
                 progress_bar.close()
-
         return all_detections
-    
+
     def merge_overlapping_detections(
         self,
         detections: List[Dict],
@@ -1416,7 +1165,6 @@ class BirdCallDetector:
             freq_iou_threshold=self.freq_iou_threshold,
             phrase_gap=self.phrase_gap,
             file_end=file_end,
-            label_conf=self.label_conf,
         )
     
     def detect_multiple_files(self, audio_paths: List[str], output_path: str = None, output_formats: List[str] = None, no_merge: bool = False) -> List[Dict]:
@@ -1438,7 +1186,7 @@ class BirdCallDetector:
 
         self._log(f"\nProcessing {len(audio_paths)} audio files...")
 
-        if self.num_workers > 1 and len(audio_paths) > 1:
+        if self.num_workers > 1 and len(audio_paths) > 1 and not self.standalone:
             all_detections = self._detect_files_parallel(audio_paths, no_merge=no_merge)
         else:
             all_detections = self._detect_files_sequential(audio_paths, no_merge=no_merge)
@@ -1495,8 +1243,8 @@ class BirdCallDetector:
 
     def _detect_files_parallel(self, audio_paths: List[str], no_merge: bool = False) -> List[Dict]:
         """
-        Preprocess many files in the CPU pool (load + features + render).
-        YOLO stays in the parent and runs as each file's images are ready.
+        Preprocess many files in the CPU pool (load, features, colormap levels).
+        The network stays in the parent and runs as each file's clips are ready.
         """
         num_workers = min(self.num_workers, len(audio_paths))
         self._log(
@@ -1504,75 +1252,69 @@ class BirdCallDetector:
             f"(batched inference in parent)..."
         )
         executor = self._get_cpu_pool(num_workers)
-        render_kwargs = self._render_kwargs()
-        root_temp = Path(tempfile.mkdtemp(prefix="birdbox_pre_"))
         per_file: List[Optional[List[Dict]]] = [None] * len(audio_paths)
 
-        try:
-            jobs = []
-            for index, audio_path in enumerate(audio_paths):
-                file_temp = root_temp / f"{index:05d}_{Path(audio_path).stem}"
-                file_temp.mkdir(parents=True, exist_ok=True)
-                jobs.append({
-                    "audio_path": audio_path,
-                    "temp_dir": str(file_temp),
-                    "feature_segment_seconds": self.feature_segment_seconds,
-                    **render_kwargs,
-                })
+        jobs = [{
+            "audio_path": audio_path,
+            "feature_segment_seconds": self.feature_segment_seconds,
+            "vmin": self.vmin,
+            "vmax": self.vmax,
+        } for audio_path in audio_paths]
 
-            in_flight = {}
-            job_iter = enumerate(jobs)
+        in_flight = {}
+        job_iter = enumerate(jobs)
 
-            def submit_more():
-                while len(in_flight) < num_workers:
-                    try:
-                        index, job = next(job_iter)
-                    except StopIteration:
-                        break
-                    future = executor.submit(preprocess_audio_file_worker, job)
-                    in_flight[future] = index
+        def submit_more():
+            while len(in_flight) < num_workers:
+                try:
+                    index, job = next(job_iter)
+                except StopIteration:
+                    break
+                future = executor.submit(preprocess_audio_file_worker, job)
+                in_flight[future] = index
 
-            submit_more()
-            progress_bar = None
-            if not self.verbose:
-                progress_bar = tqdm(
-                    total=len(audio_paths),
-                    desc="Processing files",
-                    unit="file",
-                    dynamic_ncols=True,
-                )
+        submit_more()
+        progress_bar = None
+        if not self.verbose:
+            progress_bar = tqdm(
+                total=len(audio_paths),
+                desc="Processing files",
+                unit="file",
+                dynamic_ncols=True,
+            )
 
-            while in_flight:
-                done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
-                for future in done:
-                    index = in_flight.pop(future)
-                    audio_path = audio_paths[index]
-                    result = future.result()
-                    try:
-                        if result["error"]:
-                            raise Exception(result["error"])
-                        file_detections = self._infer_rendered_clips(result["clips"])
-                        if not no_merge:
-                            file_end = max((c["end_time"] for c in result["clips"]), default=None)
-                            file_detections = self.merge_overlapping_detections(
-                                file_detections, merge_mode='reconstruct', file_end=file_end
-                            )
-                        self._attach_file_metadata(file_detections, audio_path)
-                        per_file[index] = file_detections
-                        self._log(
-                            f"Found {len(file_detections)} detections in {Path(audio_path).name}"
+        while in_flight:
+            done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+            for future in done:
+                index = in_flight.pop(future)
+                audio_path = audio_paths[index]
+                result = future.result()
+                try:
+                    if result["error"]:
+                        raise Exception(result["error"])
+                    clips = result["clips"]
+                    file_detections = []
+                    for start in range(0, len(clips), self._infer_batch_size()):
+                        file_detections.extend(self._detect_clip_batch(clips[start:start + self._infer_batch_size()]))
+                    if not no_merge:
+                        file_end = max((c["end_time"] for c in clips), default=None)
+                        file_detections = self.merge_overlapping_detections(
+                            file_detections, merge_mode='reconstruct', file_end=file_end
                         )
-                    except Exception as e:
-                        self._report_file_error(audio_path, e)
-                        per_file[index] = []
-                    submit_more()
-                    if progress_bar is not None:
-                        progress_bar.update(1)
+                    self._attach_file_metadata(file_detections, audio_path)
+                    per_file[index] = file_detections
+                    self._log(
+                        f"Found {len(file_detections)} detections in {Path(audio_path).name}"
+                    )
+                except Exception as e:
+                    self._report_file_error(audio_path, e)
+                    per_file[index] = []
+                submit_more()
+                if progress_bar is not None:
+                    progress_bar.update(1)
 
-            if progress_bar is not None:
-                progress_bar.close()
-        finally:
-            shutil.rmtree(root_temp, ignore_errors=True)
+        if progress_bar is not None:
+            progress_bar.close()
 
         all_detections = []
         for file_detections in per_file:
@@ -1588,16 +1330,32 @@ class BirdCallDetector:
     ) -> List[Dict]:
         """
         Detect bird calls in a single audio file (renamed from detect method).
-        
+
         Args:
             audio_path: Path to the WAV file
             progress_callback: Optional callback function(current, total, message) for progress updates
             no_merge: If True, return raw (unmerged) detections for later filter-then-merge (e.g. F-score sweep).
-            
+
         Returns:
             List of detections with timing and species information (merged or raw per no_merge)
         """
         return self._detect_file(audio_path, progress_callback, no_merge=no_merge)
+
+    def _detect_file_standalone(self, audio_path: str, no_merge: bool = False) -> List[Dict]:
+        """The standalone graph on a whole recording: it returns merged detections."""
+        if no_merge:
+            raise ValueError(
+                "The standalone graph returns merged detections only. For raw detections "
+                "(--no-merge) use a network file (.pt, .onnx or .tflite) of the same model."
+            )
+        audio, sr = self.load_audio(audio_path)
+        audio = resample_to_graph_rate(audio, sr)
+        gap = self.phrase_gap if self.merge_method == 'fusion' else self.song_gap_threshold
+        rows = self.network(audio, self.conf_threshold, gap or 0.0)
+        names = self.network.names or self.id_to_ebird
+        detections = rows_to_detections(rows, names)
+        self._log(f"Final count: {len(detections)} merged detections (standalone graph)")
+        return detections
 
     def _detect_file(
         self,
@@ -1607,55 +1365,36 @@ class BirdCallDetector:
         window_bar: bool = False,
     ) -> List[Dict]:
         """detect_single_file(); window_bar shows the bar over the file's windows also when not verbose."""
+        if self.standalone:
+            return self._detect_file_standalone(audio_path, no_merge)
+
         # Load audio
         audio, sr = self.load_audio(audio_path)
-        
+
         # Process to clips
         clips = self.process_audio_to_clips(audio, sr)
-        
-        # Create temporary directory for spectrogram images
-        temp_dir = Path(tempfile.mkdtemp())
-        
-        try:
-            # Run detection on each clip
-            self._log(f"\nRunning detection on {len(clips)} clips...")
-            
-            if self.num_workers > 1 and len(clips) > 1:
-                all_detections = self._detect_clips_parallel(clips, temp_dir, progress_callback, window_bar)
-            else:
-                all_detections = []
-                if progress_callback:
-                    for i, clip_data in enumerate(clips):
-                        clip_detections = self.detect_in_clip(clip_data, temp_dir)
-                        all_detections.extend(clip_detections)
-                        progress_callback(i + 1, len(clips), f"Detecting bird calls in {self.clip_length} second clips...")
-                else:
-                    bar = WINDOW_BAR if window_bar else {'desc': "Detecting"}
-                    for clip_data in tqdm(clips, disable=not (self.verbose or window_bar), dynamic_ncols=True, **bar):
-                        clip_detections = self.detect_in_clip(clip_data, temp_dir)
-                        all_detections.extend(clip_detections)
-            
-            self._log(f"\nFound {len(all_detections)} raw detections")
-            
-            if no_merge:
-                return all_detections
-            
-            # Merge detections with the detector's merge method
-            if progress_callback:
-                progress_callback(len(clips), len(clips), "Merging detections...")
-            self._log(f"Merging detections ({self.merge_method})...")
-            file_end = max((c['end_time'] for c in clips), default=None)
-            final_detections = self.merge_overlapping_detections(
-                all_detections, merge_mode='reconstruct', file_end=file_end
-            )
-            
-            self._log(f"Final count: {len(final_detections)} merged detections")
-            
-            return final_detections
-            
-        finally:
-            # Clean up temporary directory
-            shutil.rmtree(temp_dir, ignore_errors=True)
+
+        # Run detection on each clip, a batch at a time
+        self._log(f"\nRunning detection on {len(clips)} clips...")
+        all_detections = self._detect_clips(clips, progress_callback, window_bar)
+
+        self._log(f"\nFound {len(all_detections)} raw detections")
+
+        if no_merge:
+            return all_detections
+
+        # Merge detections with the detector's merge method
+        if progress_callback:
+            progress_callback(len(clips), len(clips), "Merging detections...")
+        self._log(f"Merging detections ({self.merge_method})...")
+        file_end = max((c['end_time'] for c in clips), default=None)
+        final_detections = self.merge_overlapping_detections(
+            all_detections, merge_mode='reconstruct', file_end=file_end
+        )
+
+        self._log(f"Final count: {len(final_detections)} merged detections")
+
+        return final_detections
 
     def detect(self, audio_path: str, output_path: str = None, output_formats: List[str] = None, no_merge: bool = False) -> List[Dict]:
         """
@@ -1675,6 +1414,11 @@ class BirdCallDetector:
         """
         if output_formats is None:
             output_formats = ['json-with-algorithm-metadata']
+        if no_merge and self.standalone:
+            raise ValueError(
+                "The standalone graph returns merged detections only. For raw detections "
+                "(--no-merge) use a network file (.pt, .onnx or .tflite) of the same model."
+            )
         # Find all audio files
         audio_files = find_audio_files(audio_path, verbose=self.verbose)
         
@@ -1745,6 +1489,8 @@ class BirdCallDetector:
                 'file_count': len(unique_files),
                 'model_config': {
                     'model': self.model_path,
+                    **({'model_name': self.model_name} if self.model_name else {}),
+                    'model_format': 'standalone' if self.standalone else self.model_format,
                     'confidence_threshold': self.conf_threshold,
                     'nms_iou_threshold': self.nms_iou_threshold,
                     'song_gap_threshold': self.song_gap_threshold,
@@ -1756,10 +1502,6 @@ class BirdCallDetector:
                         if self.freq_iou_threshold is not None else {}
                     ),
                     **({'phrase_gap': self.phrase_gap} if self.phrase_gap is not None else {}),
-                    **(
-                        {'bird_class_id': self.bird_id, 'label_conf': self.label_conf}
-                        if self.bird_id is not None else {}
-                    ),
                 },
                 'detection_count': len(detections),
                 'detections': detections
@@ -1770,6 +1512,8 @@ class BirdCallDetector:
                 'audio_file': str(audio_path) if audio_path else 'unknown',
                 'model_config': {
                     'model': self.model_path,
+                    **({'model_name': self.model_name} if self.model_name else {}),
+                    'model_format': 'standalone' if self.standalone else self.model_format,
                     'confidence_threshold': self.conf_threshold,
                     'nms_iou_threshold': self.nms_iou_threshold,
                     'song_gap_threshold': self.song_gap_threshold,
@@ -1781,10 +1525,6 @@ class BirdCallDetector:
                         if self.freq_iou_threshold is not None else {}
                     ),
                     **({'phrase_gap': self.phrase_gap} if self.phrase_gap is not None else {}),
-                    **(
-                        {'bird_class_id': self.bird_id, 'label_conf': self.label_conf}
-                        if self.bird_id is not None else {}
-                    ),
                 },
                 'detection_count': len(detections),
                 'detections': detections
@@ -2038,70 +1778,96 @@ def find_audio_files(audio_path: str, verbose: bool = True) -> List[str]:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Detect bird calls in audio files using trained YOLO model",
+        description="Detect bird calls in audio files with BirdBox's Just-Bird models",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Basic detection (single file) - supports WAV, FLAC, OGG, MP3
-  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird_fp32.pt --species-mapping Just-Bird
-  
-  # Process entire folder of audio files
-  python src/inference/detect_birds.py --audio /path/to/audio/folder --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format all
-  
-  # Process FLAC file (JSON with algorithm metadata)
-  python src/inference/detect_birds.py --audio recording.flac --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format json-with-algorithm-metadata
-  
-  # Save results to simplified CSV
-  python src/inference/detect_birds.py --audio recording.mp3 --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format simplified-csv
+  # Basic detection (single file) with Just-Bird-S, the default model - supports WAV, FLAC, OGG, MP3
+  python src/inference/detect_birds.py --audio recording.wav
 
-  # Save results to Xeno-Canto Annota-JSON
-  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format xeno-canto-annota-json
-  
-  # Save Raven Selection Table (.txt)
-  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format raven-selection-table
-  
-  # Save all formats
-  python src/inference/detect_birds.py --audio recording.ogg --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format all
+  # Process entire folder of audio files, all output formats
+  python src/inference/detect_birds.py --audio /path/to/audio/folder --output-path results --output-format all
+
+  # The small, fast model, as ONNX with fp16 weights
+  python src/inference/detect_birds.py --audio recording.flac --model Just-Bird-N --format onnx
+
+  # A model file
+  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird-S_fp32.pt
+
+  # The standalone graph (audio in, merged detections out)
+  python src/inference/detect_birds.py --audio recording.wav --model Just-Bird-S --format standalone
+
+  # Save results to simplified CSV
+  python src/inference/detect_birds.py --audio recording.mp3 --output-path results --output-format simplified-csv
 
   # Save selected formats (space-separated)
-  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-path results --output-format json-with-algorithm-metadata simplified-csv
-  
-  # Adjust thresholds
-  python src/inference/detect_birds.py --audio audio.wav --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --conf 0.5 --nms-iou 0.6
+  python src/inference/detect_birds.py --audio recording.wav --output-path results --output-format json-with-algorithm-metadata raven-selection-table
 
-  # Species-level detection (Birds-With-Labels model)
-  python src/inference/detect_birds.py --audio recording.wav --model models/Birds-With-Labels_fp32.pt --species-mapping Birds-With-Labels --output-path results --output-format all
+  # Adjust thresholds
+  python src/inference/detect_birds.py --audio audio.wav --conf 0.5 --nms-iou 0.6
 
   # Verbose per-file logging
-  python src/inference/detect_birds.py --audio /path/to/audio/folder --model models/Just-Bird_fp32.pt --species-mapping Just-Bird --verbose
+  python src/inference/detect_birds.py --audio /path/to/audio/folder --verbose
+
+A model name (Just-Bird-S, Just-Bird-N) is taken from ./models/, the model cache or the
+release of this BirdBox version (downloaded once, SHA-256 checked).
         """
     )
-    
+
     parser.add_argument(
         '--audio',
         type=str,
         required=True,
         help='Path to audio file (WAV/FLAC/OGG/MP3) or directory containing audio files'
     )
-    
+
     parser.add_argument(
         '--model',
         type=str,
-        required=True,
-        help='Path to the trained model (.pt, .onnx, .tflite)'
+        default=config.DEFAULT_MODEL,
+        help=(
+            f'A BirdBox model ({", ".join(config.MODELS)}; default: {config.DEFAULT_MODEL}) '
+            'or a model file (.pt, .onnx, .tflite, or a standalone .onnx)'
+        ),
     )
-    
+
+    parser.add_argument(
+        '--format',
+        dest='model_format',
+        choices=list(config.MODEL_FORMATS),
+        default=None,
+        help=(
+            f'With a model name: the file format (default: {config.DEFAULT_FORMAT}). '
+            'pt: PyTorch (TorchScript), on the GPU if PyTorch has CUDA. onnx: ONNX Runtime. '
+            'tflite: LiteRT, CPU. standalone: the whole pipeline in one ONNX graph.'
+        ),
+    )
+
+    parser.add_argument(
+        '--precision',
+        choices=['fp32', 'fp16', 'int8'],
+        default=None,
+        help=(
+            'With a model name: the stored weights. pt: fp32; onnx and tflite: fp16 (default) or '
+            'int8 (Just-Bird-S); standalone: fp16. Every format computes in float32.'
+        ),
+    )
+
+    parser.add_argument(
+        '--device',
+        choices=['cuda', 'cpu'],
+        default=None,
+        help='Run the network on the GPU (cuda) or the CPU. Default: the GPU if the runtime can use it.',
+    )
+
     parser.add_argument(
         '--species-mapping',
         type=str,
-        required=True,
-        choices=[
-            'Just-Bird',
-            'Birds-With-Labels',
-        ],
-        help='Dataset/species mapping used to train the model (REQUIRED)'
+        default=None,
+        choices=sorted(config.SPECIES_MAPPING),
+        help='Species mapping the model was trained with (default: from the model file)'
     )
-    
+
     parser.add_argument(
         '--output-path',
         type=str,
@@ -2133,7 +1899,8 @@ Examples:
         '--conf',
         type=float,
         default=None,
-        help='Confidence threshold for detections (default: 0.15 for Just-Bird, 0.21 for Birds-With-Labels)'
+        help=('Confidence threshold for detections (default: the model\'s, '
+              + ', '.join(f"{m} {v['conf']}" for m, v in config.MODELS.items()) + ')')
     )
     
     # this value can be further explored
@@ -2172,8 +1939,7 @@ Examples:
             'How detections from the 50%%-overlap windows are merged. fusion: keep each '
             'box from the window that sees it most centrally, average near-duplicates, '
             'join only overlapping boxes (tighter boxes). reconstruct: song merge with '
-            '--song-gap / --freq-iou. auto (default): fusion for Just-Bird and '
-            'Birds-With-Labels.'
+            '--song-gap / --freq-iou. auto (default): fusion for Just-Bird.'
         ),
     )
 
@@ -2189,17 +1955,6 @@ Examples:
             f'{FUSION_DEFAULT_PHRASE_GAP[JUST_BIRD_SPECIES_MAPPING]}.'
         ),
     )
-    parser.add_argument(
-        '--label-conf',
-        type=float,
-        default=None,
-        metavar='SCORE',
-        help=(
-            'Models with a bird class only. A box is named after its top species when '
-            'that species scores at least SCORE, and "bird" otherwise. The box itself '
-            f'is found by the bird score (--conf). Default: {bird_labels.DEFAULT_LABEL_CONF}.'
-        ),
-    )
     
     # select amount of workers based on available hardware
     parser.add_argument(
@@ -2208,9 +1963,8 @@ Examples:
         default=1,
         metavar='N',
         help=(
-            'Number of CPU processes for spectrogram features, rendering, and '
-            'multi-file preprocess. YOLO inference stays in the parent and '
-            'runs in batches. (default: 1)'
+            'Number of CPU processes for spectrogram features and multi-file '
+            'preprocess. The network runs in the parent, in batches. (default: 1)'
         )
     )
     
@@ -2234,7 +1988,6 @@ Examples:
     )
     
     args = parser.parse_args()
-    args.conf = resolve_conf(args.species_mapping, args.conf)
 
     if args.no_merge and args.output_format != ['json-with-algorithm-metadata']:
         print(
@@ -2252,34 +2005,50 @@ Examples:
         print(f"Error: Audio file or directory not found: {args.audio}", file=sys.stderr)
         sys.exit(1)
     
-    if not Path(args.model).exists():
-        print(f"Error: Model file not found: {args.model}", file=sys.stderr)
+    if args.model not in config.MODELS and not Path(args.model).exists():
+        print(f"Error: Model file not found: {args.model} "
+              f"(or pass one of BirdBox's models: {', '.join(config.MODELS)})", file=sys.stderr)
         sys.exit(1)
+    if args.model not in config.MODELS and (args.model_format or args.precision):
+        print("Note: --format and --precision only apply to a model name; the file is used as it is.")
     
     # Ensure output directory exists (ask user if it needs to be created)
     if output_path and not ensure_output_directory(output_path):
         sys.exit(1)
 
     args.output_path = output_path
-    save_args_yaml(args, output_path)
     
     # Create detector
-    detector = BirdCallDetector(
-        model_path=args.model,
-        species_mapping=args.species_mapping,
-        conf_threshold=args.conf,
-        nms_iou_threshold=args.nms_iou,
-        song_gap_threshold=args.song_gap,
-        num_workers=args.num_workers,
-        verbose=args.verbose,
-        freq_iou_threshold=args.freq_iou,
-        merge_method=args.merge,
-        phrase_gap=args.phrase_gap,
-        label_conf=args.label_conf,
-    )
+    try:
+        detector = BirdCallDetector(
+            model_path=args.model,
+            species_mapping=args.species_mapping,
+            conf_threshold=args.conf,
+            nms_iou_threshold=args.nms_iou,
+            song_gap_threshold=args.song_gap,
+            num_workers=args.num_workers,
+            verbose=args.verbose,
+            freq_iou_threshold=args.freq_iou,
+            merge_method=args.merge,
+            phrase_gap=args.phrase_gap,
+            model_format=args.model_format,
+            precision=args.precision,
+            device=args.device,
+        )
+    except (RuntimeError, ValueError, FileNotFoundError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+    # The settings the run used, with the model's defaults filled in
+    args.conf = detector.conf_threshold
+    args.species_mapping = detector.species_mapping
+    save_args_yaml(args, output_path)
     
     # Run detection
-    detections = detector.detect(args.audio, output_path, output_formats, no_merge=args.no_merge)
+    try:
+        detections = detector.detect(args.audio, output_path, output_formats, no_merge=args.no_merge)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
     
     # Print summary
     if args.verbose:

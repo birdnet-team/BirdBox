@@ -1,6 +1,6 @@
 # Audio and Model Inputs
 
-BirdBox reads field recordings and a trained YOLO weights file, then maps neural-network class IDs to species using a named mapping in `src/config.py`. This page documents the accepted formats for the `--audio`, `--model`, and `--species-mapping` inputs. For CLI flags, defaults, and invocation examples see the [detect-birds](../cli/detect-birds.md) reference.
+BirdBox reads field recordings and a model file, then maps neural-network class IDs to species using a named mapping in `src/config.py`. This page documents the accepted formats for the `--audio`, `--model`, and `--species-mapping` inputs. For CLI flags, defaults, and invocation examples see the [detect-birds](../cli/detect-birds.md) reference.
 
 ---
 
@@ -33,15 +33,16 @@ Case is ignored (`.WAV` and `.wav` are both found).
 
 ## Model files
 
-`--model` must point to a **YOLO-compatible** weights file loaded by Ultralytics. BirdBox supports three formats:
+`--model` takes a BirdBox model by name, `Just-Bird-S` (the default) or `Just-Bird-N`, with `--format` and `--precision` (see [Model Download](../installation.md#model-download)), or the path of a model file. Every model file holds the whole network, so BirdBox needs no network code to run it:
 
 | Format | Typical use | Runtime |
 | :--- | :--- | :--- |
-| `.pt` | PyTorch checkpoint. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
-| `.onnx` | Cross-platform deployment. Quantized variants available. | ONNX Runtime (GPU or CPU) |
-| `.tflite` | Edge devices and mobile targets. | LiteRT / ai-edge-litert (CPU) |
+| `.pt` | TorchScript, fp32. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
+| `.onnx` | Cross-platform deployment, weights stored as fp16 or int8. | ONNX Runtime (GPU or CPU) |
+| `.tflite` | Edge devices and mobile targets, weights stored as fp16 or int8. | LiteRT / ai-edge-litert (CPU) |
+| standalone `.onnx` | The whole pipeline in one graph: audio in, merged detections out. The [Demo](../demo.md) runs it. | ONNX Runtime (GPU or CPU) |
 
-The pretrained models on [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" } come as `.pt` in fp32 and as `.onnx` and `.tflite` in fp16 and int8 (see [Model Download](../installation.md#model-download)). The files with `standalone` in their name are not for `--model`. They run without BirdBox (see [Standalone ONNX Model](../installation.md#standalone-onnx-model)). Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }.
+Every format computes in fp32: fp16 and int8 only describe how the weights are stored (see [Model Types](../models-and-metrics/just-bird-model-types.md)). A standalone graph has no raw output, so `--no-merge` needs one of the other formats. Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }. The YOLO11 models of BirdBox 2.2.2 and earlier need `pip install birdbox==2.2.2`.
 
 Each format needs an environment with its runtime. Install it before you switch formats.
 
@@ -49,7 +50,7 @@ Each format needs an environment with its runtime. Install it before you switch 
     An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Run `python install.py --model-format <FORMAT>` in a separate environment for each format. See [Install Parameters](../installation.md#install-parameters) for the full format-to-runtime table.
 
 !!! info "Format parity"
-    Detection quality of the `.onnx` and `.tflite` formats is validated by running inference on the same audio and comparing results against the `.pt` baseline. See [Just-Bird format parity](../models-and-metrics/just-bird-model-types.md) and [Birds-With-Labels format parity](../models-and-metrics/birds-with-labels-model-types.md) for the current scores.
+    Detection quality of the `.onnx` and `.tflite` formats is validated by running inference on the same audio and comparing results against the `.pt` baseline. See [Just-Bird format parity](../models-and-metrics/just-bird-model-types.md) for the current scores.
 
 ---
 
@@ -63,12 +64,11 @@ Allowed values for the species-mapping parameter:
 | Value | Classes |
 | :--- | :--- |
 | `Just-Bird` | One `bird` class for calls of any species |
-| `Birds-With-Labels` | 632 species, an `unknown` class for calls of unknown species, and a `bird` class (see [Birds-With-Labels](../models-and-metrics/birds-with-labels.md)) |
 
 Each key resolves to `id_to_ebird`, `ebird_to_name`, and display colors in `src/config.py`. The mapping name is stored in detection JSON as `model_config.species_mapping`.
 
 !!! danger "Mapping must match the model"
-    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Birds-With-Labels_fp32.pt` with `Birds-With-Labels`).
+    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Just-Bird-S_fp32.pt` with `Just-Bird`). BirdBox 2.3.0 reads the mapping from the model file when `--species-mapping` is not given.
 
 ---
 

@@ -6,7 +6,7 @@
  *
  *   - Just-Bird: about 150 ms a window (172 ms on one wasm thread for the sample), slowly
  *     rising over the first minute, with now and then three windows at twice the time;
- *   - Birds-With-Labels: about 490 ms a window, now and then two at 1.5 times the time;
+ *   - a slower model: about 490 ms a window, now and then two at 1.5 times the time;
  *   - a redraw that costs more than its share of the time: each step shows as many windows;
  *   - fewer windows than a full hand, and a run stopped halfway.
  *
@@ -97,12 +97,12 @@ for (const seed of [7, 8, 9]) {
   const time = w => (130 + 20 * Math.min(1, w / 40)) * (slow.has(w) ? 2 : 1) * (0.95 + 0.1 * r());
   await scenario(`Just-Bird, 200 windows (5 minutes), seed ${seed}`, worker(200, time));
 }
-// Birds-With-Labels: 490 ms, now and then two windows at 1.5 times the time
+// A slower model: 490 ms, now and then two windows at 1.5 times the time
 {
   const r = random(11), slow = new Set();
   for (let w = 8; w < 200; w += 15 + Math.floor(r() * 20)) for (let k = 0; k < 2; k++) slow.add(w + k);
   const time = w => 490 * (slow.has(w) ? 1.5 : 1) * (0.98 + 0.04 * r());
-  await scenario('Birds-With-Labels, 200 windows (5 minutes)', worker(200, time));
+  await scenario('A slower model, 200 windows (5 minutes)', worker(200, time));
 }
 // A redraw of 60 ms with windows every 100 ms: at most a quarter of the time on redraws
 {
