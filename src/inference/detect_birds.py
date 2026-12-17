@@ -706,7 +706,7 @@ class BirdCallDetector:
             species_mapping: Species mapping of the model ('Just-Bird'). None takes it
                 from the model file.
             conf_threshold: Confidence threshold for detections (0-1). None uses the
-                model's default (0.45 for Just-Bird-S, 0.35 for Just-Bird-N).
+                model's default (0.45 for Just-Bird-S, 0.36 for Just-Bird-N).
                 Pass 0.001 to keep nearly all boxes for evaluation.
             nms_iou_threshold: IoU threshold for the NMS inside each clip (0-1)
             song_gap_threshold: 'reconstruct' merge only. Max gap (seconds) between

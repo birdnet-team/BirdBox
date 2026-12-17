@@ -25,7 +25,7 @@ Input  ``audio``       float32, shape ``(num_samples,)``
                        that silence are removed.
 Input  ``conf``        float32, shape ``(1,)``
                        Confidence threshold. Required. Suggested default: the
-                       model's (Just-Bird-S 0.45, Just-Bird-N 0.35), stored in
+                       model's (Just-Bird-S 0.45, Just-Bird-N 0.36), stored in
                        ONNX metadata as ``default_conf``.
 Input  ``song_gap``    float32, shape ``(1,)``
                        Required. Song-merge graphs: max gap in seconds between
