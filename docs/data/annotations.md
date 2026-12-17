@@ -47,7 +47,7 @@ SSW_001_2.wav,0.0,0.6,0,4509,cangoo
 ```
 
 !!! info "Labels of unknown species"
-    Annotators write `????` for a call whose species they could not name. The evaluation reads `????` as `unknown`, the code BirdBox uses for this class, and counts it as a class like any other. Birds-With-Labels has an `unknown` class too, so its `unknown` boxes can match these labels. With `--single-cls`, `unknown` labels count as `bird` like every other label.
+    Annotators write `????` for a call whose species they could not name. The evaluation reads `????` as `unknown`, the code BirdBox uses for this class, and counts it as a class like any other. With `--single-cls`, `unknown` labels count as `bird` like every other label.
 
 !!! info "Evaluating Just-Bird"
     Just-Bird names every box `bird`, while the labels name species. Pass `--single-cls` to [`f_beta_score_analysis.py`](../cli/f-beta-score-analysis.md) and [`confusion_matrix_analysis.py`](../cli/confusion-matrix-analysis.md). Every label and every detection then counts as `bird`.
@@ -75,7 +75,7 @@ Matching pairs detections to labels **per recording**, using only the filename *
 1. Copy the header line exactly (including spaces and parentheses).
 2. Give times in seconds from the start of the recording and frequencies in Hz. Draw each box tight around the call in time and frequency. The evaluation matches labels and detections by the overlap of their boxes in both (IoU). The model sees 50 to 15,000 Hz, so a box that reaches far outside this range cannot overlap a detection well.
 3. Put the same `Filename` values you expect in detection outputs (typically the audio basename).
-4. Use eBird codes that exist in the Birds-With-Labels species mapping, or `unknown` for calls of unknown species (`????` is read as `unknown`). No detection carries a code outside the mapping, so labels with such a code always count as missed. For Just-Bird any code works, since `--single-cls` maps them all to `bird`.
+4. Use eBird codes, or `unknown` for calls of unknown species (`????` is read as `unknown`). For Just-Bird any code works, since `--single-cls` maps them all to `bird`. A model with species classes can only match labels whose codes are in its species mapping.
 
 Labels from Raven or other tools work once they are converted to this six-column layout. A Raven selection table has no `Filename` column and names its time columns `Begin Time (s)` and `End Time (s)`. Add the column, rename the others, and write the species code in `Species eBird Code`.
 

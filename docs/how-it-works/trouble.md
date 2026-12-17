@@ -6,8 +6,9 @@ This section provides information for typical mistakes one can make when interac
 
 If BirdBox returns an empty results file, the most common cause is a model/mapping mismatch or a threshold that is set too high for exploratory work.
 
-- Verify that `--model` and `--species-mapping` belong together: `Just-Bird` for `Just-Bird_fp32.pt`, `Birds-With-Labels` for `Birds-With-Labels_fp32.pt`.
-- Lower the confidence threshold for exploratory runs. The defaults are 0.15 for Just-Bird and 0.21 for Birds-With-Labels. Try `--conf 0.1`, or `--conf 0.001` to capture every raw hit.
+- With your own model file, verify that `--species-mapping` matches it. BirdBox's models carry their mapping.
+- A YOLO11 model of BirdBox 2.2.2 and earlier (`Just-Bird_fp32.pt`) does not load in 2.3.0; use `pip install birdbox==2.2.2` for it.
+- Lower the confidence threshold for exploratory runs. Each model has its own default (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)). Try `--conf 0.1`, or `--conf 0.001` to capture every raw hit.
 - Check audio format and quality. WAV and FLAC outperform lossy formats such as MP3 and OGG for faint or distant calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail).
 - Confirm that the audio file actually covers the time ranges recorded in your labels when running an evaluation.
 
@@ -18,7 +19,7 @@ If BirdBox returns an empty results file, the most common cause is a model/mappi
 
 False positives usually indicate that the confidence threshold is too permissive or that overlapping detections are being merged incorrectly.
 
-- Increase `--conf` to raise the detection bar. Even a small step, for example from the default 0.15 to 0.25, can cut noise significantly.
+- Increase `--conf` to raise the detection bar. Even a small step above the default, for example 0.1, can cut noise significantly.
 - Tune `--nms-iou` to control how aggressively duplicate bounding boxes within a window are suppressed. Lower values suppress more.
 - Run `confusion_matrix_analysis.py` and inspect the background row and column to distinguish species confusion from generic noise hits.
 
@@ -26,7 +27,7 @@ False positives usually indicate that the confidence threshold is too permissive
 
 Box length depends on the merge (see [Merging the Windows](overview.md#merging-the-windows)) and should match how your labels are drawn.
 
-Both models use window fusion by default:
+Just-Bird uses window fusion by default:
 
 - **The model boxes single syllables, but your labels box phrases or songs:** raise `--phrase-gap` (default 0.05 s, try 0.1 to 0.5) so nearby syllables in the same band are joined.
 - **The model joins calls that your labels keep apart:** pass `--phrase-gap 0` for one box per call.

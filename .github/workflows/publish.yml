@@ -59,7 +59,7 @@ jobs:
         run: |
           python -m venv /tmp/repro
           # CPU build of the pinned PyTorch, so the runner does not download the CUDA libraries
-          /tmp/repro/bin/pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/repro/bin/pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
           WHEEL=$(ls dist/*.whl)
           /tmp/repro/bin/pip install "${WHEEL}[repro]"
           /tmp/repro/bin/pip check
@@ -68,20 +68,18 @@ jobs:
             /tmp/repro/bin/$c --help > /dev/null
           done
 
-      # From the release being published (it needs Just-Bird_fp32.pt as an asset); run by
+      # From the release being published (it needs Just-Bird-S_fp32.pt as an asset); run by
       # hand for TestPyPI, from the latest release.
-      - name: Download Just-Bird of the release
+      - name: Download Just-Bird-S of the release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release download ${RELEASE_TAG:+"$RELEASE_TAG"} --repo "$GITHUB_REPOSITORY" --pattern Just-Bird_fp32.pt --dir /tmp/models
+        run: gh release download ${RELEASE_TAG:+"$RELEASE_TAG"} --repo "$GITHUB_REPOSITORY" --pattern Just-Bird-S_fp32.pt --dir /tmp/models
 
       - name: "[repro]: detection with the installed package equals the repository script"
-        env:
-          YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics
         run: |
           # tests/test.wav, a 5 min soundscape, on the CPU
-          ARGS="--audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt --species-mapping Just-Bird --output-format all --num-workers 2"
+          ARGS="--audio tests/test.wav --model /tmp/models/Just-Bird-S_fp32.pt --species-mapping Just-Bird --output-format all --num-workers 2"
           /tmp/repro/bin/birdbox-detect $ARGS --output-path /tmp/out_package
           /tmp/repro/bin/python src/inference/detect_birds.py $ARGS --output-path /tmp/out_repo
           for f in simplified.csv raven_selection_table.txt xeno-canto-annota.json; do
@@ -94,16 +92,14 @@ jobs:
       # other libraries. It must install and detect; its numbers may differ slightly from
       # [repro], so they are only printed.
       - name: Plain install in a clean environment detects
-        env:
-          YOLO_CONFIG_DIR: ${{ runner.temp }}/ultralytics-plain
         run: |
           python -m venv /tmp/plain
           # The extra index has the CPU builds of PyTorch, which pip prefers to the CUDA builds
           # of PyPI (2.15.0+cpu counts as newer than 2.15.0)
           /tmp/plain/bin/pip install dist/*.whl --extra-index-url https://download.pytorch.org/whl/cpu
           /tmp/plain/bin/pip check
-          /tmp/plain/bin/pip list | grep -i -E "^(torch|torchvision|numpy|opencv-python|librosa|matplotlib|ultralytics) "
-          /tmp/plain/bin/birdbox-detect --audio tests/test.wav --model /tmp/models/Just-Bird_fp32.pt \
+          /tmp/plain/bin/pip list | grep -i -E "^(torch|numpy|librosa|matplotlib) "
+          /tmp/plain/bin/birdbox-detect --audio tests/test.wav --model /tmp/models/Just-Bird-S_fp32.pt \
               --species-mapping Just-Bird --output-format simplified-csv --num-workers 2 --output-path /tmp/out_plain
           test "$(wc -l < /tmp/out_plain/simplified.csv)" -gt 1
           echo "plain install: $(($(wc -l < /tmp/out_plain/simplified.csv) - 1)) detections ([repro]: $(($(wc -l < /tmp/out_package/simplified.csv) - 1)))"

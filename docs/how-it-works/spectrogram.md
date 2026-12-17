@@ -1,6 +1,6 @@
 # Spectrogram Generation
 
-BirdBox converts raw audio into log-floor mel spectrograms before running YOLO detection: log power in decibels minus each frequency band's noise floor.
+BirdBox converts raw audio into log-floor mel spectrograms before running the detector: log power in decibels minus each frequency band's noise floor.
 This page documents the complete preprocessing pipeline.
 Following these steps exactly lets you reproduce the same spectrogram representation used during both training and inference.
 
@@ -127,7 +127,7 @@ features = (db[:, clip_frames] - floor + 3.0) * (100.0 / 48.0)   # -3..45 dB abo
 
 **What it gives.** A recorder's gain adds the same number of decibels to every band and cancels when the floor is subtracted, so the same scene gives the same image whatever the recording level. A loud sound barely moves a 20th percentile, so the quiet tail after a loud call stays visible.
 
-**Why a rolling floor.** Nothing after a clip changes its pixels, so a clip's boxes are final as soon as the audio reaches its end. A recording in progress gets the boxes of the saved file while it is still recording (see [Recording](demo-detection.md#recording) in the demo), and the boxes of a clip do not depend on where a minute starts. Just-Bird was trained with a floor over each clip's whole 60 s segment. With the rolling floor it scores level on the validation and hold-out recordings, and slightly better on long files (results in the [BirdBox-Train repository](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }, `holdout_ssn/RESULTS.md`). Birds-With-Labels was trained on rolling-floor images.
+**Why a rolling floor.** Nothing after a clip changes its pixels, so a clip's boxes are final as soon as the audio reaches its end. A recording in progress gets the boxes of the saved file while it is still recording (see [Recording](demo-detection.md#recording) in the demo), and the boxes of a clip do not depend on where a minute starts. Just-Bird was trained with a floor over each clip's whole 60 s segment. With the rolling floor it scores level on the validation and hold-out recordings, and slightly better on long files (results in the [BirdBox-Train repository](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }, `holdout_ssn/RESULTS.md`).
 
 **Why not PCEN.** Per-Channel Energy Normalization (PCEN) is the common alternative. It was introduced for keyword spotting [[34]](#ref-wang). On recordings of natural environments it brings the distribution of magnitudes close to a Gaussian and decorrelates the frequency bands [[20]](#ref-lostanlen2019), and for bird flight calls it reduced overfitting to the time of day [[21]](#ref-lostanlenplos). With BirdBox's settings it kept about a quarter of the recording level in the image, so a model learned the level of its training recordings: with the Southern Sierra Nevada recordings played 12 dB louder, recall dropped from 0.53 to 0.38, and with the Hawai'i recordings 12 dB quieter it made many more faint false alarms. Its 1 s smoother also dimmed the quiet tail after a loud onset. Log-floor matched or beat PCEN on a site the models never saw, and its output does not change with the recording level (results in the [BirdBox-Train repository](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }, `holdout_ssn/RESULTS.md`).
 
@@ -180,7 +180,7 @@ fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
 | `vmax` | `100.0` |
 
 !!! warning "Exact Parameters Required"
-    The `vmin` and `vmax` values are baked into the model's training distribution. Using a different colormap or rescaling will shift pixel intensities relative to what the YOLO model was trained on, causing unpredictable detection results.
+    The `vmin` and `vmax` values are baked into the model's training distribution. Using a different colormap or rescaling will shift pixel intensities relative to what the model was trained on, causing unpredictable detection results.
 
 ---
 

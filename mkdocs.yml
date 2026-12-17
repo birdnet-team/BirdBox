@@ -1,12 +1,12 @@
 site_name: BirdBox
-site_description: Deep learning bird call detection and evaluation with YOLO-based acoustic models
+site_description: Deep learning bird call detection and evaluation with object detectors on spectrograms
 site_author: BirdNET-Team
 site_url: https://birdnet-team.github.io/BirdBox/
 
 repo_name: birdnet-team/BirdBox
 repo_url: https://github.com/birdnet-team/BirdBox
 
-copyright: 'Copyright &copy; 2025-2026 BirdNET-Team &middot; Code: MIT &middot; Project incl. Ultralytics YOLO11 and model weights: AGPL-3.0 &middot; <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">Licensing</a>'
+copyright: 'Copyright &copy; 2025-2026 BirdNET-Team &middot; Code: MIT &middot; Model weights: Apache-2.0 &middot; <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">Licensing</a>'
 
 theme:
   name: material
@@ -120,13 +120,9 @@ nav:
           - Training: models-and-metrics/just-bird-training.md
           - Label Refinement: models-and-metrics/just-bird-label-refinement.md
           - Model Types: models-and-metrics/just-bird-model-types.md
+          - Just-Bird-N Format Parity: models-and-metrics/just-bird-n-format-parity.md
+          - Just-Bird-S Format Parity: models-and-metrics/just-bird-s-format-parity.md
           - Species from BirdNET: models-and-metrics/just-bird-species-from-birdnet.md
-      - Birds-With-Labels:
-          - Model and Performance: models-and-metrics/birds-with-labels.md
-          - Training: models-and-metrics/birds-with-labels-training.md
-          - Call Labels: models-and-metrics/birds-with-labels-call-labels.md
-          - Bird Class and Names: models-and-metrics/birds-with-labels-bird-class.md
-          - Model Types: models-and-metrics/birds-with-labels-model-types.md
   - CLI Reference:
       - Typical Workflows: cli/workflows.md
       - Detecting Birds: cli/detect-birds.md

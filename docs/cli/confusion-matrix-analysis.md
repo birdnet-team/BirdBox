@@ -157,7 +157,9 @@ $$
 
 ## Examples
 
-### Species Confusion Matrix (Birds-With-Labels)
+### Species Confusion Matrix
+
+The species matrix needs detections with species, from a model with species classes. Just-Bird's detections are all `bird`.
 
 === "Command"
     ```bash
@@ -249,7 +251,7 @@ This script sits at **Step 4** of the standard evaluation pipeline:
 ```
 Step 1  detect_birds.py --conf 0.001 --no-merge    ->  raw_detections.json
 Step 2  f_beta_score_analysis.py                   ->  f_beta_score_analysis/optimal_thresholds.csv
-Step 3  filter_and_merge_detections.py --conf 0.15 ->  simplified.csv
+Step 3  filter_and_merge_detections.py --conf 0.45 ->  simplified.csv
 Step 4  confusion_matrix_analysis.py               ->  confusion_matrix_analysis/
 ```
 

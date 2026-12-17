@@ -10,7 +10,7 @@ The examples use the pip package `birdbox`. For a repository checkout, see [Setu
 
 ## Simple Workflow for Detection Only
 
-Run inference on a single file or a directory of audio files. Both examples rely on the defaults for all other parameters. The confidence threshold defaults to the model's value (0.15 for Just-Bird, 0.21 for Birds-With-Labels).
+Run inference on a single file or a directory of audio files. Both examples rely on the defaults for all other parameters. The confidence threshold defaults to the model's value (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)).
 
 ### Single File
 
@@ -18,8 +18,7 @@ Run inference on a single file or a directory of audio files. Both examples rely
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="models/Just-Bird_fp32.pt",
-    species_mapping="Just-Bird",
+    model_path="Just-Bird-S",
 )
 
 detections = detector.detect(
@@ -35,8 +34,7 @@ detections = detector.detect(
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="models/Birds-With-Labels_fp32.pt",
-    species_mapping="Birds-With-Labels",
+    model_path="Just-Bird-S",
 )
 
 detections = detector.detect(
@@ -48,13 +46,13 @@ detections = detector.detect(
 ```
 
 !!! info "Species Mapping Values"
-    `species_mapping` is `"Just-Bird"` or `"Birds-With-Labels"` and must match the model. See [Audio and Model Inputs: Species mapping](../data/audio-and-model.md#species-mapping). `config.get_species_mapping_for_model(model_path)` infers it from the model filename.
+    `species_mapping` is `"Just-Bird"` and must match the model. See [Audio and Model Inputs: Species mapping](../data/audio-and-model.md#species-mapping). `config.get_species_mapping_for_model(model_path)` infers it from the model filename.
 
 ---
 
 ## Simple Workflow for Detection and Evaluation
 
-The following code runs inference and evaluates the results against ground truth annotations. Steps 2 to 4 build on the output of step 1. The example uses Just-Bird, so steps 2 and 4 pass `single_cls=True`. For Birds-With-Labels, change the model and mapping and drop `single_cls=True`.
+The following code runs inference and evaluates the results against ground truth annotations. Steps 2 to 4 build on the output of step 1. The example uses Just-Bird, so steps 2 and 4 pass `single_cls=True`, which scores every label as `bird`.
 
 !!! info "Why run detection at low confidence?"
     `FBetaScoreAnalyzer` filters and merges the raw detections by itself at each threshold. Merged or already filtered detections would give wrong scores. Always run step 1 with `conf_threshold=0.001` and `no_merge=True`.
@@ -68,8 +66,7 @@ from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 # Step 1: Run inference at very low confidence, keep raw detections
 detector = BirdCallDetector(
-    model_path="models/Just-Bird_fp32.pt",
-    species_mapping="Just-Bird",
+    model_path="Just-Bird-S",
     conf_threshold=0.001,
 )
 detector.detect(
@@ -126,9 +123,9 @@ from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 # Configuration
-MODEL_PATH          = "models/Just-Bird_fp32.pt"
+MODEL_PATH          = "Just-Bird-S"       # a model name, or the path of a model file
 SPECIES_MAPPING     = "Just-Bird"
-SINGLE_CLS          = True         # True for Just-Bird, False for Birds-With-Labels
+SINGLE_CLS          = True         # True for Just-Bird (every label counts as bird)
 AUDIO_PATH          = "data/audio/"
 LABELS_PATH         = "data/annotations.csv"
 RESULTS_DIR         = "results"

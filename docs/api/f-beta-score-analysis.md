@@ -41,7 +41,7 @@ FBetaScoreAnalyzer(
 | `single_cls_name` | `str` / `'bird'` | No | Class name to use when `single_cls=True`. |
 | `freq_iou_threshold` | `float` / `None` | No | `reconstruct` merge with Just-Bird only. Frequency IoU gate. `None` uses the JSON value or `0.6`. |
 | `log_initialization` | `bool` / `True` | No | If `True`, print the settings when the analyzer is created. |
-| `merge_method` | `str` / `None` | No | `'fusion'` or `'reconstruct'`. `None` uses `model_config.merge_method` from the JSON, which is `'fusion'` for both models. |
+| `merge_method` | `str` / `None` | No | `'fusion'` or `'reconstruct'`. `None` uses `model_config.merge_method` from the JSON, which is `'fusion'` for Just-Bird. |
 | `phrase_gap` | `float` / `None` | No | Fusion only. `None` uses `model_config.phrase_gap` from the JSON, else the model default of 0.05 s. |
 
 ---
@@ -223,7 +223,7 @@ Use the `Overall_Micro` row to pick a single system-wide threshold when per-spec
 
 ## Examples
 
-The examples evaluate Just-Bird, so they pass `single_cls=True`. For Birds-With-Labels, drop it.
+The examples evaluate Just-Bird, so they pass `single_cls=True`.
 
 ### Default F1 Sweep
 

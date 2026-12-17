@@ -40,22 +40,22 @@ Holds the detections with all their fields and the settings of the run in `model
 
 ### Top-level structure
 
-A Birds-With-Labels run with the default settings writes:
+A Just-Bird run with the default settings writes:
 
 ```json
 {
   "audio_file": "/path/to/recording.wav",
   "model_config": {
-    "model": "models/Birds-With-Labels_fp32.pt",
-    "confidence_threshold": 0.21,
+    "model": "/home/user/.cache/birdbox/models/v2.3.0/Just-Bird-S_fp32.pt",
+    "model_name": "Just-Bird-S",
+    "model_format": "pt",
+    "confidence_threshold": 0.45,
     "nms_iou_threshold": 0.7,
     "song_gap_threshold": 0.1,
-    "species_mapping": "Birds-With-Labels",
+    "species_mapping": "Just-Bird",
     "merge_method": "fusion",
     "floor_window_seconds": 60.0,
-    "phrase_gap": 0.05,
-    "bird_class_id": 633,
-    "label_conf": 0.25
+    "phrase_gap": 0.05
   },
   "detection_count": 130,
   "detections": [ /* see field tables below */ ]
@@ -65,6 +65,8 @@ A Birds-With-Labels run with the default settings writes:
 | `model_config` key | Meaning |
 | :--- | :--- |
 | `model` | Path of the model file |
+| `model_name` | The BirdBox model (`Just-Bird-S`, `Just-Bird-N`), if the file is one of them |
+| `model_format` | `pt`, `onnx`, `tflite` or `standalone` |
 | `confidence_threshold` | `--conf` of the run |
 | `nms_iou_threshold` | `--nms-iou` of the run |
 | `song_gap_threshold` | `--song-gap`. Used by `--merge reconstruct` only. |
@@ -73,19 +75,17 @@ A Birds-With-Labels run with the default settings writes:
 | `floor_window_seconds` | [Noise-floor window](../how-it-works/spectrogram.md#stage-5-log-floor-normalization) of the spectrograms, `60.0` s |
 | `phrase_gap` | `--phrase-gap`. Written with `fusion` only. |
 | `freq_iou_threshold` | Just-Bird only. `--freq-iou`, used by `--merge reconstruct`. |
-| `bird_class_id`, `label_conf` | Birds-With-Labels only. Index of the `bird` class and `--label-conf` (see [Species Names](../how-it-works/overview.md#species-names)). |
 
 In batch mode, `audio_file` is replaced by `"audio_files": [...]` and `"file_count": N`. After [`filter_and_merge_detections`](../cli/filter-and-merge-detections.md), `model_config` stays as in the raw file and a `filtering_config` block holds the settings of the filter step:
 
 ```json
 {
   "filtering_config": {
-    "confidence_threshold": 0.21,
+    "confidence_threshold": 0.45,
     "song_gap_threshold": 0.1,
     "merge_method": "fusion",
-    "freq_iou_threshold": null,
-    "phrase_gap": 0.05,
-    "label_conf": 0.25
+    "freq_iou_threshold": 0.6,
+    "phrase_gap": 0.05
   },
   "detection_count": 260,
   "original_detection_count": 14324,
@@ -100,7 +100,7 @@ Produced by inference when `--no-merge` is set. Each object is one box of one 3 
 | Field | Type | Description |
 | :--- | :--- | :--- |
 | `species` | string | eBird code from species mapping |
-| `species_id` | int | YOLO class index |
+| `species_id` | int | Class index of the model |
 | `confidence` | float | Box confidence (0–1) |
 | `time_start` | float | Start time in seconds (file timeline) |
 | `time_end` | float | End time in seconds |
@@ -129,13 +129,7 @@ Without `--no-merge`, the boxes of the overlapping windows are merged (see [Merg
 
 Window fusion averages overlapping boxes weighted by confidence, so its bounds are fractional. The phrase join and the song merge take the outer bounds of the joined boxes.
 
-Birds-With-Labels boxes carry three more fields, raw and merged (see [Species Names](../how-it-works/overview.md#species-names)). Their `species` is `bird` when no species reaches the label threshold, and their confidence is the bird score. The `species` value can also be `unknown`, the class for calls of unknown species. Both names carry over to every other format. Annotation files and other tools may write `unknown` as `????`. The evaluation tools read `????` as `unknown`.
-
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `species_confidence` | float | Score of the top species |
-| `alternatives` | list | The top three species, best first, each with `species`, `species_id` and `confidence` |
-| `bird_id` | int | Class index of `bird` (633) |
+Just-Bird boxes have the `species` value `bird`, in every format. Annotation files and other tools may write a call of unknown species as `????`. The evaluation tools read `????` as `unknown`.
 
 !!! info "Raw vs merged in evaluation"
     [`f_beta_score_analysis.py`](../cli/f-beta-score-analysis.md) reads **raw** JSON and re-applies filter-then-merge per confidence threshold. [`confusion_matrix_analysis.py`](../cli/confusion-matrix-analysis.md) expects **merged** intervals in simplified CSV, not this JSON.
@@ -243,7 +237,7 @@ BirdBox labels use **eBird/Clements** codes. Annota-JSON expects **AviList** sci
    - `ebird_to_name` from the active species mapping (scientific part before `_`)
    - raw eBird code string
 
-18 Birds-With-Labels codes have no AviList entry and take the scientific name from the species mapping. Split/merge caveats and how the mapping file is generated are documented in `taxonomies/README.md` in the repository.
+Species codes without an AviList entry take the scientific name from the species mapping. Split/merge caveats and how the mapping file is generated are documented in `taxonomies/README.md` in the repository.
 
 Filter-and-merge export reads `model_config.species_mapping` from the input JSON when present.
 

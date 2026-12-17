@@ -1,6 +1,6 @@
 # Detecting Birds
 
-Detect bird calls in audio files of any length with a trained YOLO model. `detect_birds.py` processes WAV, FLAC, OGG, and MP3 files through the same log-floor spectrogram pipeline used during training. It returns time and frequency boxes with species labels and confidence scores.
+Detect bird calls in audio files of any length with BirdBox's models, [Just-Bird-S and Just-Bird-N](../models-and-metrics/just-bird.md). `detect_birds.py` processes WAV, FLAC, OGG, and MP3 files through the same log-floor spectrogram pipeline used during training. It returns time and frequency boxes with species labels and confidence scores.
 
 ---
 
@@ -10,22 +10,19 @@ Detect bird calls in audio files of any length with a trained YOLO model. `detec
     ```bash
     python src/inference/detect_birds.py \
         --audio path/to/audio.wav \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 === "Windows (PowerShell)"
     ```powershell
     python src/inference/detect_birds.py `
         --audio path/to/audio.wav `
-        --model models/Just-Bird_fp32.pt `
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 === "Windows (CMD)"
     ```cmd
     python src/inference/detect_birds.py ^
         --audio path/to/audio.wav ^
-        --model models/Just-Bird_fp32.pt ^
-        --species-mapping Just-Bird
+        --model Just-Bird-S
     ```
 
 ## Parameters
@@ -33,23 +30,25 @@ Detect bird calls in audio files of any length with a trained YOLO model. `detec
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
 | `--audio` | `PATH` / none | **Yes** | Path to an audio file (WAV, FLAC, OGG, MP3) or a directory. Directories are searched recursively for all supported audio files. |
-| `--model` | `PATH` / none | **Yes** | Path to the trained YOLO model file (`.pt`, `.onnx` or `.tflite`). |
-| `--species-mapping` | `CHOICE` / none | **Yes** | `Just-Bird` or `Birds-With-Labels`, the model the class IDs come from. It maps them to eBird codes and sets the default threshold. Must match the model. See [Species mapping](../data/audio-and-model.md#species-mapping) in the Data section. |
+| `--model` | `NAME` or `PATH` / `Just-Bird-S` | No | A BirdBox model, `Just-Bird-S` or `Just-Bird-N`, or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release of the installed version and checked, see [Model Download](../installation.md#model-download). |
+| `--format` | `CHOICE` / `pt` | No | With a model name: `pt` (PyTorch, CPU or GPU), `onnx` (ONNX Runtime), `tflite` (LiteRT, CPU) or `standalone` (the whole pipeline in one ONNX graph). |
+| `--precision` | `CHOICE` / per format | No | With a model name: how the weights are stored. `fp32` for `pt`; `fp16` (default) or `int8` for `onnx` and `tflite`; `fp16` for `standalone`. Every format computes in fp32. |
+| `--device` | `CHOICE` / GPU if usable | No | `cuda` or `cpu` for the network. By default the GPU, if the format's runtime can use it. |
+| `--species-mapping` | `CHOICE` / from the model | No | `Just-Bird`, the class list the model was trained with. It maps class IDs to eBird codes. Taken from the model file; pass it only for your own models. See [Species mapping](../data/audio-and-model.md#species-mapping) in the Data section. |
 | `--output-path` | `PATH` / `results` | No | Output directory for result files (default: `results/`, auto-versioned to `results/run_N/` when outputs already exist). See [Output Formats](#output-formats). |
 | `--output-format` | `CHOICE [...]` / `json-with-algorithm-metadata` | No | One or more output formats (space-separated). Accepts `json-with-algorithm-metadata`, `simplified-csv`, `xeno-canto-annota-json`, `raven-selection-table`, or `all`. Ignored when `--no-merge` is set (only `raw_detections.json` is written). |
-| `--conf` | `FLOAT` / model default | No | Confidence threshold (0.0–1.0). Detections below this value are discarded. The default is `0.15` for Just-Bird and `0.21` for Birds-With-Labels, for direct use. For evaluation workflows, use `0.001` together with `--no-merge` to retain all raw detections. |
+| `--conf` | `FLOAT` / model default | No | Confidence threshold (0.0–1.0). Detections below this value are discarded. The default is the model's own, chosen on validation recordings: see [Just-Bird](../models-and-metrics/just-bird.md#thresholds). For evaluation workflows, use `0.001` together with `--no-merge` to retain all raw detections. |
 | `--nms-iou` | `FLOAT` / `0.7` | No | IoU threshold for Non-Maximum Suppression inside each 3-second clip. Higher values keep more overlapping detections. Lower values suppress more aggressively. |
-| `--merge` | `CHOICE` / `auto` | No | How detections from the 50%-overlap windows are merged: `fusion` (window ownership + weighted box fusion, tight call-level boxes), `reconstruct` (song merge with `--song-gap` and `--freq-iou`), or `auto`, which is `fusion` for both models. See [Merging the Windows](../how-it-works/overview.md#merging-the-windows). |
+| `--merge` | `CHOICE` / `auto` | No | How detections from the 50%-overlap windows are merged: `fusion` (window ownership + weighted box fusion, tight call-level boxes), `reconstruct` (song merge with `--song-gap` and `--freq-iou`), or `auto`, which is `fusion` for Just-Bird. See [Merging the Windows](../how-it-works/overview.md#merging-the-windows). |
 | `--phrase-gap` | `FLOAT` / `0.05` | No | Fusion only. Join boxes in the same frequency band that are closer than this many seconds into one phrase box. `0` keeps one box per call or syllable. See [Phrase Gap](../how-it-works/overview.md#phrase-gap). |
-| `--label-conf` | `FLOAT` / `0.25` | No | Birds-With-Labels only. A box is named after its top species when that species' score reaches this value, and `bird` otherwise. See [Species Names](../how-it-works/overview.md#species-names). |
 | `--song-gap` | `FLOAT` / `0.1` | No | `reconstruct` merge only. Maximum gap in seconds between two detections of the same species that are still merged into one song box. Increase for species with long pauses between phrases. Decrease to keep phrases separate. |
-| `--freq-iou` | `FLOAT` / `0.6` for Just-Bird, off otherwise | No | `reconstruct` merge with Just-Bird only. Minimum frequency IoU required before two `bird` detections are merged into one song. Birds-With-Labels ignores this flag and keeps the time-only merger. Pass a negative value to force the time-only merger for Just-Bird. |
-| `--num-workers` | `INT` / `1` | No | Number of CPU processes for spectrogram features, rendering, and multi-file preprocess. YOLO inference stays in the parent and runs in batches. |
+| `--freq-iou` | `FLOAT` / `0.6` for Just-Bird, off otherwise | No | `reconstruct` merge with Just-Bird only. Minimum frequency IoU required before two `bird` detections are merged into one song. Other species mappings ignore this flag and keep the time-only merger. Pass a negative value to force the time-only merger for Just-Bird. |
+| `--num-workers` | `INT` / `1` | No | Number of CPU processes for spectrogram features and multi-file preprocess. The network runs in the parent process, in batches. |
 | `--no-merge` | flag / off | No | Evaluation mode: clip-level detections only, writes **`raw_detections.json`** and ignores `--output-format`. Use it with a low `--conf` (e.g. `0.001`) for `f_beta_score_analysis.py` and `filter_and_merge_detections.py`. |
 | `--verbose` | flag / off | No | Print per-file processing details, clip-level progress bars, and a detection summary. Default is a single progress bar, over the windows of a single file or the files of a folder. |
 
 !!! danger "Environment must match the model format"
-    An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Run `python install.py --model-format <FORMAT>` in a separate environment for each format you want to use. See [Install Parameters](../installation.md#install-parameters) for the full table.
+    An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. The YOLO11 models of BirdBox 2.2.2 and earlier do not load; use `pip install birdbox==2.2.2` for them. Run `python install.py --model-format <FORMAT>` in a separate environment for each format you want to use. See [Install Parameters](../installation.md#install-parameters) for the full table.
 
 ## Parameter Deep-Dives
 
@@ -59,7 +58,7 @@ The confidence threshold (`--conf`) is the single most important tuning paramete
 
 | Use case | Recommended value |
 | :--- | :--- |
-| Quick field recording scan | `0.15` for Just-Bird, `0.21` for Birds-With-Labels (default) |
+| Quick field recording scan | The model's default (Just-Bird-S and Just-Bird-N have their own) |
 | High-precision output (few false positives) | `0.4` to `0.6` |
 | Comprehensive evaluation (feed into F-beta sweep) | `0.001` with `--no-merge` |
 
@@ -72,7 +71,7 @@ The confidence threshold (`--conf`) is the single most important tuning paramete
 
 | Value | Output |
 | :--- | :--- |
-| `fusion` (default for both models) | One tight box per call, or per phrase with `--phrase-gap` |
+| `fusion` (default for Just-Bird) | One tight box per call, or per phrase with `--phrase-gap` |
 | `reconstruct` | Wide song boxes, joined with `--song-gap` |
 
 `auto` picks `fusion`. `--song-gap` and `--freq-iou` only apply to `reconstruct`, and `--phrase-gap` only to `fusion`. [Merging the Windows](../how-it-works/overview.md#merging-the-windows) explains both merges.
@@ -114,21 +113,21 @@ Result with --song-gap 0.5:
 
 This also applies only to `--merge reconstruct`. Just-Bird predicts a single class. Two songs that overlap in time would otherwise become one box, and the frequency span would grow to cover both. When `--species-mapping` is `Just-Bird`, a detection joins an open song only if the time gap is within `--song-gap` and the frequency IoU is at least `--freq-iou` (default `0.6`). Several songs can stay open at once.
 
-Birds-With-Labels does not use this gate. Different species already stay in separate groups.
+Models with species classes do not use this gate. Different species already stay in separate groups.
 
 ### NMS IoU Threshold
 
-`--nms-iou` is applied by YOLO inside each 3-second spectrogram clip. Of two boxes that overlap by more than this IoU, it keeps only the one with the higher confidence. Duplicates from overlapping windows are handled later by the merge.
+`--nms-iou` is applied to the network's boxes inside each 3-second spectrogram clip. Of two boxes that overlap by more than this IoU, it keeps only the one with the higher confidence. Duplicates from overlapping windows are handled later by the merge.
 
 !!! info "Relationship to the merge"
     `--nms-iou` removes duplicates *within* each clip. The merge (window fusion, or `--song-gap` with `reconstruct`) then combines the detections of overlapping clips. They operate at different stages of the pipeline and do not conflict.
 
 ### Parallel Workers
 
-With `--num-workers`, CPU work (spectrogram features, rendering, and whole-file preprocess on folders) runs in a process pool so each worker has its own GIL and a single BLAS thread. YOLO inference stays in the parent process and is batched, which avoids loading extra model copies and is safer on a single GPU. Matches the `num_workers` constructor argument.
+With `--num-workers`, CPU work (spectrogram features and whole-file preprocess on folders) runs in a process pool so each worker has its own GIL and a single BLAS thread. The network stays in the parent process and is batched, which avoids loading extra model copies and is safer on a single GPU. The clip images are computed in the parent from the workers' colour levels, in well under a millisecond per window. Matches the `num_workers` constructor argument.
 
 !!! warning "Memory Usage"
-    `--num-workers` does not load extra YOLO weights. Workers add RAM for matplotlib and librosa only. The parent holds one model (and one GPU context when using CUDA).
+    `--num-workers` does not load extra model weights. Workers add RAM for librosa and each file's spectrogram only. The parent holds one model (and one GPU context when using CUDA).
 
 ### Noise Floor
 
@@ -165,16 +164,14 @@ Every run also writes `args.yaml` in the same output directory. That file record
 
 ## Examples
 
-The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommended model. It detects bird vocalizations with a single `bird` class. For species-level output, use the Birds-With-Labels model with its species mapping, as in the verbose logging example.
+The examples use [Just-Bird-S](../models-and-metrics/just-bird.md), the default model. It detects bird vocalizations with a single `bird` class.
 
 ### Single File
 
 === "Command"
     ```bash
     python src/inference/detect_birds.py \
-        --audio recording.wav \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird
+        --audio recording.wav
     ```
 === "Expected Output"
     ```text
@@ -193,8 +190,6 @@ The first line appears only when the output directory is new.
     ```bash
     python src/inference/detect_birds.py \
         --audio /path/to/audio/folder \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird \
         --output-path results \
         --output-format all
     ```
@@ -214,8 +209,6 @@ The first line appears only when the output directory is new.
     ```bash
     python src/inference/detect_birds.py \
         --audio data/test_audio/ \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird \
         --conf 0.001 \
         --output-path results \
         --no-merge
@@ -233,8 +226,6 @@ The first line appears only when the output directory is new.
     ```bash
     python src/inference/detect_birds.py \
         --audio long_recording.flac \
-        --model models/Just-Bird_fp32.pt \
-        --species-mapping Just-Bird \
         --num-workers 4 \
         --output-path results \
         --output-format simplified-csv
@@ -253,21 +244,19 @@ The first line appears only when the output directory is new.
     ```bash
     python src/inference/detect_birds.py \
         --audio /path/to/audio/folder \
-        --model models/Birds-With-Labels_fp32.pt \
-        --species-mapping Birds-With-Labels \
         --verbose
     ```
 === "Expected Output"
     ```text
-    Saved run arguments to: results/args.yaml
-    Loaded model: models/Birds-With-Labels_fp32.pt
-    Species mapping: Birds-With-Labels
-    Species count: 634
-    Confidence threshold: 0.21
+    Loaded model: models/Just-Bird-S_fp32.pt (Just-Bird-S)
+    Format: pt, device: cpu
+    Species mapping: Just-Bird
+    Species count: 1
+    Confidence threshold: 0.45
     NMS IoU threshold: 0.7
-    Bird class 633: boxes from the bird score, named by species (species score >= 0.25, else "bird")
     Merge method: fusion
     Phrase gap: 0.05s
+    Saved run arguments to: results/args.yaml
     Found 8 audio files in directory: /path/to/audio/folder
     Processing 8 audio files...
 
@@ -292,10 +281,10 @@ The first line appears only when the output directory is new.
     ...
     DETECTION SUMMARY
     ...
-    hawama: 92 merged detections
+    bird: 130 merged detections
         6.94s -   8.18s ( 1.25s duration,  1 raw boxes merged, avg conf: 0.735, max conf: 0.735)
        20.84s -  20.98s ( 0.14s duration,  3 raw boxes merged, avg conf: 0.301, max conf: 0.301)
-      ... and 90 more
+      ... and 128 more
       Stats: avg duration 0.58s, avg raw boxes merged 1.2
     ```
 

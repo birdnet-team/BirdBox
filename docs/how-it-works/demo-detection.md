@@ -2,8 +2,9 @@
 
 The [Demo](../demo.md) runs a self-contained BirdBox graph with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/){ target="_blank" rel="noopener noreferrer" } in your browser. The graph computes the log-floor spectrogram, runs the YOLO detector on 3 s windows every 1.5 s and applies NMS, just like [`detect_birds.py`](../cli/detect-birds.md) with the same model. The model menu at the top picks the graph:
 
-- **Just-Bird** (`docs/models/Just-Bird_fp16.onnx`, the default): every box is a bird vocalization (`bird`), without species labels. For species, combine the boxes with BirdNET, see [Species from BirdNET](../models-and-metrics/just-bird-species-from-birdnet.md).
-- **Birds-With-Labels** (`docs/models/Birds-With-Labels_fp16.onnx`): the [Birds-With-Labels](../models-and-metrics/birds-with-labels.md) model. It finds calls as Just-Bird does and names each box after its species, or `bird` when it is not sure. A `bird` box still shows its best guess, for example *maybe Apapane · 0.18*. On the five test datasets, that guess is right for about three in four `bird` boxes on a labelled call. On recordings from places outside the training data it is right less often, about one in three on [Powdermill](../models-and-metrics/birds-with-labels.md#performance-on-unseen-sites), a labelled set from Pennsylvania. Treat it as a hint. Hovering a box shows its top three species.
+- **Just-Bird-N** (`docs/models/Just-Bird-N_fp16.onnx`, the default): small and fast. Every box is a bird vocalization (`bird`), without species labels.
+- **Just-Bird-S** (`docs/models/Just-Bird-S_fp16.onnx`): more accurate, about twice as slow in the browser.
+- For both: For species, combine the boxes with BirdNET, see [Species from BirdNET](../models-and-metrics/just-bird-species-from-birdnet.md).
 
 This page explains how the demo detects, while a file runs and while you record. [Spectrogram](demo-spectrogram.md) explains what the viewer shows, [Adding Models](demo-adding-models.md) how to add a model to the menu.
 
@@ -30,7 +31,7 @@ Exports unlock when the whole recording is done. If you stop detection, *Continu
 
 ## Instant Sliders
 
-The model runs once per recording, at the lowest confidence of the slider (0.05). The demo asks the graph for its per-window boxes (`raw_all`). When you move a slider, the demo drops the boxes below the new confidence and repeats the graph's merge in JavaScript. For both models that merge is window fusion: window ownership and weighted box fusion, removing nested boxes, joining calls into phrases. Birds-With-Labels merges its boxes without their species and then names each merged box from the boxes in it ([Species Names](overview.md#species-names)).
+The model runs once per recording, at the lowest confidence of the slider (0.05). The demo asks the graph for its per-window boxes (`raw_all`). When you move a slider, the demo drops the boxes below the new confidence and repeats the graph's merge in JavaScript. For Just-Bird that merge is window fusion: window ownership and weighted box fusion, removing nested boxes, joining calls into phrases.
 
 This gives the same boxes as running the graph at the new confidence. The graph's NMS works inside each window, and there a box can only be suppressed by a box with a higher score. A box above the new confidence therefore survives NMS at 0.05 exactly when it survives NMS at the new confidence. The merge in JavaScript then gives the same boxes as the graph for any gap.
 
@@ -40,10 +41,10 @@ When you record, the spectrogram scrolls in from the right, and boxes appear a f
 
 ## Review and Export
 
-Boxes can be verified, moved, resized, removed and drawn. The exports use the BirdBox [output formats](../data/outputs.md): the JSON of `--output-format json-with-algorithm-metadata`, the simplified CSV and the Raven selection table, plus a CSV with every column of the table. For Birds-With-Labels, the JSON and the table CSV keep the top three species of each box, as `species_confidence` and `alternatives` (see [Species Names](overview.md#species-names)).
+Boxes can be verified, moved, resized, removed and drawn. The exports use the BirdBox [output formats](../data/outputs.md): the JSON of `--output-format json-with-algorithm-metadata`, the simplified CSV and the Raven selection table, plus a CSV with every column of the table.
 
 !!! warning "Browser limits"
-    - The model is downloaded once (about 20 MB for Just-Bird, 51 MB for Birds-With-Labels) and then comes from the browser cache.
+    - The model is downloaded once (about 20 MB) and then comes from the browser cache.
     - Audio must be at least 3 s long, one window.
     - Audio is decoded locally, resampled to 32 kHz mono and truncated to **10 minutes**. The detection worker gets it 10 s at a time, so it holds a few seconds of audio rather than a copy of the file.
     - The browser's resampler is not librosa's, so files that are not recorded at 32 kHz can give slightly different boxes than the CLI.

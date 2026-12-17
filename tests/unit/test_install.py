@@ -19,7 +19,7 @@ CU128 = "https://download.pytorch.org/whl/cu128"
 CPU = "https://download.pytorch.org/whl/cpu"
 
 # One PyTorch version everywhere; Blackwell GPUs differ only in the index (cu128).
-PINS = ["torch==2.7.1", "torchvision==0.22.1"]
+PINS = ["torch==2.7.1"]
 
 CAP_WARNING = "Could not read the GPU's compute capability. Installing the {label} build of PyTorch."
 
@@ -110,7 +110,6 @@ BLACKWELL_OLD_DRIVER = dict(compute_cap="12.0\n", header=smi_header("550.54.15",
     ("pt", "cuda", CU118, "Forcing CUDA PyTorch install (cu118)."),
     ("onnx", "auto", CU126, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu126)."),
     ("onnx", "cuda", CU126, "Forcing CUDA PyTorch install (cu126)."),
-    ("engine", "auto", CU126, "Detected NVIDIA GPU -> installing CUDA PyTorch (cu126)."),
 ])
 def test_non_blackwell_gpu_unchanged(install, monkeypatch, capsys, fmt, mode, index, message):
     use_smi(monkeypatch, install, **AMPERE)
@@ -139,8 +138,6 @@ def test_non_blackwell_multi_gpu_unchanged(install, monkeypatch):
     ("pt", "cuda", "Forcing CUDA PyTorch install (cu128)."),
     ("onnx", "auto", "Detected NVIDIA GPU -> installing CUDA PyTorch (cu128)."),
     ("onnx", "cuda", "Forcing CUDA PyTorch install (cu128)."),
-    ("engine", "auto", "Detected NVIDIA GPU -> installing CUDA PyTorch (cu128)."),
-    ("engine", "cuda", "Forcing CUDA PyTorch install (cu128)."),
 ])
 def test_blackwell_gets_cu128(install, monkeypatch, capsys, fmt, mode, message):
     use_smi(monkeypatch, install, **BLACKWELL)
@@ -152,12 +149,6 @@ def test_blackwell_gets_cu128(install, monkeypatch, capsys, fmt, mode, message):
     assert "Blackwell GPU detected (compute capability 12.0)" in out
     assert "this machine gets the cu128 build of PyTorch 2.7.1 instead" in out
     assert "can change detection results very slightly" in out
-
-
-def test_engine_on_blackwell_still_installs_tensorrt(install, monkeypatch):
-    use_smi(monkeypatch, install, **BLACKWELL)
-    install.install_for_engine("auto")
-    assert install.pip_calls[-1] == install.load_format_packages("engine")
 
 
 @pytest.mark.parametrize("caps", ["10.0\n", "8.6\n12.0\n", "12.0\n8.6\n", " 12.0 \n"])
@@ -185,7 +176,7 @@ def test_blackwell_driver_cuda_version_unreadable(install, monkeypatch, capsys):
 # -----------------------------
 
 @pytest.mark.parametrize("fmt, mode", [
-    ("pt", "auto"), ("pt", "cuda"), ("onnx", "auto"), ("engine", "auto"),
+    ("pt", "auto"), ("pt", "cuda"), ("onnx", "auto"),
 ])
 def test_blackwell_old_driver_stops(install, monkeypatch, fmt, mode):
     use_smi(monkeypatch, install, **BLACKWELL_OLD_DRIVER)
@@ -211,7 +202,7 @@ def test_no_gpu_installs_cpu_torch(install, monkeypatch, capsys):
     assert "Installing CPU PyTorch." in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU126), ("engine", CU126)])
+@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU126)])
 def test_no_nvidia_smi_mode_cuda_warns(install, monkeypatch, capsys, fmt, index):
     # Example: Windows PC with an RTX 5090 and nvidia-smi not on the PATH.
     use_smi(monkeypatch, install, present=False)
@@ -246,7 +237,6 @@ def test_macos_unchanged(install, monkeypatch):
 @pytest.mark.parametrize("caps", [None, "[N/A]\n", "", "[N/A]\n[N/A]\n"])
 @pytest.mark.parametrize("fmt, mode, index", [
     ("pt", "auto", CU118), ("pt", "cuda", CU118), ("onnx", "auto", CU126),
-    ("engine", "cuda", CU126),
 ])
 def test_compute_cap_unreadable_old_driver_unchanged(
     install, monkeypatch, capsys, caps, fmt, mode, index
@@ -261,7 +251,7 @@ def test_compute_cap_unreadable_old_driver_unchanged(
     assert "Blackwell" not in out
 
 
-@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU126), ("engine", CU126)])
+@pytest.mark.parametrize("fmt, index", [("pt", CU118), ("onnx", CU126)])
 def test_nvidia_smi_failing_mode_cuda_warns(install, monkeypatch, capsys, fmt, index):
     use_smi(monkeypatch, install, fails=True)
     install.FORMAT_INSTALLERS[fmt]("cuda")
@@ -331,7 +321,7 @@ def test_tflite_mode_cuda_on_blackwell_gets_cu128(install, monkeypatch):
 # --blackwell
 # -----------------------------
 
-@pytest.mark.parametrize("fmt", ["pt", "onnx", "engine"])
+@pytest.mark.parametrize("fmt", ["pt", "onnx"])
 @pytest.mark.parametrize("mode", ["auto", "cuda"])
 @pytest.mark.parametrize("smi", [
     BLACKWELL,
@@ -349,7 +339,7 @@ def test_blackwell_flag_gets_cu128(install, monkeypatch, capsys, fmt, mode, smi)
     assert "compute capability. Installing" not in out
 
 
-@pytest.mark.parametrize("fmt", ["pt", "onnx", "engine"])
+@pytest.mark.parametrize("fmt", ["pt", "onnx"])
 def test_blackwell_flag_without_nvidia_smi(install, monkeypatch, capsys, fmt):
     # The case from the review: --mode cuda --blackwell, nvidia-smi not on the PATH.
     use_smi(monkeypatch, install, present=False)
@@ -360,7 +350,7 @@ def test_blackwell_flag_without_nvidia_smi(install, monkeypatch, capsys, fmt):
     assert "compute capability. Installing" not in out
 
 
-@pytest.mark.parametrize("fmt, mode", [("pt", "auto"), ("pt", "cuda"), ("engine", "cuda")])
+@pytest.mark.parametrize("fmt, mode", [("pt", "auto"), ("pt", "cuda"), ("onnx", "cuda")])
 def test_blackwell_flag_old_driver_stops(install, monkeypatch, fmt, mode):
     use_smi(monkeypatch, install, compute_cap="[N/A]\n", header=smi_header("550.54.15", "12.4"))
     with pytest.raises(SystemExit) as exc:
