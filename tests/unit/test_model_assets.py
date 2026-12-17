@@ -15,6 +15,7 @@ from inference.utils import model_assets
     ("Just-Bird-S", "onnx", None, "Just-Bird-S_fp16.onnx"),
     ("Just-Bird-S", "onnx", "int8", "Just-Bird-S_int8.onnx"),
     ("Just-Bird-N", "tflite", "fp16", "Just-Bird-N_fp16.tflite"),
+    ("Just-Bird-N", "tflite", "int8", "Just-Bird-N_int8.tflite"),
     ("Just-Bird-N", "standalone", None, "Just-Bird-N_standalone_fp16.onnx"),
 ])
 def test_asset_names(model, fmt, precision, name):
@@ -23,7 +24,7 @@ def test_asset_names(model, fmt, precision, name):
 
 @pytest.mark.parametrize("model, fmt, precision", [
     ("Just-Bird", "pt", None), ("Just-Bird-S", "engine", None), ("Just-Bird-S", "pt", "fp16"),
-    ("Just-Bird-N", "onnx", "int8"),
+    ("Just-Bird-N", "onnx", "int8"), ("Just-Bird-S", "tflite", "int8"),
 ])
 def test_assets_that_are_not_released(model, fmt, precision):
     with pytest.raises(ValueError):
