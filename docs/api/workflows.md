@@ -10,7 +10,7 @@ The examples use the pip package `birdbox`. For a repository checkout, see [Setu
 
 ## Simple Workflow for Detection Only
 
-Run inference on a single file or a directory of audio files. Both examples rely on the defaults for all other parameters. The confidence threshold defaults to the model's value (0.15 for Just-Bird).
+Run inference on a single file or a directory of audio files. Both examples rely on the defaults for all other parameters. The confidence threshold defaults to the model's value (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)).
 
 ### Single File
 
@@ -18,8 +18,7 @@ Run inference on a single file or a directory of audio files. Both examples rely
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="models/Just-Bird_fp32.pt",
-    species_mapping="Just-Bird",
+    model_path="Just-Bird-S",
 )
 
 detections = detector.detect(
@@ -35,8 +34,7 @@ detections = detector.detect(
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="models/Just-Bird_fp32.pt",
-    species_mapping="Just-Bird",
+    model_path="Just-Bird-S",
 )
 
 detections = detector.detect(
@@ -68,8 +66,7 @@ from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 # Step 1: Run inference at very low confidence, keep raw detections
 detector = BirdCallDetector(
-    model_path="models/Just-Bird_fp32.pt",
-    species_mapping="Just-Bird",
+    model_path="Just-Bird-S",
     conf_threshold=0.001,
 )
 detector.detect(
@@ -126,7 +123,7 @@ from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 # Configuration
-MODEL_PATH          = "models/Just-Bird_fp32.pt"
+MODEL_PATH          = "Just-Bird-S"       # a model name, or the path of a model file
 SPECIES_MAPPING     = "Just-Bird"
 SINGLE_CLS          = True         # True for Just-Bird (every label counts as bird)
 AUDIO_PATH          = "data/audio/"
