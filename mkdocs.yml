@@ -1,5 +1,5 @@
 site_name: BirdBox
-site_description: Deep learning bird call detection and evaluation with YOLO-based acoustic models
+site_description: Deep learning bird call detection and evaluation with object detectors on spectrograms
 site_author: BirdNET-Team
 site_url: https://birdnet-team.github.io/BirdBox/
 
@@ -120,6 +120,8 @@ nav:
           - Training: models-and-metrics/just-bird-training.md
           - Label Refinement: models-and-metrics/just-bird-label-refinement.md
           - Model Types: models-and-metrics/just-bird-model-types.md
+          - Just-Bird-N Format Parity: models-and-metrics/just-bird-n-format-parity.md
+          - Just-Bird-S Format Parity: models-and-metrics/just-bird-s-format-parity.md
           - Species from BirdNET: models-and-metrics/just-bird-species-from-birdnet.md
   - CLI Reference:
       - Typical Workflows: cli/workflows.md
