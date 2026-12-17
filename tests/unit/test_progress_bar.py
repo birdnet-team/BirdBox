@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: MIT
 """The progress bar of detect(): over the windows of a single file, over the files of a folder."""
 
-from concurrent.futures import Future
-
 import pytest
 
 from inference.detect_birds import BirdCallDetector
@@ -21,24 +19,13 @@ def detector(tmp_path):
     d.merge_method = 'fusion'
     d.load_audio = lambda path: (None, 32000)
     d.process_audio_to_clips = lambda audio, sr: [{'end_time': 1.5 * i + 3} for i in range(N_WINDOWS)]
-    d.detect_in_clip = lambda clip, temp_dir: [{'clip': clip}]
     d.merge_overlapping_detections = lambda detections, **kwargs: detections
     d._close_render_pool = lambda: None
-
-    # For num_workers > 1: rendered in this process, two windows per batch
-    def submit(executor, chunk, temp_dir, index):
-        futures = []
-        for i in range(len(chunk)):
-            futures.append(Future())
-            futures[-1].set_result(str(tmp_path / f'{index}_{i}.png'))
-        return futures
-
+    d.standalone = False
+    # Two windows per network batch; each window gives one detection
     d._get_cpu_pool = lambda workers: None
     d._infer_batch_size = lambda: 2
-    d._submit_render_chunk = submit
-    d._yolo_batch_kwargs = lambda size: {}
-    d.model = lambda images: list(images)
-    d._parse_box_detections = lambda result, clip: [{'clip': clip}]
+    d._detect_clip_batch = lambda clips: [{'clip': clip} for clip in clips]
     return d
 
 
@@ -74,7 +61,7 @@ def test_several_files_count_files(detector, recording, capsys):
     assert 'Analyzing' not in err
 
 
-@pytest.mark.parametrize('num_workers, bar', [(1, 'Detecting: 100%'), (2, 'Pipeline (2 processes): 100%')])
+@pytest.mark.parametrize('num_workers, bar', [(1, 'Detecting: 100%'), (2, 'Detecting: 100%')])
 def test_verbose_keeps_its_bar(detector, recording, capsys, num_workers, bar):
     detector.verbose = True
     detector.num_workers = num_workers

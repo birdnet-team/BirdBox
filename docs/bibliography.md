@@ -20,7 +20,7 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 <a id="ref-tood"></a>
 **[4]** Feng, C., Zhong, Y., Gao, Y., Scott, M. R., & Huang, W. (2021). "TOOD: Task-aligned one-stage object detection." Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV), 3510–3519.
 
-*Cited in:* [Models and Metrics › Birds-With-Labels › Bird Class and Names](models-and-metrics/birds-with-labels-bird-class.md)
+*Cited in:* the Birds-With-Labels pages of BirdBox 2.2.2 (the model was removed in 2.3.0)
 
 <a id="ref-furlanello"></a>
 **[5]** Furlanello, T., Lipton, Z. C., Tschannen, M., Itti, L., & Anandkumar, A. (2018). "Born again neural networks." Proceedings of the 35th International Conference on Machine Learning (ICML), PMLR 80:1607–1616.
@@ -35,7 +35,7 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 <a id="ref-gupta"></a>
 **[7]** Gupta, A., Dollár, P., & Girshick, R. (2019). "LVIS: A dataset for large vocabulary instance segmentation." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 5356–5364.
 
-*Cited in:* [Models and Metrics › Birds-With-Labels › Training](models-and-metrics/birds-with-labels-training.md)
+*Cited in:* the Birds-With-Labels pages of BirdBox 2.2.2 (the model was removed in 2.3.0)
 
 <a id="ref-harris"></a>
 **[8]** Harris, F. J. (1978). "On the use of windows for harmonic analysis with the discrete Fourier transform." *Proceedings of the IEEE*, 66(1):51–83.
@@ -50,7 +50,7 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 <a id="ref-hinton"></a>
 **[10]** Hinton, G., Vinyals, O., & Dean, J. (2015). "Distilling the knowledge in a neural network." arXiv preprint arXiv:1503.02531.
 
-*Cited in:* [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md), [Models and Metrics › Birds-With-Labels › Training](models-and-metrics/birds-with-labels-training.md)
+*Cited in:* [Models and Metrics › Just-Bird › Training](models-and-metrics/just-bird-training.md)
 
 <a id="ref-hosang"></a>
 **[11]** Hosang, J., Benenson, R., & Schiele, B. (2017). "Learning non-maximum suppression." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4507–4515.
@@ -85,12 +85,12 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 <a id="ref-lwf"></a>
 **[17]** Li, Z., & Hoiem, D. (2018). "Learning without forgetting." *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 40(12):2935–2947.
 
-*Cited in:* [Models and Metrics › Birds-With-Labels › Training](models-and-metrics/birds-with-labels-training.md)
+*Cited in:* the Birds-With-Labels pages of BirdBox 2.2.2 (the model was removed in 2.3.0)
 
 <a id="ref-coco"></a>
 **[18]** Lin, T.-Y., Maire, M., Belongie, S., et al. (2014). "Microsoft COCO: Common objects in context." Computer Vision – ECCV 2014, 740–755.
 
-*Cited in:* [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md), [Models and Metrics › Birds-With-Labels › Training](models-and-metrics/birds-with-labels-training.md)
+*Cited in:* [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md)
 
 <a id="ref-liu"></a>
 **[19]** Liu, Y.-C., Ma, C.-Y., He, Z., Kuo, C.-W., Chen, K., Zhang, P., Wu, B., Kira, Z., & Vajda, P. (2021). "Unbiased teacher for semi-supervised object detection." International Conference on Learning Representations (ICLR).
@@ -180,4 +180,4 @@ All sources cited in this documentation, sorted alphabetically by first author. 
 <a id="ref-mixup"></a>
 **[36]** Zhang, H., Cisse, M., Dauphin, Y. N., & Lopez-Paz, D. (2018). "mixup: Beyond empirical risk minimization." International Conference on Learning Representations (ICLR).
 
-*Cited in:* [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md), [Models and Metrics › Birds-With-Labels › Training](models-and-metrics/birds-with-labels-training.md)
+*Cited in:* [Models and Metrics › Just-Bird › Model and Performance](models-and-metrics/just-bird.md)

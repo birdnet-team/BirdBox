@@ -69,7 +69,7 @@ merged = df.filter_detections(
 )
 ```
 
-Apply a confidence threshold to raw detections, then merge the surviving boxes with [`merge_detections`](detect-birds.md#the-merge_detections-function). Unset merge settings come from the JSON's `model_config`, so the merge is the same as in the detection run. For both models that is window fusion with a 0.05 s phrase gap.
+Apply a confidence threshold to raw detections, then merge the surviving boxes with [`merge_detections`](detect-birds.md#the-merge_detections-function). Unset merge settings come from the JSON's `model_config`, so the merge is the same as in the detection run. For Just-Bird that is window fusion with a 0.05 s phrase gap.
 
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ Apply a confidence threshold to raw detections, then merge the surviving boxes w
 | `conf_threshold` | `float` / none | **Yes** | Confidence threshold (0.0 to 1.0). All detections with `confidence < threshold` are discarded before merging. |
 | `song_gap` | `float` / `None` | No | `reconstruct` merge only. Max gap in seconds between two detections of the same species to merge into one song. `None` reads `model_config.song_gap_threshold`, falling back to `0.1`. |
 | `freq_iou_threshold` | `float` / `None` | No | `reconstruct` merge with Just-Bird only. Frequency IoU gate. `None` uses the JSON value or `0.6`. |
-| `merge_method` | `str` / `None` | No | `'fusion'` or `'reconstruct'`. `None` reads `model_config.merge_method`, which is `'fusion'` for both models. |
+| `merge_method` | `str` / `None` | No | `'fusion'` or `'reconstruct'`. `None` reads `model_config.merge_method`, which is `'fusion'` for Just-Bird. |
 | `phrase_gap` | `float` / `None` | No | Fusion only. Join same-band boxes closer than this many seconds. `None` reads `model_config.phrase_gap`, else 0.05 s. |
 
 **Returns:** `List[Dict]`. The merged detections. For single-file input each one gets the recording's `filename`.

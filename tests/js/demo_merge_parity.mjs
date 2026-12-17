@@ -88,10 +88,8 @@ ort.env.logLevel = 'error';
 const bytes = new Uint8Array(readFileSync(MODEL));
 const options = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
 const entry = manifest.models.find(m => m.file === MODEL.split('/').pop());
-// A model with a bird class names its detections after the merge; `merged` holds them before that
-const BOXES = entry?.bird_class_id != null ? 'merged' : 'detections';
-let withRaw = addGraphOutput(bytes, 'raw_all', FLOAT, ['num_raw', 9]);
-if (BOXES === 'merged') withRaw = addGraphOutput(withRaw, 'merged', FLOAT, ['num_merged', 8]);
+const BOXES = 'detections';
+const withRaw = addGraphOutput(bytes, 'raw_all', FLOAT, ['num_raw', 9]);
 const session = await ort.InferenceSession.create(withRaw, options);
 const merge = await ort.InferenceSession.create(mergeGraph(bytes), options);
 const FULL_GAP = entry?.phrase_gap ?? entry?.song_gap ?? GAPS[1];

@@ -16,7 +16,6 @@ Examples:
     python install.py                                    # .pt model, auto-detect GPU
     python install.py --model-format onnx                # .onnx, auto-detect GPU for ORT
     python install.py --model-format tflite              # .tflite, LiteRT CPU runtime
-    python install.py --model-format engine              # .engine, NVIDIA only
     python install.py --model-format onnx --mode cuda    # force CUDA for ORT
     python install.py --mode cpu                         # force CPU for all runtimes
     python install.py --mode cuda --blackwell            # Blackwell GPU, nvidia-smi not on PATH
@@ -33,22 +32,21 @@ from pathlib import Path
 PYTHON_VERSION = (3, 12)
 
 TORCH_VERSION = "2.7.1"
-TORCHVISION_VERSION = "0.22.1"
 PYTORCH_CPU_INDEX_URL = "https://download.pytorch.org/whl/cpu"
 # pt installs use cu118 wheels: they run with NVIDIA driver 450 or newer and
 # keep the older GPU generations (Maxwell, Pascal, Volta) that cu128 drops.
 PYTORCH_CUDA_INDEX_URL = "https://download.pytorch.org/whl/cu118"
-# onnx and engine installs use cu126 wheels: tensorrt-cu12 and the CUDA 12
-# onnxruntime-gpu candidate load CUDA 12 libraries, which CUDA 12 PyTorch then
-# shares instead of shipping a second CUDA 11.8 copy. The CUDA 13 candidate
+# onnx installs use cu126 wheels: the CUDA 12 onnxruntime-gpu candidate loads
+# CUDA 12 libraries, which CUDA 12 PyTorch then shares instead of shipping a
+# second CUDA 11.8 copy. The CUDA 13 candidate
 # brings its own libraries. cu126 needs NVIDIA driver 525 or newer.
 PYTORCH_CUDA12_INDEX_URL = "https://download.pytorch.org/whl/cu126"
 
 # NVIDIA Blackwell GPUs (compute capability 10.0 and higher: B100/B200, RTX 50
 # series) have no kernels in the cu118 and cu126 builds. The builds for CUDA
-# 12.8 and newer have them. On these GPUs every CUDA PyTorch install (pt, onnx,
-# engine) uses the cu128 build of the same version instead. It is a CUDA 12
-# build, so for onnx and engine it shares the CUDA 12 libraries as cu126 does.
+# 12.8 and newer have them. On these GPUs every CUDA PyTorch install (pt, onnx)
+# uses the cu128 build of the same version instead. It is a CUDA 12 build, so
+# for onnx it shares the CUDA 12 libraries as cu126 does.
 # CUDA 12.8 needs driver 570 or newer.
 BLACKWELL_MIN_COMPUTE_CAP = (10, 0)
 PYTORCH_CUDA128_INDEX_URL = "https://download.pytorch.org/whl/cu128"
@@ -331,21 +329,20 @@ def install_cuda_torch(message, index_url, blackwell=False):
     print(message.format(label=cuda_label(index_url)))
     pip_install(
         f"torch=={TORCH_VERSION}",
-        f"torchvision=={TORCHVISION_VERSION}",
         "--index-url", index_url,
     )
 
 
 def install_torch(mode, prefer_gpu=True, cuda_index_url=None, blackwell=False):
     """
-    Install PyTorch and torchvision for the selected compute mode.
+    Install PyTorch for the selected compute mode.
 
     prefer_gpu controls whether NVIDIA systems get CUDA wheels.
     Set prefer_gpu=False for formats that never run on the GPU (tflite),
     so PyTorch only runs the CPU-side pre/post-processing.
 
     cuda_index_url overrides PYTORCH_CUDA_INDEX_URL for callers that need
-    a specific CUDA toolkit version (cu126 for the onnx and engine installs).
+    a specific CUDA toolkit version (cu126 for the onnx install).
     Blackwell GPUs get the cu128 build in either case (see cuda_index_for_gpu),
     and so does every CUDA install with blackwell=True (--blackwell).
     """
@@ -355,8 +352,7 @@ def install_torch(mode, prefer_gpu=True, cuda_index_url=None, blackwell=False):
         print("Forcing CPU PyTorch install.")
         pip_install(
             f"torch=={TORCH_VERSION}",
-            f"torchvision=={TORCHVISION_VERSION}",
-            "--index-url", PYTORCH_CPU_INDEX_URL,
+                "--index-url", PYTORCH_CPU_INDEX_URL,
         )
         return
 
@@ -369,8 +365,7 @@ def install_torch(mode, prefer_gpu=True, cuda_index_url=None, blackwell=False):
         print("Detected macOS -> installing CPU PyTorch.")
         pip_install(
             f"torch=={TORCH_VERSION}",
-            f"torchvision=={TORCHVISION_VERSION}",
-        )
+            )
         return
 
     if prefer_gpu and has_nvidia_gpu():
@@ -403,7 +398,6 @@ def install_torch(mode, prefer_gpu=True, cuda_index_url=None, blackwell=False):
     print("Installing CPU PyTorch.")
     pip_install(
         f"torch=={TORCH_VERSION}",
-        f"torchvision=={TORCHVISION_VERSION}",
         "--index-url", PYTORCH_CPU_INDEX_URL,
     )
 
@@ -560,12 +554,11 @@ def install_for_pt(mode, blackwell=False):
 
 def install_for_onnx(mode, blackwell=False):
     """
-    ONNX Runtime .onnx inference (network-only Ultralytics export).
-    Ultralytics only requests CUDAExecutionProvider when torch.cuda.is_available(),
-    so onnxruntime-gpu needs CUDA PyTorch next to it. cu126 wheels share the
-    CUDA 12 libraries with the CUDA 12 onnxruntime-gpu candidate (cu128 on
-    Blackwell GPUs, also CUDA 12). onnxruntime itself is installed
-    after requirements.txt (see main), because its GPU check needs onnx.
+    ONNX Runtime .onnx inference (the network and the standalone graph).
+    cu126 PyTorch wheels share the CUDA 12 libraries with the CUDA 12
+    onnxruntime-gpu candidate (cu128 on Blackwell GPUs, also CUDA 12).
+    onnxruntime itself is installed after requirements.txt (see main),
+    because its GPU check needs onnx.
     """
     print("Setting up runtime for .onnx model format.")
     install_torch(
@@ -586,38 +579,14 @@ def install_for_tflite(mode, blackwell=False):
     pip_install_format("tflite")
 
 
-def install_for_engine(mode, blackwell=False):
-    """
-    TensorRT .engine inference. Requires an NVIDIA GPU.
-    .engine files are compiled for a specific GPU and cannot run without one.
-    PyTorch is installed from the cu126 index (cu128 on Blackwell GPUs) to
-    align with tensorrt-cu12, which requires a CUDA 12.x driver.
-    """
-    if not should_use_cuda(mode):
-        raise SystemExit(
-            "ERROR: --model-format engine requires an NVIDIA GPU and CUDA.\n"
-            "       TensorRT .engine files are compiled for a specific GPU.\n"
-            "       Run on an NVIDIA machine, or pass --mode cuda to override."
-        )
-    print("Setting up runtime for TensorRT .engine model format.")
-    install_torch(
-        mode,
-        prefer_gpu=True,
-        cuda_index_url=PYTORCH_CUDA12_INDEX_URL,
-        blackwell=blackwell,
-    )
-    pip_install_format("engine")
-
-
 FORMAT_INSTALLERS = {
     "pt":     install_for_pt,
     "onnx":   install_for_onnx,
     "tflite": install_for_tflite,
-    "engine": install_for_engine,
 }
 
 # Formats that also get ONNX Runtime, installed after requirements.txt.
-FORMATS_WITH_ONNXRUNTIME = {"onnx", "engine"}
+FORMATS_WITH_ONNXRUNTIME = {"onnx"}
 
 
 # -----------------------------
@@ -650,7 +619,6 @@ model formats and inference runtimes installed:
   pt      PyTorch (.pt)      GPU-aware PyTorch (CUDA when available)
   onnx    ONNX Runtime (.onnx)   GPU-aware PyTorch (CUDA 12) + GPU-aware onnxruntime
   tflite  LiteRT (.tflite)   CPU PyTorch + ai-edge-litert
-  engine  TensorRT (.engine) CUDA 12 PyTorch + tensorrt-cu12 + onnxruntime-gpu  [NVIDIA only]
         """,
     )
 
@@ -696,8 +664,8 @@ model formats and inference runtimes installed:
 
     pip_install("--upgrade", "pip")
 
-    # Order matters: PyTorch first, so requirements.txt (ultralytics) does not
-    # pull a default torch wheel from PyPI. ONNX Runtime last, because its GPU
+    # Order matters: PyTorch first, so no other package pulls a default torch
+    # wheel from PyPI. ONNX Runtime last, because its GPU
     # check needs onnx from requirements.txt.
     FORMAT_INSTALLERS[args.model_format](args.mode, blackwell=args.blackwell)
 

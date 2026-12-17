@@ -2,17 +2,19 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Export a trained YOLO bird detection model to a self-contained ONNX graph.
+Export a BirdBox model to a self-contained ONNX graph (the standalone graph).
 
 The exported graph takes raw audio samples and returns merged detections.
 Everything that ``src/inference/detect_birds.py`` does around the network is
 part of the graph: log-floor feature extraction, spectrogram image rendering, clip
 windowing, non-maximum suppression, pixel to time/frequency mapping, and song
 reconstruction. A consumer therefore only needs an ONNX runtime, no librosa,
-matplotlib, or Ultralytics.
+matplotlib or PyTorch.
 
-The Ultralytics exporter is deliberately not used here. It only converts the
-network itself and leaves pre- and postprocessing to the caller.
+The network comes from the model's TorchScript file (``Just-Bird-S_fp32.pt``): its
+output is (clips, 4 + classes, candidates), boxes as centre x, y, width and height in
+pixels, then the class scores. No network code is needed; the graph is traced through
+the TorchScript module.
 
 Graph interface
 ---------------
@@ -22,9 +24,9 @@ Input  ``audio``       float32, shape ``(num_samples,)``
                        1.5 s grid is complete. Detections that fall only in
                        that silence are removed.
 Input  ``conf``        float32, shape ``(1,)``
-                       Confidence threshold. Required. Suggested default 0.15
-                       for Just-Bird, 0.21 for Birds-With-Labels (also stored in
-                       ONNX metadata as ``default_conf``).
+                       Confidence threshold. Required. Suggested default: the
+                       model's (Just-Bird-S 0.45, Just-Bird-N 0.36), stored in
+                       ONNX metadata as ``default_conf``.
 Input  ``song_gap``    float32, shape ``(1,)``
                        Required. Song-merge graphs: max gap in seconds between
                        detections to merge into the same song, suggested 0.1.
@@ -37,18 +39,11 @@ Output ``detections``  float32, shape ``(num_detections, 8)`` with columns
                        ``[time_start, time_end, freq_low_hz, freq_high_hz,
                        avg_confidence, max_confidence, detections_merged,
                        class_id]``.
-Output ``labels``      float32, shape ``(num_detections, 6)``. Models with a
-                       bird class (Birds-With-Labels) only: the top three
-                       species ids of each detection, then their scores, -1 and
-                       0 where there is none. ``class_id`` is the first of them
-                       when its score reaches 0.25 (metadata
-                       ``default_label_conf``), else the bird class, as in
-                       ``detect_birds.py``.
 
 Times are seconds from the start of the input audio. Frequencies are Hz.
 Rows are merged segments, matching the default ``detect_birds.py`` merge
 path for the model's species mapping (window fusion for
-Just-Bird and Birds-With-Labels, song reconstruction for other models).
+Just-Bird, song reconstruction for other models).
 
 Reimplemented dependencies
 --------------------------
@@ -63,7 +58,7 @@ the graph) and torch (graph operations):
 * the log-floor features (dB minus each band's 20th-percentile noise floor),
   with the percentile taken from a sort (``numpy.percentile``, linear)
 * colormap lookup and figure rasterization (``librosa.display.specshow``)
-* NMS and box decoding (``ultralytics`` postprocessing)
+* NMS and box decoding (``model_loading.decode_predictions``)
 * song reconstruction and window fusion (``merge_detections`` in ``detect_birds.py``)
 
 The rendered spectrogram images are bit-identical to the PNG files the reference
@@ -85,14 +80,16 @@ Known deviations from detect_birds.py
   front of each segment (a warm-up kept from the training pipeline, they enter
   the floor percentile). The reference repeats ``frames // 4`` when that is smaller, which
   only happens for inputs below roughly 4.3 s.
-* ``--max-det`` limits detections per class and clip, not per clip. The
-  Ultralytics pre-NMS cap of 30000 boxes is not applied. Both only matter at
-  very low confidence thresholds.
+* ``--max-det`` limits detections per class and clip, not per clip. It only
+  matters at very low confidence thresholds.
 
 Usage:
-    python src/inference/onnx_export.py
-    python src/inference/onnx_export.py --pt-model models/Birds-With-Labels_fp32.pt --precision fp16
-    python src/inference/onnx_export.py --precision fp32 --output-path build/bird.onnx
+    python src/inference/onnx_export.py --pt-model models/Just-Bird-S_fp32.pt --precision fp16
+    python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --output-path build/bird.onnx
+
+``--precision fp16`` stores the network's weights as fp16 and computes in fp32 (a Cast
+after each weight): the file halves, the arithmetic stays that of the fp32 graph. The
+spectrogram's constants (DFT, mel filters, colour table) stay fp32.
 """
 
 from __future__ import annotations
@@ -125,12 +122,7 @@ else:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import config
 
-try:
-    from .utils import bird_labels
-except ImportError:
-    from utils import bird_labels
-
-DEFAULT_PT_MODEL = "models/Just-Bird_fp32.pt"
+DEFAULT_PT_MODEL = "models/Just-Bird-S_fp32.pt"
 DEFAULT_OUTPUT_TEMPLATE = "private_models/{model_name}_{precision}.onnx"
 DEFAULT_OPSET = 17  # operation set version
 
@@ -186,8 +178,7 @@ VMAX = 100.0
 MAX_FREQ = 15000
 MIN_FREQ = 50
 
-# The suggested conf comes from detect_birds.resolve_conf (0.15 for Just-Bird,
-# 0.21 for Birds-With-Labels).
+# The suggested conf comes from the model file's metadata (detect_birds.resolve_conf otherwise).
 DEFAULT_NMS_IOU = 0.7
 DEFAULT_SONG_GAP = 0.1
 # Fusion graphs: the song_gap input is the phrase gap (0 = off); its default
@@ -201,8 +192,7 @@ FUSION_JOIN_GAP = -0.05
 FUSION_JOIN_FREQ_IOU = 0.8
 FUSION_NESTED_RATIO = 0.8
 
-PRECISION_CHOICES = ("fp32", "fp16", "native")
-TORCH_DTYPE_FOR_PRECISION = {"fp32": torch.float32, "fp16": torch.float16}
+PRECISION_CHOICES = ("fp32", "fp16")
 
 MIN_AUDIO_SECONDS = CLIP_LENGTH_SECONDS
 MIN_CLIP_SAMPLES = int(round(CLIP_LENGTH_SECONDS * SAMPLE_RATE))
@@ -243,8 +233,6 @@ RAW_COL_CLASS = 6
 RAW_COL_CLIP_START = 7   # absolute start of the detection's clip (window fusion)
 RAW_COL_FILE_END = 8     # end of the file's last clip (window fusion)
 RAW_COLUMNS = 9
-# Bird-class graphs: the boxes around a kept box whose species scores it takes (species_labels).
-LABEL_POOL_ANCHORS = 64
 
 # The DFT in two stages: sample DFT_N2 n1 + n2 of a frame, bin k1 + DFT_N1 k2 (N_FFT = DFT_N1 DFT_N2)
 DFT_N1, DFT_N2 = 32, 64
@@ -416,7 +404,7 @@ def colormap_lookup_table(name: str = COLORMAP) -> np.ndarray:
     Return the 8-bit RGB lookup table of a matplotlib colormap, scaled to [0, 1].
 
     ``librosa.display.specshow`` rasterizes feature values through this table, and
-    Ultralytics then divides the resulting image by 255. Indexing the colormap
+    the network's input is that image divided by 255. Indexing the colormap
     with integers returns its entries directly, without going through a
     normalization step.
 
@@ -450,54 +438,52 @@ def nearest_column_index(source_width: int, target_width: int) -> np.ndarray:
 # Non-maximum suppression
 # --------------------------------------------------------------------------- #
 
-class _NonMaxSuppression(torch.autograd.Function):
+def _nms_kept(corners, scores, iou):
     """
-    ONNX ``NonMaxSuppression`` with an eager fallback used while tracing.
-
-    The ONNX operator suppresses per batch entry and per class in one call,
-    which is exactly what the Ultralytics postprocessing does with its class
-    offset trick. Boxes stay in ``xywh``, so ``center_point_box=1``.
+    The greedy suppression of ``model_loading.decode_predictions`` (numpy), which detect_birds.py
+    uses, so the eager graph and the Python path keep the same boxes.
     """
+    try:
+        from .utils.model_loading import _nms
+    except ImportError:
+        from utils.model_loading import _nms
+    return _nms(corners, scores, iou)
 
-    @staticmethod
-    def forward(ctx, boxes, scores, max_output_per_class, iou_threshold, score_threshold):
-        from torchvision.ops import nms
 
-        limit = int(max_output_per_class.item())
-        iou = float(iou_threshold.item())
-        minimum_score = float(score_threshold.item())
+def _nms_impl(boxes, scores, max_output_per_class, iou_threshold, score_threshold):
+    limit = int(max_output_per_class.reshape(-1)[0].item())
+    iou = float(iou_threshold.reshape(-1)[0].item())
+    minimum_score = float(score_threshold.reshape(-1)[0].item())
+    half_size = boxes[..., 2:] / 2.0
+    corners = torch.cat([boxes[..., :2] - half_size, boxes[..., :2] + half_size], dim=-1)
+    selected = []
+    for batch in range(boxes.shape[0]):
+        for class_id in range(scores.shape[1]):
+            class_scores = scores[batch, class_id]
+            candidates = (class_scores > minimum_score).nonzero().flatten()
+            if candidates.numel() == 0:
+                continue
+            kept = _nms_kept(corners[batch].index_select(0, candidates).cpu().numpy(),
+                             class_scores.index_select(0, candidates).cpu().numpy(), iou)[:limit]
+            for box_index in candidates[torch.from_numpy(kept)].tolist():
+                selected.append([batch, class_id, box_index])
+    return torch.tensor(selected, dtype=torch.int64, device=boxes.device).reshape(-1, 3)
 
-        half_size = boxes[..., 2:] / 2.0
-        corners = torch.cat([boxes[..., :2] - half_size, boxes[..., :2] + half_size], dim=-1)
 
-        selected = []
-        for batch in range(boxes.shape[0]):
-            for class_id in range(scores.shape[1]):
-                class_scores = scores[batch, class_id]
-                candidates = (class_scores > minimum_score).nonzero().flatten()
-                if candidates.numel() == 0:
-                    continue
-                kept = nms(
-                    corners[batch].index_select(0, candidates),
-                    class_scores.index_select(0, candidates),
-                    iou,
-                )[:limit]
-                for box_index in candidates.index_select(0, kept).tolist():
-                    selected.append([batch, class_id, box_index])
+def _nms_symbolic(g, boxes, scores, max_output_per_class, iou_threshold, score_threshold):
+    return g.op("NonMaxSuppression", boxes, scores, max_output_per_class, iou_threshold, score_threshold,
+                center_point_box_i=1)
 
-        return torch.tensor(selected, dtype=torch.int64, device=boxes.device).reshape(-1, 3)
 
-    @staticmethod
-    def symbolic(g, boxes, scores, max_output_per_class, iou_threshold, score_threshold):
-        return g.op(
-            "NonMaxSuppression",
-            boxes,
-            scores,
-            max_output_per_class,
-            iou_threshold,
-            score_threshold,
-            center_point_box_i=1,
-        )
+# ONNX NonMaxSuppression as a PyTorch operator (birdbox::nms): eager it runs _nms_impl, in the ONNX
+# export it becomes the ONNX operator. An operator, unlike a Python autograd.Function, stays in a graph
+# traced by torch.jit.trace, which the export of a TorchScript network needs (_traced_for_export).
+if not hasattr(torch.ops, "birdbox") or not hasattr(torch.ops.birdbox, "nms"):
+    _BIRDBOX_LIB = torch.library.Library("birdbox", "DEF")
+    _BIRDBOX_LIB.define("nms(Tensor boxes, Tensor scores, Tensor max_output_per_class, "
+                        "Tensor iou_threshold, Tensor score_threshold) -> Tensor")
+    _BIRDBOX_LIB.impl("nms", _nms_impl, "CompositeExplicitAutograd")
+    torch.onnx.register_custom_op_symbolic("birdbox::nms", _nms_symbolic, 11)
 
 
 # --------------------------------------------------------------------------- #
@@ -994,55 +980,6 @@ def merge_raw_songs(
     )
 
 
-@torch.jit.script
-def name_songs_tensor(
-    songs: torch.Tensor,
-    raw: torch.Tensor,
-    labels: torch.Tensor,
-    top_k: int,
-    bird_id: int,
-    label_conf: float,
-) -> Tuple[torch.Tensor, torch.Tensor]:
-    """
-    Name merged bird boxes (``bird_labels.merge_and_label`` after its merge).
-
-    Each song takes, per species, the highest score among the raw rows whose
-    centre lies inside it. Its class becomes the best species when that score
-    reaches ``label_conf``, and stays ``bird_id`` otherwise.
-
-    Args:
-        songs: Merged rows, the 8 output columns.
-        raw: Raw rows the songs were merged from.
-        labels: Per raw row its ``top_k`` species ids, then their scores.
-
-    Returns:
-        The songs with their classes, and per song its ``top_k`` species ids,
-        then their scores (-1 and 0 where there is none).
-    """
-    n = int(songs.size(0))
-    named = torch.zeros((n, 2 * top_k), dtype=songs.dtype, device=songs.device)
-    time = (raw[:, 1] + raw[:, 2]) * 0.5
-    freq = (raw[:, 3] + raw[:, 4]) * 0.5
-    ids = labels[:, :top_k].reshape(-1)
-    for i in range(n):
-        inside = (
-            (time >= songs[i, 0]) & (time <= songs[i, 1])
-            & (freq >= songs[i, 2]) & (freq <= songs[i, 3])
-        )
-        scores = labels[:, top_k:]
-        scores = torch.where(inside.unsqueeze(1), scores, torch.full_like(scores, -1.0)).reshape(-1)
-        for j in range(top_k):
-            best = scores.argmax(dim=0, keepdim=True)
-            score = scores.index_select(0, best)
-            species = torch.where(score >= 0.0, ids.index_select(0, best), torch.full_like(score, -1.0))
-            named[i, j] = species[0]
-            named[i, top_k + j] = torch.clamp(score, min=0.0)[0]
-            scores = torch.where(ids == species, torch.full_like(scores, -1.0), scores)
-    is_named = (named[:, top_k] >= label_conf) & (named[:, 0] >= 0.0)
-    class_id = torch.where(is_named, named[:, 0], torch.full_like(named[:, 0], float(bird_id)))
-    return torch.cat([songs[:, :7], class_id.unsqueeze(1)], dim=1), named
-
-
 # --------------------------------------------------------------------------- #
 # The graph
 # --------------------------------------------------------------------------- #
@@ -1051,7 +988,7 @@ class BirdDetectionGraph(nn.Module):
     """
     Audio in, merged songs out.
 
-    Wraps a fused Ultralytics detection model with the feature extraction of
+    Wraps the detection network (TorchScript) with the feature extraction of
     ``src/inference/utils/log_floor.py`` (log-floor), the box decoding of
     ``src/inference/detect_birds.py``, and song reconstruction.
 
@@ -1075,20 +1012,11 @@ class BirdDetectionGraph(nn.Module):
         max_detections: int = DEFAULT_MAX_DET,
         freq_iou_threshold: float = -1.0,
         merge_method: str = "reconstruct",
-        bird_id: Optional[int] = None,
-        label_pool: float = bird_labels.DEFAULT_POOL_IOU,
     ):
         super().__init__()
 
         self.network = detection_model
         self.num_classes = num_classes
-        # Python values, fixed at export. A model with a bird class finds boxes by the
-        # bird score alone and adds the top label_k species of each (see bird_labels.py).
-        self.bird_id = bird_id
-        self.label_k = 0 if bird_id is None else min(bird_labels.TOP_K, bird_id)
-        # Columns of detection_rows
-        self.row_columns = RAW_COLUMNS + 2 * self.label_k
-        self.label_pool = float(label_pool)
         # Python float. Negative keeps the time-only merger in the traced graph.
         self.freq_iou_threshold = float(freq_iou_threshold)
         # Python string: "fusion" or "reconstruct", fixed at export.
@@ -1131,10 +1059,6 @@ class BirdDetectionGraph(nn.Module):
             self.register_buffer("floor_steps", torch.arange(width, dtype=torch.int64))
         self.register_buffer("max_detections", torch.tensor([max_detections], dtype=torch.int64))
         self.register_buffer("nms_iou_threshold", torch.tensor([nms_iou_threshold], dtype=torch.float32))
-        if bird_id is not None:
-            only_bird = torch.zeros((1, num_classes, 1), dtype=torch.float32)
-            only_bird[0, bird_id, 0] = 1.0
-            self.register_buffer("only_bird", only_bird)
 
     # -- feature extraction ------------------------------------------------- #
 
@@ -1393,7 +1317,7 @@ class BirdDetectionGraph(nn.Module):
         conf: torch.Tensor,
     ) -> torch.Tensor:
         """
-        Run the features, YOLO, and NMS for one minute-style segment.
+        Run the features, the network, and NMS for one minute-style segment.
 
         Matches the per-segment path of
         ``log_floor.compute_features_for_inference``: optional 2 s of context
@@ -1409,7 +1333,7 @@ class BirdDetectionGraph(nn.Module):
             db, sound = self.history_db(history)
             clip_times = self.segment_clip_times(seg_t0, seg_t1, duration)
             if clip_times.shape[0] == 0:
-                return samples.new_zeros((0, self.row_columns))
+                return samples.new_zeros((0, RAW_COLUMNS))
             clips = self.rolling_clips(db, first_frame, clip_times)
             clips = clips - self.rolling_floor(db, sound, first_frame, clip_times)
         else:
@@ -1418,7 +1342,7 @@ class BirdDetectionGraph(nn.Module):
             segment = samples[padded_start:padded_end]
 
             if segment.numel() < 2 * N_FFT:
-                return samples.new_zeros((0, self.row_columns))
+                return samples.new_zeros((0, RAW_COLUMNS))
 
             features = self.features_from_segment_audio(segment)
             padded_start_time = samples.new_tensor(padded_start / float(SAMPLE_RATE))
@@ -1426,11 +1350,11 @@ class BirdDetectionGraph(nn.Module):
                 features, padded_start_time, seg_t0, seg_t1, duration
             )
             if clips.shape[0] == 0:
-                return samples.new_zeros((0, self.row_columns))
+                return samples.new_zeros((0, RAW_COLUMNS))
 
         images = self.render(clips)
-        predictions = self.network(images.to(self.network_dtype)).to(torch.float32)
-        return self.detection_rows(predictions, conf, clip_times, duration)
+        predictions = self.run_network(images)
+        return self.postprocess(predictions, conf, clip_times, duration)
 
     def detect_segment_tensor(
         self,
@@ -1443,7 +1367,7 @@ class BirdDetectionGraph(nn.Module):
 
         ``segment_index`` is a scalar int64. Empty segments still run one dummy
         clip through the network so the exported graph never hits a 0-batch
-        Reshape inside YOLO, then discards those rows.
+        Reshape inside the network, then discards those rows.
         """
         samples = samples.reshape(-1).to(torch.float32)
         samples, content_end = _pad_to_clip_length(samples)
@@ -1495,15 +1419,24 @@ class BirdDetectionGraph(nn.Module):
             safe_clips = safe_clips - self.rolling_floor(db, sound, first_frame, safe_times)
 
         images = self.render(safe_clips)
-        predictions = self.network(images.to(self.network_dtype)).to(torch.float32)
-        raw = self.detection_rows(predictions, conf, safe_times, file_duration)
+        predictions = self.run_network(images)
+        raw = self.postprocess(predictions, conf, safe_times, file_duration)
 
         # Keep every detection when the segment had real clips. Drop all rows
-        # for empty segments (the one dummy clip is only there for YOLO shape).
+        # for empty segments (the one dummy clip is only there for the network's shapes).
         n_real_t = like.new_zeros(()).long() + n_real
         keep = torch.arange(raw.shape[0], device=raw.device) >= 0
         keep = keep & (n_real_t > 0)
         return _limit_raw_to_content(raw[keep], content_end, file_duration)
+
+    def run_network(self, images: torch.Tensor) -> torch.Tensor:
+        """The network on the clip images, (clips, 4 + classes, candidates) in fp32. A TorchScript
+        network is called through its forward method: the tracer of the ONNX export does not
+        accept a call of the scripted module itself."""
+        images = images.to(self.network_dtype)
+        if isinstance(self.network, torch.jit.ScriptModule):
+            return self.network.forward(images).to(torch.float32)
+        return self.network(images).to(torch.float32)
 
     # -- image rendering ---------------------------------------------------- #
 
@@ -1537,36 +1470,18 @@ class BirdDetectionGraph(nn.Module):
 
     # -- postprocessing ----------------------------------------------------- #
 
-    def detection_rows(
-        self,
-        predictions: torch.Tensor,
-        conf: torch.Tensor,
-        clip_times: torch.Tensor,
-        file_duration: torch.Tensor,
-    ) -> torch.Tensor:
-        """Raw rows (RAW_COLUMNS), in a model with a bird class with their species_labels behind them."""
-        if self.bird_id is None:
-            return self.postprocess(predictions, conf, clip_times, file_duration)
-        return torch.cat(self.postprocess(predictions, conf, clip_times, file_duration, with_labels=True), dim=1)
-
     def postprocess(
         self,
         predictions: torch.Tensor,
         conf: torch.Tensor,
         clip_times: torch.Tensor,
         file_duration: torch.Tensor,
-        with_labels: bool = False,
-    ):
+    ) -> torch.Tensor:
         """
         Suppress overlapping boxes and convert pixels to seconds and Hz.
 
-        A model with a bird class (``bird_id``) competes on the bird score alone,
-        so every row is of class bird. ``with_labels`` then also returns each
-        row's top species and their scores (``species_labels``).
-
-        Mirrors ``ultralytics.utils.ops.non_max_suppression`` with
-        ``multi_label=False``: only the strongest class of a box competes, and
-        suppression runs per class. Absolute clip start times come from
+        As ``model_loading.decode_predictions``: only the strongest class of a box
+        competes, and suppression runs per class. Absolute clip start times come from
         ``clip_times``. Frequency mapping matches
         ``BirdCallDetector.pixels_to_hz``.
 
@@ -1580,14 +1495,11 @@ class BirdDetectionGraph(nn.Module):
         boxes = predictions[:, :4, :].permute(0, 2, 1)
         scores = predictions[:, 4:, :]
 
-        if self.bird_id is not None:
-            scores = scores * self.only_bird
-        else:
-            strongest = scores.amax(dim=1, keepdim=True)
-            scores = torch.where(scores >= strongest, scores, torch.zeros_like(scores))
+        strongest = scores.amax(dim=1, keepdim=True)
+        scores = torch.where(scores >= strongest, scores, torch.zeros_like(scores))
 
         score_threshold = conf.reshape(-1)[:1].to(dtype=torch.float32)
-        selected = _NonMaxSuppression.apply(
+        selected = torch.ops.birdbox.nms(
             boxes,
             scores,
             self.max_detections,
@@ -1639,60 +1551,7 @@ class BirdDetectionGraph(nn.Module):
             ],
             dim=1,
         )
-        if not with_labels:
-            return raw
-        return raw, self.species_labels(predictions, boxes, score_threshold, clip_index, box_index)
-
-    def species_labels(
-        self,
-        predictions: torch.Tensor,
-        boxes: torch.Tensor,
-        score_threshold: torch.Tensor,
-        clip_index: torch.Tensor,
-        box_index: torch.Tensor,
-    ) -> torch.Tensor:
-        """
-        Top species of each kept bird box, as ``bird_labels.bird_label_nms``.
-
-        Per species, the maximum score over the boxes of the same clip above the
-        confidence that overlap the kept box at IoU >= ``label_pool`` (its own
-        anchor among them). Only the LABEL_POOL_ANCHORS boxes that overlap it most
-        are looked at, so the graph never holds a (rows, anchors, species) tensor.
-        ``label_pool`` 0 takes the kept box's own anchor.
-
-        Returns ``(rows, 2 * k)``: k species ids (as float32), then their scores.
-        """
-        bird = self.bird_id
-        k = self.label_k
-        species = predictions[:, 4:4 + bird, :].permute(0, 2, 1).reshape(-1, bird)
-        # One dummy row (anchor 0 of clip 0), dropped at the end: ONNX Runtime Web fails on
-        # a TopK of zero rows, a chunk without boxes
-        rows_out = clip_index.shape[0]
-        clip_index = torch.cat([clip_index, clip_index.new_zeros((1,))])
-        box_index = torch.cat([box_index, box_index.new_zeros((1,))])
-        if self.label_pool > 0:
-            centre = boxes[..., :2]
-            half = boxes[..., 2:4] / 2.0
-            corners = torch.cat([centre - half, centre + half], dim=-1)      # (clips, anchors, 4)
-            clip_corners = corners.index_select(0, clip_index)                 # (rows, anchors, 4)
-            flat = corners.reshape(-1, 4)
-            kept = flat.index_select(0, clip_index * self.num_anchors + box_index).unsqueeze(1)
-            lo = torch.maximum(kept[..., :2], clip_corners[..., :2])
-            hi = torch.minimum(kept[..., 2:], clip_corners[..., 2:])
-            inter = torch.clamp(hi - lo, min=0.0).prod(-1)
-            area = lambda c: (c[..., 2] - c[..., 0]) * (c[..., 3] - c[..., 1])  # noqa: E731
-            iou = inter / (area(kept) + area(clip_corners) - inter + 1e-9)
-            bird_score = predictions[:, 4 + bird, :].index_select(0, clip_index)
-            near = (iou >= self.label_pool) & (bird_score > score_threshold)
-            take = min(LABEL_POOL_ANCHORS, self.num_anchors)
-            rank, anchor = torch.topk(torch.where(near, iou, -torch.ones_like(iou)), take, dim=1)
-            rows = (clip_index.unsqueeze(1) * self.num_anchors + anchor).reshape(-1)
-            scores = species.index_select(0, rows).reshape(-1, take, bird)
-            scores = torch.where((rank >= 0).unsqueeze(-1), scores, torch.zeros_like(scores)).amax(1)
-        else:
-            scores = species.index_select(0, clip_index * self.num_anchors + box_index)
-        top, ids = torch.topk(scores, k, dim=1)
-        return torch.cat([ids.to(torch.float32), top], dim=1)[:rows_out]
+        return raw
 
     def pixels_to_hz(self, y_pixel: torch.Tensor) -> torch.Tensor:
         """Convert image rows to Hz, inverting the mel mapping used for labels."""
@@ -1708,7 +1567,7 @@ class BirdDetectionGraph(nn.Module):
         """Walk the file in 60 s feature segments and concatenate raw detections."""
         samples = audio.reshape(-1).to(torch.float32)
         num_samples = int(samples.shape[0])
-        empty = samples.new_zeros((0, self.row_columns))
+        empty = samples.new_zeros((0, RAW_COLUMNS))
         if num_samples <= 0:
             return empty
 
@@ -1743,7 +1602,7 @@ class BirdDetectionGraph(nn.Module):
         if clips.shape[0] == 0:
             return samples.new_zeros((0, RAW_COLUMNS))
         images = self.render(clips)
-        predictions = self.network(images.to(self.network_dtype)).to(torch.float32)
+        predictions = self.run_network(images)
         analyzed = samples.new_zeros(()).float() + (samples.shape[0] / float(SAMPLE_RATE))
         raw = self.postprocess(predictions, conf, clip_times, analyzed)
         return _limit_raw_to_content(raw, content_end, analyzed)
@@ -1757,22 +1616,18 @@ class BirdDetectionGraph(nn.Module):
         song_gap: torch.Tensor,
     ):
         """
-        Run the full detection pipeline. Returns the detections, and for a model
-        with a bird class also their labels.
+        Run the full detection pipeline. Returns the detections.
 
         Walks 60 s feature segments (matching ``detect_birds.py``), then merges
         songs. The ONNX exporter builds the same walk as an ONNX ``Loop``.
         """
         rows = self.detect_all_segments(audio, conf)
-        if self.bird_id is None:
-            return merge_raw_songs(rows, song_gap, self.freq_iou_threshold, self.merge_method)
-        _, detections, labels = NamedSongReconstructor(self)(rows[:, :RAW_COLUMNS], rows[:, RAW_COLUMNS:], song_gap)
-        return detections, labels
+        return merge_raw_songs(rows, song_gap, self.freq_iou_threshold, self.merge_method)
 
 
 class SegmentBody(nn.Module):
     """
-    One 60 s segment (features + YOLO + NMS).
+    One 60 s segment (features + network + NMS).
 
     Kept as a standalone module for experiments with ONNX Loop wrapping and for
     hosts that prefer to drive the 60 s walk themselves.
@@ -1812,8 +1667,7 @@ class StreamDetect(nn.Module):
     and the start times of some windows -> their raw rows (RAW_COLUMNS), the rows the
     segment graph gives for these windows, with the file end (column 8) 0 and the clip
     index (column 0) counted in this call. The frames must cover each window's floor
-    window and its 252 frames. A bird-class graph also returns labels, row by row
-    (BirdDetectionGraph.species_labels).
+    window and its 252 frames.
     """
 
     def __init__(self, core: BirdDetectionGraph):
@@ -1826,8 +1680,8 @@ class StreamDetect(nn.Module):
         clips = core.rolling_clips(db, first_frame, times)
         clips = clips - core.rolling_floor(db, sound, first_frame, times)
         images = core.render(clips)
-        predictions = core.network(images.to(core.network_dtype)).to(torch.float32)
-        return core.postprocess(predictions, conf, times, times.new_zeros(()), with_labels=core.bird_id is not None)
+        predictions = core.run_network(images)
+        return core.postprocess(predictions, conf, times, times.new_zeros(()))
 
 
 class SongReconstructor(nn.Module):
@@ -1842,79 +1696,35 @@ class SongReconstructor(nn.Module):
         return merge_raw_songs(raw, song_gap, self.freq_iou_threshold, self.merge_method)
 
 
-class NamedSongReconstructor(nn.Module):
-    """
-    SongReconstructor for a model with a bird class: the merge, then the species of each
-    merged box. Returns the merged boxes before naming (all of class bird, what the demo's
-    JavaScript merge is compared with), the named ones, and their labels.
-    """
-
-    def __init__(self, core: BirdDetectionGraph):
-        super().__init__()
-        self.freq_iou_threshold = core.freq_iou_threshold
-        self.merge_method = core.merge_method
-        self.label_k = core.label_k
-        self.bird_id = core.bird_id
-
-    def forward(self, raw: torch.Tensor, raw_labels: torch.Tensor, song_gap: torch.Tensor):
-        merged = merge_raw_songs(raw, song_gap, self.freq_iou_threshold, self.merge_method)
-        detections, labels = name_songs_tensor(
-            merged, raw, raw_labels, self.label_k, self.bird_id, bird_labels.DEFAULT_LABEL_CONF
-        )
-        return merged, detections, labels
-
-
 # --------------------------------------------------------------------------- #
 # Export
 # --------------------------------------------------------------------------- #
 
-def load_detection_model(pt_model: str) -> Tuple[nn.Module, int, Dict[int, str], torch.dtype]:
+def load_detection_model(pt_model: str) -> Tuple[nn.Module, int, Dict[int, str], Dict]:
     """
-    Load a YOLO checkpoint and prepare its network for export.
-
-    Fusing Conv and BatchNorm and switching the detection head into export mode
-    is what Ultralytics does before any conversion, so the graph matches what
-    ``.pt`` inference computes.
+    Load a model's TorchScript network for export (``torch.jit.load``, on the CPU).
 
     Returns:
-        network: Fused detection model in eval mode
-        image_size: Training image size stored in the checkpoint
-        names: Class index to name mapping of the checkpoint
-        dtype: Precision the checkpoint weights are stored in
+        network: The TorchScript module in eval mode
+        image_size: Input image size (256)
+        names: Class index to name mapping (the file's metadata, else {0: "bird"})
+        metadata: The export's metadata (model, default_conf, ...), may be empty
     """
-    from ultralytics import YOLO
-    from ultralytics.nn.modules.head import Detect
-
-    yolo = YOLO(pt_model)
-    image_size = int(yolo.overrides.get("imgsz", IMAGE_SIZE))
-    names = dict(yolo.model.names)
-    dtype = next(yolo.model.parameters()).dtype
-
-    network = deepcopy(yolo.model).float().eval()
-    network = network.fuse()
-    for module in network.modules():
-        if isinstance(module, Detect):
-            module.export = True
-            module.dynamic = False
-            module.format = "onnx"
+    extra = {"birdbox.json": ""}
+    try:
+        network = torch.jit.load(pt_model, map_location="cpu", _extra_files=extra)
+    except RuntimeError as exc:
+        raise SystemExit(
+            f"Error: {pt_model} is not a TorchScript file ({exc.__class__.__name__}). The exporter takes the "
+            "model's .pt release file (Just-Bird-S_fp32.pt, Just-Bird-N_fp32.pt). YOLO checkpoints of "
+            "BirdBox 2.2.2 and earlier need that version's exporter."
+        )
+    network.eval()
     for parameter in network.parameters():
         parameter.requires_grad = False
-
-    return network, image_size, names, dtype
-
-
-def resolve_precision(precision: str, checkpoint_dtype: torch.dtype) -> Tuple[str, torch.dtype]:
-    """
-    Resolve the requested precision to a label and a torch dtype.
-
-    ``native`` keeps whatever the checkpoint holds, so exports stay lossless by
-    default.
-    """
-    if precision != "native":
-        return precision, TORCH_DTYPE_FOR_PRECISION[precision]
-
-    label = "fp16" if checkpoint_dtype == torch.float16 else "fp32"
-    return label, TORCH_DTYPE_FOR_PRECISION[label]
+    metadata = json.loads(extra["birdbox.json"]) if extra["birdbox.json"] else {}
+    names = {int(k): v for k, v in (metadata.get("names") or {0: "bird"}).items()}
+    return network, int(metadata.get("image_size", IMAGE_SIZE)), names, metadata
 
 
 def probe_network(network: nn.Module, image_size: int) -> Tuple[int, int]:
@@ -1953,8 +1763,7 @@ def graph_metadata(
     max_detections: int,
     freq_iou_threshold: float = -1.0,
     merge_method: str = "reconstruct",
-    bird_id: Optional[int] = None,
-    label_pool: float = 0.0,
+    model_name: Optional[str] = None,
 ) -> Dict[str, str]:
     """Describe the graph interface for consumers that only have the .onnx file."""
     if merge_method == "fusion":
@@ -1969,6 +1778,7 @@ def graph_metadata(
             f"{default_song_gap} seconds"
         )
     return {
+        **({"model": model_name} if model_name else {}),
         "source_model": Path(pt_model).name,
         "precision": precision,
         "species_mapping": species_mapping or "unknown",
@@ -1991,18 +1801,6 @@ def graph_metadata(
         "default_conf": str(default_conf),
         "default_song_gap": str(default_song_gap),
         "merge_method": merge_method,
-        **({
-            "bird_class_id": str(bird_id),
-            "default_label_conf": str(bird_labels.DEFAULT_LABEL_CONF),
-            "label_pool_iou": str(label_pool),
-            "labels": (
-                f"Bird class {bird_id}: boxes are found by the bird score. Output labels: float32 "
-                f"(num_detections, {2 * bird_labels.TOP_K}), per detection its top {bird_labels.TOP_K} species "
-                f"ids, then their scores (-1 and 0 where there is none). class_id is the top species when its "
-                f"score reaches default_label_conf, else {bird_id}. stream_detect returns labels "
-                f"(num_raw, {2 * bird_labels.TOP_K}) the same way per raw row, and raw rows of class {bird_id}."
-            ),
-        } if bird_id is not None else {}),
         "nms_iou_threshold": str(nms_iou_threshold),
         "max_detections_per_class": str(max_detections),
         **(
@@ -2049,7 +1847,7 @@ def export_onnx(
     """
     Export audio -> songs with a 60 s feature segment Loop.
 
-    The segment body (features + YOLO + NMS) and song reconstructor are exported
+    The segment body (features + network + NMS) and song reconstructor are exported
     with the TorchScript ONNX path, then composed into one ORT-loadable model.
     ``conf`` and ``song_gap`` stay required graph inputs so browser, Raven, and
     desktop hosts all tune them the same way. Suggested defaults are written to
@@ -2071,11 +1869,7 @@ def export_onnx(
             graph(dummy_audio, dummy_conf, dummy_song_gap)
 
     body = SegmentBody(graph).eval()
-    labelled = graph.bird_id is not None
-    if labelled:
-        recon = NamedSongReconstructor(graph).eval()
-    else:
-        recon = SongReconstructor(graph.freq_iou_threshold, graph.merge_method).eval()
+    recon = SongReconstructor(graph.freq_iou_threshold, graph.merge_method).eval()
 
     export_kwargs = dict(opset_version=opset, do_constant_folding=True)
     if "dynamo" in inspect.signature(torch.onnx.export).parameters:
@@ -2088,7 +1882,7 @@ def export_onnx(
 
         with torch.no_grad():
             torch.onnx.export(
-                body,
+                _traced_for_export(graph, body, (dummy_audio, dummy_index, dummy_conf)),
                 (dummy_audio, dummy_index, dummy_conf),
                 str(body_path),
                 input_names=["audio", "segment_index", "conf"],
@@ -2101,21 +1895,16 @@ def export_onnx(
             )
             raw_example = body(dummy_audio, dummy_index, dummy_conf)
             if raw_example.shape[0] == 0:
-                raw_example = torch.zeros((1, graph.row_columns), dtype=torch.float32)
-            recon_inputs = {"raw": raw_example[:, :RAW_COLUMNS]}
-            recon_outputs = ["detections"]
-            if labelled:
-                recon_inputs["raw_labels"] = raw_example[:, RAW_COLUMNS:]
-                recon_outputs = ["merged", "detections", "labels"]
+                raw_example = torch.zeros((1, RAW_COLUMNS), dtype=torch.float32)
             torch.onnx.export(
                 recon,
-                (*recon_inputs.values(), dummy_song_gap),
+                (raw_example, dummy_song_gap),
                 str(recon_path),
-                input_names=[*recon_inputs, "song_gap"],
-                output_names=recon_outputs,
+                input_names=["raw", "song_gap"],
+                output_names=["detections"],
                 dynamic_axes={
-                    **{name: {0: "num_raw"} for name in recon_inputs},
-                    **{name: {0: "num_detections"} for name in recon_outputs},
+                    "raw": {0: "num_raw"},
+                    "detections": {0: "num_detections"},
                 },
                 **export_kwargs,
             )
@@ -2123,10 +1912,21 @@ def export_onnx(
         stream_paths = None
         if FLOOR_WINDOW_SECONDS:
             stream_paths = export_stream_graphs(graph, tmp_dir, export_kwargs)
-        compose_segment_loop_onnx(body_path, recon_path, output_path, opset, stream_paths, graph.row_columns)
+        compose_segment_loop_onnx(body_path, recon_path, output_path, opset, stream_paths)
 
 
 STREAM_DOMAIN = "birdbox.stream"
+
+
+def _traced_for_export(graph: BirdDetectionGraph, module: nn.Module, inputs: Tuple) -> nn.Module:
+    """
+    The module to give torch.onnx.export. With a TorchScript network, a ScriptModule traced by
+    torch.jit.trace: the ONNX exporter's own tracer rejects calls of a scripted submodule
+    ("not part of the active trace"), torch.jit.trace records them, and the exporter inlines them.
+    """
+    if not isinstance(graph.network, torch.jit.ScriptModule):
+        return module
+    return torch.jit.trace(module, inputs, check_trace=False)
 
 
 def export_stream_graphs(graph: BirdDetectionGraph, tmp_dir: Path, export_kwargs) -> Dict[str, Path]:
@@ -2141,8 +1941,7 @@ def export_stream_graphs(graph: BirdDetectionGraph, tmp_dir: Path, export_kwargs
     conf = torch.tensor([0.15], dtype=torch.float32)
     detector = StreamDetect(graph).eval()
     with torch.no_grad():
-        # The YOLO head caches its anchors for the input shape it last saw: with this shape
-        # seen, they export as constants, as in the segment body (no float16 Range)
+        # Run once with these shapes before the export, as for the segment body
         for _ in range(2):
             detector(db, sound, first, times, conf)
         torch.onnx.export(
@@ -2151,13 +1950,11 @@ def export_stream_graphs(graph: BirdDetectionGraph, tmp_dir: Path, export_kwargs
             dynamic_axes={"audio": {0: "num_samples"}, "db": {1: "frames"}, "sound": {0: "frames"}},
             **export_kwargs,
         )
-        labelled = graph.bird_id is not None
         torch.onnx.export(
-            detector, (db, sound, first, times, conf), str(detect),
+            _traced_for_export(graph, detector, (db, sound, first, times, conf)), (db, sound, first, times, conf), str(detect),
             input_names=["db", "sound", "first_frame", "times", "conf"],
-            output_names=["raw", "labels"] if labelled else ["raw"],
-            dynamic_axes={"db": {1: "frames"}, "sound": {0: "frames"}, "times": {0: "windows"}, "raw": {0: "num_raw"},
-                          **({"labels": {0: "num_raw"}} if labelled else {})},
+            output_names=["raw"],
+            dynamic_axes={"db": {1: "frames"}, "sound": {0: "frames"}, "times": {0: "windows"}, "raw": {0: "num_raw"}},
             **export_kwargs,
         )
     return {"spectrogram": spectrogram, "detect": detect}
@@ -2169,25 +1966,44 @@ def stream_function(path: Path, name: str, body_initializers: Dict[str, "onnx.Te
     segment Loop body become function inputs named as there (the demo takes them from
     the body), other constants Constant nodes. Nothing in the model calls it: hosts build
     a model from it (chunked-graph.js).
+
+    A weight is shared when the body has it under the same name, or else (16 values or
+    more) when the body has a tensor of the same type, shape and bytes: the two traces
+    give the network's folded weights different generated names, which would otherwise
+    store them twice.
     """
     import copy
+    import hashlib
+
     import onnx
     from onnx import helper, numpy_helper
+
+    def content_key(tensor) -> Tuple:
+        data = tensor.raw_data or numpy_helper.to_array(tensor).tobytes()
+        return tensor.data_type, tuple(tensor.dims), hashlib.sha1(data).hexdigest()
 
     model = onnx.load(str(path))
     graph = model.graph
     for node in graph.node:
         if any(a.HasField("g") or len(a.graphs) for a in node.attribute):
             raise RuntimeError(f"{name}: node {node.op_type} has a subgraph")
+    by_content = {}
+    for body_name, tensor in body_initializers.items():
+        if int(np.prod(tensor.dims)) >= 16:
+            by_content.setdefault(content_key(tensor), body_name)
     shared, constants, rename = [], [], {}
     for tensor in graph.initializer:
         target = "b_" + tensor.name
         same = target in body_initializers and np.array_equal(
             numpy_helper.to_array(body_initializers[target]), numpy_helper.to_array(tensor)
         ) and body_initializers[target].data_type == tensor.data_type
+        if not same and int(np.prod(tensor.dims)) >= 16:
+            target = by_content.get(content_key(tensor), target)
+            same = target in body_initializers
         if same:
             rename[tensor.name] = target
-            shared.append(target)
+            if target not in shared:
+                shared.append(target)
         else:
             constants.append(helper.make_node("Constant", [], [tensor.name], value=tensor))
     nodes = []
@@ -2209,13 +2025,9 @@ def compose_segment_loop_onnx(
     output_path: Path,
     opset: int,
     stream_paths: Optional[Dict[str, Path]] = None,
-    row_columns: int = RAW_COLUMNS,
 ) -> None:
     """
     Build ``audio, conf, song_gap -> detections`` with an ONNX Loop of segments.
-
-    The segments' rows have ``row_columns`` columns. Beyond RAW_COLUMNS are the species
-    labels of a model with a bird class, which get an output ``labels`` after the merge.
 
     Loop-carried state is ``(acc, audio, conf)``. ``audio`` and ``conf`` pass
     through unchanged each iteration. That matches the ONNX Loop signature.
@@ -2292,7 +2104,7 @@ def compose_segment_loop_onnx(
             helper.make_tensor_value_info("iter", TensorProto.INT64, []),
             helper.make_tensor_value_info("cond_in", TensorProto.BOOL, []),
             helper.make_tensor_value_info(
-                "acc_in", TensorProto.FLOAT, ["acc_rows", row_columns]
+                "acc_in", TensorProto.FLOAT, ["acc_rows", RAW_COLUMNS]
             ),
             helper.make_tensor_value_info(
                 "audio_in", TensorProto.FLOAT, ["num_samples"]
@@ -2302,7 +2114,7 @@ def compose_segment_loop_onnx(
         [
             helper.make_tensor_value_info("cond_out", TensorProto.BOOL, []),
             helper.make_tensor_value_info(
-                "acc_out", TensorProto.FLOAT, ["acc_rows_out", row_columns]
+                "acc_out", TensorProto.FLOAT, ["acc_rows_out", RAW_COLUMNS]
             ),
             helper.make_tensor_value_info(
                 "audio_out", TensorProto.FLOAT, ["num_samples"]
@@ -2315,16 +2127,14 @@ def compose_segment_loop_onnx(
     recon_graph = copy.deepcopy(recon_model.graph)
     rename_graph_values(
         recon_graph, "r_",
-        {name: name for name in ("song_gap", "merged", "detections", "labels")},
+        {name: name for name in ("song_gap", "detections")},
     )
     replace_name(recon_graph, "r_raw", "raw_all")
-    replace_name(recon_graph, "r_raw_labels", "labels_all")
-    label_columns = row_columns - RAW_COLUMNS
 
     initializers = list(recon_graph.initializer) + [
         numpy_helper.from_array(np.array(True), "true_const"),
         numpy_helper.from_array(
-            np.zeros((0, row_columns), dtype=np.float32), "acc_empty"
+            np.zeros((0, RAW_COLUMNS), dtype=np.float32), "acc_empty"
         ),
         numpy_helper.from_array(np.array(SEGMENT_SAMPLES, dtype=np.int64), "seg_samples"),
         numpy_helper.from_array(
@@ -2332,12 +2142,6 @@ def compose_segment_loop_onnx(
         ),
         numpy_helper.from_array(np.array(0, dtype=np.int64), "zero_i"),
     ]
-    split_rows = []
-    if label_columns:
-        initializers.append(
-            numpy_helper.from_array(np.array([RAW_COLUMNS, label_columns], dtype=np.int64), "row_split")
-        )
-        split_rows = [helper.make_node("Split", ["rows_all", "row_split"], ["raw_all", "labels_all"], axis=1)]
 
     parent_nodes = [
         helper.make_node("Shape", ["audio"], ["audio_shape"]),
@@ -2347,10 +2151,9 @@ def compose_segment_loop_onnx(
         helper.make_node(
             "Loop",
             ["trip_count", "true_const", "acc_empty", "audio", "conf"],
-            ["rows_all" if label_columns else "raw_all", "audio_final", "conf_final"],
+            ["raw_all", "audio_final", "conf_final"],
             body=loop_body,
         ),
-        *split_rows,
         *list(recon_graph.node),
     ]
 
@@ -2368,8 +2171,6 @@ def compose_segment_loop_onnx(
             helper.make_tensor_value_info(
                 "detections", TensorProto.FLOAT, ["num_detections", SONG_COLUMNS]
             ),
-            *([helper.make_tensor_value_info("labels", TensorProto.FLOAT, ["num_detections", label_columns])]
-              if label_columns else []),
         ],
         initializers,
     )
@@ -2387,6 +2188,67 @@ def compose_segment_loop_onnx(
     model.ir_version = min(body_model.ir_version, recon_model.ir_version, 9)
     onnx.checker.check_model(model)
     onnx.save(model, str(output_path))
+
+
+def fp16_network_weights(src: Path, dst: Path, graph: Optional[BirdDetectionGraph] = None, min_elements: int = 16) -> int:
+    """
+    fp16 weights, fp32 compute: the float32 initializers of the segment Loop body that only
+    network nodes use (node names under /network/, as the trace scopes them), with at least
+    ``min_elements`` values, are stored as float16 (``<name>__fp16``) and cast back to float32
+    at the top of the body. Tensors with non-finite values or values beyond the fp16 range
+    (a DETR's anchors) stay float32, as do the spectrogram's constants (DFT, mel filters,
+    colour table), which change the chunked output when rounded. Streaming functions that
+    take such a weight take ``<name>__fp16`` instead and cast it inside, so hosts that hand
+    the body's initializers to the functions by name (chunked-graph.js) keep working.
+
+    Returns the number of tensors stored as fp16.
+    """
+    import onnx
+    from onnx import TensorProto, helper, numpy_helper
+
+    model = onnx.load(str(src))
+    loop = next(n for n in model.graph.node if n.op_type == "Loop")
+    body = next(a.g for a in loop.attribute if a.name == "body")
+    users: Dict[str, set] = {}
+    for node in body.node:
+        for name in node.input:
+            users.setdefault(name, set()).add(node.name)
+    network_only = {name for name, nodes in users.items() if nodes and all("/network/" in n for n in nodes)}
+    converted, initializers, casts = set(), [], []
+    for tensor in body.initializer:
+        values = numpy_helper.to_array(tensor) if tensor.data_type == TensorProto.FLOAT else None
+        if (values is not None and values.size >= min_elements and tensor.name in network_only
+                and np.all(np.isfinite(values)) and float(np.abs(values).max()) <= 65504.0):
+            half = numpy_helper.from_array(values.astype(np.float16), tensor.name + "__fp16")
+            initializers.append(half)
+            casts.append(helper.make_node("Cast", [half.name], [tensor.name], to=TensorProto.FLOAT,
+                                          name=tensor.name + "__cast"))
+            converted.add(tensor.name)
+        else:
+            initializers.append(tensor)
+    del body.initializer[:]
+    body.initializer.extend(initializers)
+    nodes = list(body.node)
+    del body.node[:]
+    body.node.extend(casts + nodes)
+    for function in model.functions:
+        function_casts, inputs = [], []
+        for name in function.input:
+            if name in converted:
+                inputs.append(name + "__fp16")
+                function_casts.append(helper.make_node("Cast", [name + "__fp16"], [name], to=TensorProto.FLOAT))
+            else:
+                inputs.append(name)
+        function.input[:] = inputs
+        nodes = list(function.node)
+        del function.node[:]
+        function.node.extend(function_casts + nodes)
+    for prop in model.metadata_props:
+        if prop.key == "precision":
+            prop.value = "fp16 weights, fp32 compute"
+    onnx.checker.check_model(model)
+    onnx.save(model, str(dst))
+    return len(converted)
 
 
 def load_verification_audio(
@@ -2452,11 +2314,10 @@ def verify_onnx(
     song_gap = torch.tensor([default_song_gap], dtype=torch.float32)
 
     with torch.no_grad():
-        expected = graph(audio, conf, song_gap)
-    expected, *expected_labels = [t.numpy() for t in expected] if isinstance(expected, tuple) else [expected.numpy()]
+        expected = graph(audio, conf, song_gap).numpy()
 
     session = ort.InferenceSession(str(output_path), providers=["CPUExecutionProvider"])
-    actual, *actual_labels = session.run(
+    actual, = session.run(
         None,
         {
             "audio": audio.numpy(),
@@ -2479,14 +2340,13 @@ def verify_onnx(
 
     deviation = float(np.abs(expected - actual).max())
     print(f"  Max absolute difference: {deviation:.6g}")
-    # Rounded Hz columns can differ by 1 at float boundaries.
+    # Rounded Hz columns can differ by 1 at float boundaries; window fusion averages rounded Hz
+    # values, so a fused box can differ by 1 Hz plus float noise.
     freq_diff = float(np.abs(expected[:, 2:4] - actual[:, 2:4]).max())
     non_freq_cols = [0, 1, 4, 5, 6, 7]
     non_freq = float(np.abs(expected[:, non_freq_cols] - actual[:, non_freq_cols]).max())
-    if non_freq > 1e-2 or freq_diff > 1.0 + 1e-6:
+    if non_freq > 1e-2 or freq_diff > 1.0 + 1e-3:
         print("  WARNING: outputs differ more than expected.")
-    elif expected_labels and float(np.abs(expected_labels[0] - actual_labels[0]).max()) > 1e-2:
-        print("  WARNING: labels differ more than expected.")
     elif freq_diff > 0:
         print(
             f"  (Frequency columns differ by at most {freq_diff:g} Hz after rounding.)"
@@ -2498,8 +2358,8 @@ def build_output_path(output_path: Optional[str], pt_model: str, precision: str)
     if output_path is not None:
         return Path(output_path)
 
-    # Released .pt files carry their weight data type (Just-Bird_fp32.pt). Drop it,
-    # so the export is named after the export precision only (Just-Bird_fp16.onnx).
+    # Released .pt files carry their weight data type (Just-Bird-S_fp32.pt). Drop it,
+    # so the export is named after the export precision only (Just-Bird-S_fp16.onnx).
     model_name = re.sub(r"_(fp32|fp16|int8)$", "", Path(pt_model).stem)
     return Path(
         DEFAULT_OUTPUT_TEMPLATE.format(
@@ -2512,17 +2372,18 @@ def build_output_path(output_path: Optional[str], pt_model: str, precision: str)
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Export a YOLO bird detection model to ONNX with audio "
-            "preprocessing, NMS, and song reconstruction included."
+            "Export a BirdBox model (its TorchScript .pt file) to one ONNX graph with audio "
+            "preprocessing, NMS, and the merge of the windows included."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Default: models/Just-Bird_fp32.pt -> private_models/Just-Bird_fp32.onnx
+  # Default: models/Just-Bird-S_fp32.pt -> private_models/Just-Bird-S_fp32.onnx
   python src/inference/onnx_export.py
 
-  # Half precision network, for browser and mobile runtimes
-  python src/inference/onnx_export.py --pt-model models/Birds-With-Labels_fp32.pt --precision fp16
+  # fp16 weights (fp32 compute), the Demo's and the release's standalone graph
+  python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --precision fp16 \\
+      --output-path docs/models/Just-Bird-N_fp16.onnx
 
   # Explicit output path
   python src/inference/onnx_export.py --output-path build/just-bird.onnx
@@ -2551,11 +2412,11 @@ Examples:
         "--precision",
         type=str,
         choices=list(PRECISION_CHOICES),
-        default="native",
+        default="fp32",
         help=(
-            "Numeric precision of the network weights. native keeps the dtype "
-            "of the .pt file (default: native). Feature extraction always runs "
-            "in fp32."
+            "How the network's weights are stored: fp32 (default) or fp16. Every graph computes "
+            "in fp32: fp16 weights are cast to fp32 when the graph loads (a DETR's LayerNorm, "
+            "softmax and GridSample are not safe in fp16). The spectrogram's constants stay fp32."
         ),
     )
     parser.add_argument(
@@ -2574,7 +2435,7 @@ Examples:
         default=None,
         help=(
             "Suggested confidence threshold stored in ONNX metadata "
-            "(default: 0.15 for Just-Bird, 0.21 for Birds-With-Labels). Hosts must "
+            "(default: the model's, from its metadata). Hosts must "
             "pass a conf tensor on every run. This value is the usual starting point."
         ),
     )
@@ -2586,7 +2447,7 @@ Examples:
             "Suggested song_gap stored in ONNX metadata. Hosts must pass a song_gap "
             "tensor on every run. With the song merge it is the merge gap in seconds "
             f"(default: {DEFAULT_SONG_GAP}); with window fusion it is the phrase gap "
-            "(default: 0.05 for Just-Bird and Birds-With-Labels, 0 = call-level boxes for other models)."
+            "(default: 0.05 for Just-Bird, 0 = call-level boxes for other models)."
         ),
     )
     parser.add_argument(
@@ -2596,7 +2457,7 @@ Examples:
         help=(
             "Merge baked into the graph. fusion: window ownership + weighted box "
             "fusion (tighter boxes). reconstruct: song merge. auto (default): "
-            "fusion for Just-Bird and Birds-With-Labels, reconstruct otherwise, as in "
+            "fusion for Just-Bird, reconstruct otherwise, as in "
             "detect_birds.py."
         ),
     )
@@ -2645,21 +2506,16 @@ Examples:
     if not FLOOR_WINDOW_SECONDS:
         print(f"Warning: {config.SEGMENT_FLOOR_DEPRECATION}", file=sys.stderr)
     print(f"Loading model: {args.pt_model}")
-    network, image_size, checkpoint_names, source_dtype = load_detection_model(args.pt_model)
+    network, image_size, checkpoint_names, model_metadata = load_detection_model(args.pt_model)
     num_classes, num_anchors = probe_network(network, image_size)
+    if args.species_mapping is None and model_metadata.get("species_mapping"):
+        args.species_mapping = model_metadata["species_mapping"]
     mapping_name, names = species_names(args.pt_model, args.species_mapping, checkpoint_names)
-    bird_id = bird_labels.bird_class_id(checkpoint_names)
-    if bird_id is not None and num_classes == len(names) + 1:
-        names = {**names, bird_id: bird_labels.BIRD_CLASS_NAME}
-    else:
-        bird_id = None
+    model_name = model_metadata.get("model") or config.model_name_from_path(args.pt_model)
 
-    precision, network_dtype = resolve_precision(args.precision, source_dtype)
+    precision = args.precision
     output_path = build_output_path(args.output_path, args.pt_model, precision)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    if network_dtype == torch.float16:
-        network = network.half()
 
     try:
         from .detect_birds import (
@@ -2670,7 +2526,9 @@ Examples:
             resolve_conf, resolve_freq_iou_threshold, resolve_merge_method, resolve_phrase_gap,
         )
 
-    args.conf = resolve_conf(mapping_name, args.conf)
+    if args.conf is None and model_metadata.get("default_conf") is not None:
+        args.conf = float(model_metadata["default_conf"])
+    args.conf = resolve_conf(mapping_name, args.conf, model_name)
 
     resolved_freq_iou = resolve_freq_iou_threshold(mapping_name, None)
     merge_method = resolve_merge_method(mapping_name, args.merge)
@@ -2682,17 +2540,16 @@ Examples:
         num_classes=num_classes,
         num_anchors=num_anchors,
         image_size=image_size,
-        network_dtype=network_dtype,
         nms_iou_threshold=args.nms_iou,
         max_detections=args.max_det,
         freq_iou_threshold=-1.0 if resolved_freq_iou is None else resolved_freq_iou,
         merge_method=merge_method,
-        bird_id=bird_id,
     ).eval()
 
     print(f"Species mapping: {mapping_name or 'unknown (using checkpoint names)'}")
     print(f"Classes: {num_classes}")
-    print(f"Network input: {image_size}x{image_size}, precision {precision}")
+    print(f"Model: {model_name or Path(args.pt_model).name}")
+    print(f"Network input: {image_size}x{image_size}, weights {precision}, compute fp32")
     print(f"Default conf (tunable): {args.conf}")
     print(f"Merge (baked in): {merge_method}")
     print("Noise floor (baked in): " + (f"rolling, {FLOOR_WINDOW_SECONDS:g} s up to each clip's end" if FLOOR_WINDOW_SECONDS else "per 60 s segment (deprecated)"))
@@ -2726,9 +2583,11 @@ Examples:
             print(exc)
             print("Tracing with silence instead.")
 
+    # The fp32 graph first: it is compared with PyTorch, then (fp16) its network weights are converted
+    fp32_path = output_path if precision == "fp32" else output_path.with_name(output_path.stem + ".fp32-tmp.onnx")
     export_onnx(
         graph,
-        output_path,
+        fp32_path,
         args.opset,
         dummy_seconds=TRACE_SECONDS,
         default_conf=args.conf,
@@ -2736,35 +2595,37 @@ Examples:
         dummy_audio=trace_audio,
     )
 
-    write_metadata(
-        output_path,
-        graph_metadata(
-            args.pt_model,
-            precision,
-            mapping_name,
-            names,
-            args.conf,
-            args.nms_iou,
-            args.song_gap,
-            args.max_det,
-            freq_iou_threshold=graph.freq_iou_threshold,
-            merge_method=merge_method,
-            bird_id=bird_id,
-            label_pool=graph.label_pool,
-        ),
+    metadata = graph_metadata(
+        args.pt_model,
+        "fp32",
+        mapping_name,
+        names,
+        args.conf,
+        args.nms_iou,
+        args.song_gap,
+        args.max_det,
+        freq_iou_threshold=graph.freq_iou_threshold,
+        merge_method=merge_method,
+        model_name=model_name,
     )
-
-    size_mb = output_path.stat().st_size / (1024 * 1024)
-    print(f"Wrote {output_path} ({size_mb:.1f} MB)\n")
+    write_metadata(fp32_path, metadata)
 
     if not args.no_verify:
         verify_onnx(
             graph,
-            output_path,
+            fp32_path,
             default_conf=args.conf,
             default_song_gap=args.song_gap,
             audio_path=args.verify_audio,
         )
+
+    if precision == "fp16":
+        converted = fp16_network_weights(fp32_path, output_path, graph)
+        fp32_path.unlink()
+        print(f"fp16 weights: {converted} network tensors stored as fp16, cast to fp32 at load")
+
+    size_mb = output_path.stat().st_size / (1024 * 1024)
+    print(f"Wrote {output_path} ({size_mb:.1f} MB)\n")
 
     print(
         "\nGraph interface:\n"
@@ -2776,9 +2637,6 @@ Examples:
         "  detections float32 (num_detections, 8): time_start, time_end, "
         "freq_low_hz, freq_high_hz, avg_confidence, max_confidence, "
         "detections_merged, class_id"
-        + ("" if bird_id is None else
-           f"\n  labels     float32 (num_detections, {2 * graph.label_k}): top {graph.label_k} species ids, "
-           "then their scores")
     )
 
 

@@ -25,7 +25,6 @@ fi
 # Each dataset is a folder datasets/<name>/ with the audio in soundscape_data/
 # and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
 # writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
-# DATASET_NAME="Birds-With-Labels_testset"
 # DATASET_NAME="Western-US"
 # DATASET_NAME="Hawaii_testset"
 DATASET_NAME="Northeastern-US_testset"
@@ -33,17 +32,16 @@ DATASET_NAME="Northeastern-US_testset"
 
 #### raw detections for Option A: the OUTPUT_PATH of run_pipeline.sh #####
 RAW_DETECTIONS_PATH="results/Just-Bird"
-# RAW_DETECTIONS_PATH="results/Birds-With-Labels"
 
 
 #### select model #####
-MODEL_PATH="models/Just-Bird_fp32.pt"
-# MODEL_PATH="models/Birds-With-Labels_fp32.pt"
+# A BirdBox model (Just-Bird-S, Just-Bird-N: downloaded on first use) or a model file
+MODEL_PATH="Just-Bird-S"
+# MODEL_PATH="Just-Bird-N"
 
 
 #### select the species mapping (according to dataset and model) #####
 SPECIES_MAPPING="Just-Bird"
-# SPECIES_MAPPING="Birds-With-Labels"
 
 
 #### toggle single class mode (true for Just-Bird) #####
