@@ -44,7 +44,9 @@ def configure_parent_inference_threads(num_workers: int, device: Optional[str]) 
     Stop the parent process from using every core for intra-op threads.
 
     On GPU, pin the parent to 1 host thread and leave cores for workers.
-    On the CPU, leave leftover cores for the network.
+    On the CPU, the network gets PyTorch's own thread count (OMP_NUM_THREADS if set, else the
+    physical cores) minus the workers. os.cpu_count() counts logical cores: with them, a busy
+    machine was oversubscribed and the .pt network ran 10 to 20 times slower than ONNX Runtime.
     When ``num_workers > 1``, also pin the parent's BLAS so librosa in the
     parent does not compete with the pool.
     """
@@ -60,12 +62,13 @@ def configure_parent_inference_threads(num_workers: int, device: Optional[str]) 
     except Exception:
         torch = None
 
-    cpu_count = os.cpu_count() or 1
     use_cpu = device == "cpu" or device is None
+    infer_threads = 1
     if torch is not None:
         use_cpu = device == "cpu" or (device is None and not torch.cuda.is_available())
         if use_cpu:
-            infer_threads = max(1, cpu_count - num_workers) if num_workers > 1 else cpu_count
+            default_threads = torch.get_num_threads()
+            infer_threads = max(1, default_threads - num_workers) if num_workers > 1 else default_threads
             torch.set_num_threads(infer_threads)
         else:
             torch.set_num_threads(1)
@@ -78,5 +81,4 @@ def configure_parent_inference_threads(num_workers: int, device: Optional[str]) 
         apply_worker_thread_limits(1)
         if torch is not None and use_cpu:
             # Restore the network's intra-op threads after the BLAS pin.
-            infer_threads = max(1, cpu_count - num_workers)
             torch.set_num_threads(infer_threads)
