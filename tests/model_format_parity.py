@@ -728,7 +728,7 @@ def write_report(report_path: Path, args: argparse.Namespace,
             short = r["name"].rsplit(".", 1)[0].split("_", 1)[-1] + r["format"]
             groups.setdefault(short.split(".", 1)[0], []).append((short, r))
         for precision, group in groups.items():
-            a(f"**{precision.upper()}**")
+            a(f"**{precision.replace('_', ' ')}**")
             a("")
             a("| Recording | Length | Baseline | " + " | ".join(f"`{s}`" for s, _ in group) + " |")
             a("| :--- | ---: | ---: | " + " | ".join("---:" for _ in group) + " |")
