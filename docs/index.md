@@ -10,7 +10,7 @@
 
 </div>
 
-BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It leverages YOLO (You Only Look Once) object detection on spectrogram images to identify and localize bird vocalizations in time and frequency.
+BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It runs an object detector (DEIM-D-FINE, a DETR) on spectrogram images to identify and localize bird vocalizations in time and frequency.
 
 ⚠️ **Note**: This project is still under active development. Performance may vary.
 

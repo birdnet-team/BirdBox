@@ -1,6 +1,6 @@
 # Audio and Model Inputs
 
-BirdBox reads field recordings and a trained YOLO weights file, then maps neural-network class IDs to species using a named mapping in `src/config.py`. This page documents the accepted formats for the `--audio`, `--model`, and `--species-mapping` inputs. For CLI flags, defaults, and invocation examples see the [detect-birds](../cli/detect-birds.md) reference.
+BirdBox reads field recordings and a model file, then maps neural-network class IDs to species using a named mapping in `src/config.py`. This page documents the accepted formats for the `--audio`, `--model`, and `--species-mapping` inputs. For CLI flags, defaults, and invocation examples see the [detect-birds](../cli/detect-birds.md) reference.
 
 ---
 
@@ -33,15 +33,16 @@ Case is ignored (`.WAV` and `.wav` are both found).
 
 ## Model files
 
-`--model` must point to a **YOLO-compatible** weights file loaded by Ultralytics. BirdBox supports three formats:
+`--model` takes a BirdBox model by name, `Just-Bird-S` (the default) or `Just-Bird-N`, with `--format` and `--precision` (see [Model Download](../installation.md#model-download)), or the path of a model file. Every model file holds the whole network, so BirdBox needs no network code to run it:
 
 | Format | Typical use | Runtime |
 | :--- | :--- | :--- |
-| `.pt` | PyTorch checkpoint. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
-| `.onnx` | Cross-platform deployment. Quantized variants available. | ONNX Runtime (GPU or CPU) |
-| `.tflite` | Edge devices and mobile targets. | LiteRT / ai-edge-litert (CPU) |
+| `.pt` | TorchScript, fp32. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
+| `.onnx` | Cross-platform deployment, weights stored as fp16 or int8. | ONNX Runtime (GPU or CPU) |
+| `.tflite` | Edge devices and mobile targets, weights stored as fp16 or int8. | LiteRT / ai-edge-litert (CPU) |
+| standalone `.onnx` | The whole pipeline in one graph: audio in, merged detections out. The [Demo](../demo.md) runs it. | ONNX Runtime (GPU or CPU) |
 
-The pretrained models on [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" } come as `.pt` in fp32 and as `.onnx` and `.tflite` in fp16 and int8 (see [Model Download](../installation.md#model-download)). The files with `standalone` in their name are not for `--model`. They run without BirdBox (see [Standalone ONNX Model](../installation.md#standalone-onnx-model)). Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }.
+Every format computes in fp32: fp16 and int8 only describe how the weights are stored (see [Model Types](../models-and-metrics/just-bird-model-types.md)). A standalone graph has no raw output, so `--no-merge` needs one of the other formats. Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }. The YOLO11 models of BirdBox 2.2.2 and earlier need `pip install birdbox==2.2.2`.
 
 Each format needs an environment with its runtime. Install it before you switch formats.
 

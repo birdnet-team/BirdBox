@@ -10,19 +10,19 @@ Filter raw bird call detections by confidence and merge them, without re-running
     ```bash
     python src/evaluation/filter_and_merge_detections.py \
         --raw-detections results \
-        --conf 0.15
+        --conf 0.45
     ```
 === "Windows (PowerShell)"
     ```powershell
     python src/evaluation/filter_and_merge_detections.py `
         --raw-detections results `
-        --conf 0.15
+        --conf 0.45
     ```
 === "Windows (CMD)"
     ```cmd
     python src/evaluation/filter_and_merge_detections.py ^
         --raw-detections results ^
-        --conf 0.15
+        --conf 0.45
     ```
 
 ## Parameters
@@ -30,7 +30,7 @@ Filter raw bird call detections by confidence and merge them, without re-running
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
 | `--raw-detections` | `PATH` / `results` | No | Raw detections **file** or `results/` directory from [`detect_birds.py --no-merge`](detect-birds.md). Default resolves to `raw_detections.json` (follows `results/.active_run`). |
-| `--conf` | `FLOAT` / model default | No | Confidence threshold for filtering (0.0 to 1.0). All raw detections with `confidence < threshold` are discarded before merging. Omit to use the default for `model_config.species_mapping`: `0.15` for Just-Bird. |
+| `--conf` | `FLOAT` / model default | No | Confidence threshold for filtering (0.0 to 1.0). All raw detections with `confidence < threshold` are discarded before merging. Omit to use the model's default (`model_config.model_name`, else the species mapping's). |
 | `--merge` | `CHOICE` / `auto` | No | `fusion` (window ownership + weighted box fusion) or `reconstruct` (song merge with `--song-gap` and `--freq-iou`). `auto` uses `model_config.merge_method` from the JSON, which is `fusion` for Just-Bird. See [Window fusion](../how-it-works/overview.md#window-fusion). |
 | `--phrase-gap` | `FLOAT` / from JSON or `0.05` | No | Fusion only. Join same-band boxes closer than this many seconds into one phrase box. `0` turns it off. Omit to use `model_config.phrase_gap` from the JSON, else the model default of 0.05 s. |
 | `--song-gap` | `FLOAT` / from JSON or `0.1` | No | `reconstruct` merge only. Maximum gap in seconds between two detections of the same species that are still merged into one song box. Omit to use `model_config.song_gap_threshold` from the JSON, else `0.1`. |
@@ -165,7 +165,7 @@ This script sits at **Step 3** of the standard evaluation pipeline:
 ```
 Step 1  detect_birds.py --conf 0.001 --no-merge    ->  raw_detections.json
 Step 2  f_beta_score_analysis.py                   ->  f_beta_score_analysis/optimal_thresholds.csv
-Step 3  filter_and_merge_detections.py --conf 0.15 ->  simplified.csv
+Step 3  filter_and_merge_detections.py --conf 0.45 ->  simplified.csv
 Step 4  confusion_matrix_analysis.py               ->  confusion_matrix_analysis/
 ```
 
