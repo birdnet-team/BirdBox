@@ -32,7 +32,7 @@ More on Just-Bird:
 | 5 minutes of audio, CPU, fp16 `.onnx` | 15 s | 11 s |
 | 60 s of audio in the browser | 12.6 s | **5.3 s** |
 
-On the unseen sites Just-Bird-N is level with the YOLO11s model of BirdBox 2.2.2, and Just-Bird-S finds more calls and fits them more closely ([below](#performance-on-unseen-sites)). Use Just-Bird-S unless speed or size matter more, for example in the browser or on a small device. Sizes and speed of every file: [Model Types](just-bird-model-types.md).
+On the unseen sites Just-Bird-N is level with the YOLO11s model of BirdBox 2.2.2, and Just-Bird-S scores higher, mostly through fewer false alarms, and fits the calls more closely ([below](#performance-on-unseen-sites)). Use Just-Bird-S unless speed or size matter more, for example in the browser or on a small device. Sizes and speed of every file: [Model Types](just-bird-model-types.md).
 
 ---
 

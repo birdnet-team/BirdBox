@@ -13,7 +13,7 @@ Just-Bird comes in two sizes and in several file formats. All files of one size 
 | Default threshold | 0.36 | 0.45 |
 | Default in | the [Demo](../demo.md) | `birdbox-detect` |
 
-Just-Bird-S finds more calls and fits them more closely; Just-Bird-N is about three times smaller and, in the browser, more than twice as fast, so the demo uses it. [Model and Performance](just-bird.md) compares both on recordings from sites they were not trained on.
+Just-Bird-S scores higher, mostly through fewer false alarms, and fits calls more closely; Just-Bird-N is about three times smaller and, in the browser, more than twice as fast, so the demo uses it. [Model and Performance](just-bird.md) compares both on recordings from sites they were not trained on.
 
 ---
 
