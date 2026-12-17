@@ -68,7 +68,7 @@ Allowed values for the species-mapping parameter:
 Each key resolves to `id_to_ebird`, `ebird_to_name`, and display colors in `src/config.py`. The mapping name is stored in detection JSON as `model_config.species_mapping`.
 
 !!! danger "Mapping must match the model"
-    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Just-Bird_fp32.pt` with `Just-Bird`).
+    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Just-Bird-S_fp32.pt` with `Just-Bird`). BirdBox 2.3.0 reads the mapping from the model file when `--species-mapping` is not given.
 
 ---
 
