@@ -1,6 +1,6 @@
 # Spectrogram Generation
 
-BirdBox converts raw audio into log-floor mel spectrograms before running YOLO detection: log power in decibels minus each frequency band's noise floor.
+BirdBox converts raw audio into log-floor mel spectrograms before running the detector: log power in decibels minus each frequency band's noise floor.
 This page documents the complete preprocessing pipeline.
 Following these steps exactly lets you reproduce the same spectrogram representation used during both training and inference.
 
@@ -180,7 +180,7 @@ fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
 | `vmax` | `100.0` |
 
 !!! warning "Exact Parameters Required"
-    The `vmin` and `vmax` values are baked into the model's training distribution. Using a different colormap or rescaling will shift pixel intensities relative to what the YOLO model was trained on, causing unpredictable detection results.
+    The `vmin` and `vmax` values are baked into the model's training distribution. Using a different colormap or rescaling will shift pixel intensities relative to what the model was trained on, causing unpredictable detection results.
 
 ---
 

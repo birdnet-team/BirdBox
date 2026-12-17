@@ -6,14 +6,14 @@ If you are interested in the file flow see [File Flows](../data/fileflows.md).
 
 ## Inference Algorithm Concept
 
-The key idea of the BirdBox inference is to use YOLO[[26]](#ref-redmon) from Ultralytics[[12]](#ref-jocher) with a sliding window approach.
-The BirdBox model [Just-Bird](../models-and-metrics/just-bird.md) is a YOLO11s object detector with one `bird` class.
-YOLO cannot run on continuous audio, so the recording is cut into short, overlapping images:
+The key idea of the BirdBox inference is to run an object detector on a sliding window of spectrogram images.
+BirdBox's models, [Just-Bird-S and Just-Bird-N](../models-and-metrics/just-bird.md), are DEIM-D-FINE detectors [[37]](#ref-huang) [[38]](#ref-peng) with one `bird` class: real-time detection transformers [[39]](#ref-zhao), descendants of DETR [[40]](#ref-carion). Up to BirdBox 2.2.2 the detector was YOLO11s [[12]](#ref-jocher) [[26]](#ref-redmon).
+An image detector cannot run on continuous audio, so the recording is cut into short, overlapping images:
 
 1. **Load the audio.** It is mixed to mono and resampled to 32 kHz. Silence is added at the end so that the last 3 s window is complete. Boxes in that silence are cut at the real end of the file.
 2. **Compute a log-floor mel spectrogram** with STFT[[1]](#ref-allen): log power minus each band's noise floor over the 60 s up to each clip's end, so a clip's boxes are final as soon as the audio reaches its end. It does not change with the recording level ([details](spectrogram.md#stage-5-log-floor-normalization)).
 3. **Cut 3 s clips every 1.5 s** (50% overlap) and render each as a 256×256 pixel image. BirdNET analyzes audio in 3 s segments as well [[13]](#ref-kahl).
-4. **Run YOLO on the clips** in batches. Boxes below the confidence threshold are dropped (default 0.15 for Just-Bird), and overlapping boxes within a clip are reduced by non-maximum suppression [[11]](#ref-hosang) (`--nms-iou`, default 0.7).
+4. **Run the detector on the clips** in batches. It proposes 300 candidate boxes per clip. Boxes below the confidence threshold are dropped (each model has its own default, see [Thresholds](../models-and-metrics/just-bird.md#thresholds)), and overlapping boxes within a clip are reduced by non-maximum suppression [[11]](#ref-hosang) (`--nms-iou`, default 0.7). A DETR is trained to give one box per object, so the suppression removes few boxes.
 5. **Convert the boxes** from pixels to seconds and Hz. The frequency axis follows the HTK mel scale from 50 Hz to 15 kHz, the inverse of how the training labels were drawn.
 6. **Merge the boxes of overlapping windows** into one set of detections per file, with window fusion, see below.
 7. **Write the detections** in the selected output formats.
@@ -35,7 +35,7 @@ The figure shows both merges on six seconds of the demo sample. The song merge u
 Window fusion keeps one box per call, or per phrase with a phrase gap. It works in four steps. The figure below shows each step on another six seconds of the demo sample. Solid boxes are what a step keeps, and dashed boxes what it removes or merges into others.
 
 1. **Ownership.** Each window owns its middle half (the thick lines at the top). The first window also owns the start of the file, the last one the end. A box is kept only from the window that owns its centre, which is the window that sees the call most centrally. The middle halves tile the file, so every call is kept once. The calls at 43.8 and 44.2 s were boxed by both windows, and only the boxes of the window that owns them stay. A call that only the other window found is lost: the faint call at 44.7 s and 2.5–4.5 kHz was boxed only by a window whose middle half ends at 44.25 s.
-2. **Weighted box fusion.** YOLO's non-maximum suppression within a window leaves boxes that overlap less than IoU 0.7. Of the boxes kept after step 1, those that overlap at 2D IoU ≥ 0.4 are averaged, weighted by confidence [[30]](#ref-solovyev), and keep the strongest confidence. At 47.2–49.5 s two boxes of one window become one.
+2. **Weighted box fusion.** The non-maximum suppression within a window leaves boxes that overlap less than IoU 0.7. Of the boxes kept after step 1, those that overlap at 2D IoU ≥ 0.4 are averaged, weighted by confidence [[30]](#ref-solovyev), and keep the strongest confidence. At 47.2–49.5 s two boxes of one window become one.
 3. **Drop nested boxes.** A box that lies at least 80% inside a larger box is removed, for example a syllable inside the box of its whole call. At 46.3–47.2 s the box of the first call goes, because it lies inside the longer box that starts with it. The step keeps the larger box even when it is the less confident one. Nested boxes are dropped before the join, so a removed box cannot change a joined box later.
 4. **Join.** Boxes in the same frequency band (frequency IoU ≥ 0.8) that overlap in time by at least 0.05 s are linked, for example a long call that two windows cut differently. Every group of linked boxes becomes one box, and this repeats on the joined boxes until nothing joins. With a phrase gap above 0, boxes closer than the gap are linked instead, so syllables become phrase boxes. Just-Bird uses 0.05 s by default, and `--phrase-gap 0` keeps one box per call. In the figure the boxes from 46.3 s on become one phrase box, which continues to 62.4 s, and the boxes before 43 s become one.
 
@@ -74,13 +74,25 @@ The confidence threshold is applied to the raw boxes of each window, before merg
 **[11]** Hosang, J., Benenson, R., & Schiele, B. (2017). "Learning non-maximum suppression." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4507–4515.
 
 <a id="ref-jocher"></a>
-**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. AGPL-3.0. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper. This is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
+**[12]** Jocher, G., & Qiu, J. (2024). *Ultralytics YOLO11* (Version 11.0.0) [Computer software]. [https://github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics){ target="_blank" rel="noopener noreferrer" }. There is no YOLO11 paper. This is the citation given in the [YOLO11 documentation](https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements){ target="_blank" rel="noopener noreferrer" }.
 
 <a id="ref-kahl"></a>
 **[13]** Kahl, S., Wood, C. M., Eibl, M., & Klinck, H. (2021). "BirdNET: A deep learning solution for avian diversity monitoring." *Ecological Informatics*, 61:101236.
 
 <a id="ref-redmon"></a>
 **[26]** Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
+
+<a id="ref-huang"></a>
+**[37]** Huang, S., Lu, Z., Cun, X., Yu, Y., Zhou, X., & Shen, X. (2025). "DEIM: DETR with Improved Matching for Fast Convergence." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR). [https://github.com/Intellindust-AI-Lab/DEIM](https://github.com/Intellindust-AI-Lab/DEIM){ target="_blank" rel="noopener noreferrer" }
+
+<a id="ref-peng"></a>
+**[38]** Peng, Y., Li, H., Wu, P., Zhang, Y., Sun, X., & Wu, F. (2025). "D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement." International Conference on Learning Representations (ICLR).
+
+<a id="ref-zhao"></a>
+**[39]** Zhao, Y., Lv, W., Xu, S., Wei, J., Wang, G., Dang, Q., Liu, Y., & Chen, J. (2024). "DETRs Beat YOLOs on Real-time Object Detection." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 16965–16974.
+
+<a id="ref-carion"></a>
+**[40]** Carion, N., Massa, F., Synnaeve, G., Usunier, N., Kirillov, A., & Zagoruyko, S. (2020). "End-to-End Object Detection with Transformers." Computer Vision – ECCV 2020, 213–229.
 
 <a id="ref-solovyev"></a>
 **[30]** Solovyev, R., Wang, W., & Gabruseva, T. (2021). "Weighted boxes fusion: Ensembling boxes from different object detection models." *Image and Vision Computing*, 104117.

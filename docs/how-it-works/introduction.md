@@ -2,7 +2,7 @@ This chapter explains how BirdBox turns a recording into boxes, in Python and in
 
 ## Inference
 
-BirdBox detects with YOLO on a sliding window. It computes a log-floor mel spectrogram, cuts it into 3 s windows every 1.5 s, runs the model on each window and merges the boxes of overlapping windows into one set of detections.
+BirdBox detects with an object detector (DEIM-D-FINE) on a sliding window. It computes a log-floor mel spectrogram, cuts it into 3 s windows every 1.5 s, runs the model on each window and merges the boxes of overlapping windows into one set of detections.
 
 - [Algorithm Overview](overview.md): the steps from the audio file to the detections, and how the boxes of overlapping windows are merged (window fusion and the song merge).
 - [Spectrogram Generation](spectrogram.md): how the spectrogram and the model's 256 × 256 images are made, stage by stage.
