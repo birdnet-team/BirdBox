@@ -1123,6 +1123,10 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
+        "--suite", choices=["n", "s"], default=None,
+        help="Run only the default suite of Just-Bird-N or Just-Bird-S (default: both)",
+    )
+    parser.add_argument(
         "--audio", type=str, nargs="+", default=[str(p) for p in DEFAULT_AUDIO],
         help=(
             "Audio files and/or folders to run inference on "
@@ -1133,8 +1137,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--models-dir", type=str, default=None,
         help=(
             "Folder holding the models to compare. "
-            "When omitted, the default suite "
-            f"({JUST_BIRD_SUITE['models_dir'].name}) runs."
+            "When omitted, the default suites run "
+            f"({JUST_BIRD_N_SUITE['models_dir'].name}, {JUST_BIRD_S_SUITE['models_dir'].name})."
         ),
     )
     parser.add_argument("--species-mapping", type=str, default=None,
@@ -1187,7 +1191,9 @@ def main() -> int:
             return 2
         return run_worker(args)
 
-    # Dual-suite mode: no explicit models-dir was provided.
+    # One default suite (--suite n or s), or both when no explicit models-dir was provided.
+    if args.suite:
+        return run_suite(args, {"n": JUST_BIRD_N_SUITE, "s": JUST_BIRD_S_SUITE}[args.suite])
     if args.models_dir is None:
         return run_all_default_suites(args)
 
