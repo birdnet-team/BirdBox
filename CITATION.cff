@@ -3,9 +3,8 @@ title: BirdBox
 message: >-
   If you use this software, please cite it using the
   metadata from this file. BirdBox's own code is MIT-licensed;
-  because it builds on Ultralytics YOLO11 and ships YOLO11-trained
-  weights, the project as a whole is subject to AGPL-3.0
-  (see NOTICE.md).
+  its model weights (DEIM-D-FINE-N, fine-tuned from an Apache-2.0 COCO
+  checkpoint) are Apache-2.0 (see NOTICE.md).
 type: software
 authors:
   - family-names: Schlosser
@@ -15,10 +14,11 @@ authors:
   - family-names: Eibl
     given-names: Maximilian
 abstract: >-
-  YOLO-based bounding box detector for bird vocalizations in spectrograms.
+  Bounding box detector for bird vocalizations in spectrograms
+  (Just-Bird-N, a DEIM-D-FINE-N detector).
 license:
   - MIT
-  - AGPL-3.0-only
+  - Apache-2.0
   - ISC
   - CC-BY-4.0
   - CC0-1.0

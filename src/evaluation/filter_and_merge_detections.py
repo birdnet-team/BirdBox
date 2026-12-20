@@ -360,8 +360,8 @@ Examples:
         type=float, 
         default=None,
         help=(
-            'Confidence threshold for filtering (0.0-1.0). Default: 0.15 for Just-Bird '
-            '(species_mapping in the JSON model_config)'
+            'Confidence threshold for filtering (0.0-1.0). Default: the model\'s '
+            '(model_name in the JSON model_config, else its species_mapping)'
         )
     )
 

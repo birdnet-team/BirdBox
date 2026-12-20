@@ -68,6 +68,58 @@ SPECIES_MAPPING = {
 }
 
 
+# BirdBox's model (a DEIM-D-FINE-N detector: Apache-2.0 code and COCO start weights, trained on
+# labels made without YOLO). conf: the default confidence threshold, the best F1 at IoU 0.5 on the
+# Hawai'i val recordings (BirdBox-Train training_and_validation/dfine/RESULTS.md).
+MODELS = {
+    'Just-Bird-N': {
+        'species_mapping': 'Just-Bird',
+        'architecture': 'DEIM-D-FINE-N',
+        'conf': 0.42,
+        'phrase_gap': 0.05,
+    },
+}
+DEFAULT_MODEL = 'Just-Bird-N'
+
+# Release assets per format and precision: <model>_<precision>.<ext>. "fp16" and "int8"
+# describe the stored weights; every format computes in float32.
+MODEL_FORMATS = {
+    'pt': {'ext': 'pt', 'precisions': ('fp32',)},
+    'onnx': {'ext': 'onnx', 'precisions': ('fp16', 'int8')},
+    'tflite': {'ext': 'tflite', 'precisions': ('fp16', 'int8')},
+    'standalone': {'ext': 'onnx', 'precisions': ('fp16',)},
+}
+DEFAULT_FORMAT = 'pt'
+# Assets a model is not released in: Just-Bird-N's int8 .onnx would save only 17% over fp16; its int8 .tflite
+# missed the format gate (Powdermill F1 at IoU 0.5 0.0037 off the .pt's, limit 0.003).
+MISSING_ASSETS = {('Just-Bird-N', 'onnx', 'int8'), ('Just-Bird-N', 'tflite', 'int8')}
+
+
+def model_asset_name(model: str, model_format: str = DEFAULT_FORMAT, precision: Optional[str] = None) -> str:
+    """File name of a released model, e.g. Just-Bird-N_fp32.pt or Just-Bird-N_standalone_fp16.onnx."""
+    if model not in MODELS:
+        raise ValueError(f"Unknown model {model!r}. BirdBox's models: {', '.join(MODELS)}")
+    if model_format not in MODEL_FORMATS:
+        raise ValueError(f"Unknown format {model_format!r}. Formats: {', '.join(MODEL_FORMATS)}")
+    spec = MODEL_FORMATS[model_format]
+    precision = precision or spec['precisions'][0]
+    if precision not in spec['precisions'] or (model, model_format, precision) in MISSING_ASSETS:
+        available = [p for p in spec['precisions'] if (model, model_format, p) not in MISSING_ASSETS]
+        raise ValueError(f"{model} is not released as {model_format} {precision}. "
+                         f"Precisions of {model_format}: {', '.join(available)}")
+    middle = '_standalone' if model_format == 'standalone' else ''
+    return f"{model}{middle}_{precision}.{spec['ext']}"
+
+
+def model_name_from_path(model_path: str) -> Optional[str]:
+    """The BirdBox model a file name belongs to (Just-Bird-N_fp16.onnx -> Just-Bird-N), else None."""
+    stem = Path(model_path).name.lower()
+    for name in sorted(MODELS, key=len, reverse=True):
+        if stem.startswith(name.lower() + '_') or stem.startswith(name.lower() + '.'):
+            return name
+    return None
+
+
 def get_species_mapping_for_model(model_path: str) -> str:
     """
     Map model filename to its corresponding species mapping name.

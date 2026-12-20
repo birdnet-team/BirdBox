@@ -35,7 +35,9 @@ RAW_DETECTIONS_PATH="results/Just-Bird"
 
 
 #### select model #####
-MODEL_PATH="models/Just-Bird_fp32.pt"
+# A BirdBox model (Just-Bird-N: downloaded on first use) or a model file
+MODEL_PATH="Just-Bird-N"
+# MODEL_PATH="Just-Bird-N"
 
 
 #### select the species mapping (according to dataset and model) #####

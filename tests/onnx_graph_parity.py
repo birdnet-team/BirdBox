@@ -7,7 +7,7 @@ Compare self-contained ONNX graphs against the Python detection pipeline.
 ``src/inference/onnx_export.py`` bakes the log-floor features, the network, NMS and the merge
 into one graph (the one the browser demo runs). This test checks that such a
 graph still reproduces ``detect_birds.py``, the path the CLI uses. ``tests/model_format_parity.py`` covers the plain network exports
-(.onnx, .tflite, .engine), which run inside ``detect_birds.py`` instead.
+(.pt, .onnx, .tflite), which run inside ``detect_birds.py`` instead.
 
 How the comparison is set up
 ----------------------------
@@ -27,17 +27,17 @@ them once with ``python tests/parity_audio/download.py``).
 
 Environment
 -----------
-Needs the detection pipeline and ONNX Runtime in one env, for example
-birdbox-onnx (the export env).
+Needs the detection pipeline, PyTorch and ONNX Runtime in one env (install.py
+--model-format onnx).
 
 Usage
 -----
-    # The browser demo model against models/Just-Bird_fp32.pt
-    python tests/onnx_graph_parity.py --onnx docs/models/Just-Bird_fp16.onnx
+    # The browser demo's model against models/Just-Bird-N_fp32.pt
+    python tests/onnx_graph_parity.py --onnx docs/models/Just-Bird-N_fp16.onnx
 
     # Several graphs, other audio, results as JSON
-    python tests/onnx_graph_parity.py --onnx private_models/Just-Bird_fp32.onnx \\
-        docs/models/Just-Bird_fp16.onnx --audio my_recordings/ --json parity.json
+    python tests/onnx_graph_parity.py --onnx private_models/Just-Bird-N_fp32.onnx \\
+        docs/models/Just-Bird-N_fp16.onnx --audio my_recordings/ --json parity.json
 
 Exit code 0 when every graph passes, 1 otherwise.
 """

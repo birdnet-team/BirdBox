@@ -5,7 +5,7 @@ Say why a present NVIDIA GPU is not used, or cannot be used, and what to install
 
 1. PyTorch from PyPI is built for one CUDA version. With an older NVIDIA driver,
    or with a CPU-only PyTorch build, torch.cuda.is_available() is False and
-   Ultralytics runs on the CPU, with no more than a PyTorch warning.
+   the network runs on the CPU, with no more than a PyTorch warning.
 2. A PyTorch build has kernels for some GPU generations only. The builds for
    CUDA 12.6 and older (birdbox[repro] on Linux gets the CUDA 12.6 build) have
    none for Blackwell GPUs (RTX 50 series): CUDA is available, but the first
@@ -31,7 +31,6 @@ DOCS_URL = "https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-
 # build on drivers for CUDA 11, the CUDA 12.8 build (for Blackwell GPUs) on
 # drivers for CUDA 12.8 or newer (570 or newer).
 _REPRO_TORCH = "2.7.1"
-_REPRO_TORCHVISION = "0.22.1"
 
 # Blackwell GPUs (RTX 50 series, compute capability 10.0 and 12.0) need
 # PyTorch 2.7 or newer built for CUDA 12.8 or newer; the builds for older CUDA
@@ -89,7 +88,7 @@ def _install_command(driver_cuda: Tuple[int, int], blackwell: bool) -> Optional[
     else:
         return None
     return (
-        f"pip install torch=={_REPRO_TORCH}+{tag} torchvision=={_REPRO_TORCHVISION}+{tag} "
+        f"pip install torch=={_REPRO_TORCH}+{tag} "
         f"--index-url https://download.pytorch.org/whl/{tag}"
     )
 

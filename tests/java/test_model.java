@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 /**
  * Minimal BirdBox ONNX host. WAV in, Raven Selection Table out.
  *
- * The ONNX graph already contains the log-floor features, YOLO, NMS, and the merge.
+ * The ONNX graph already contains the log-floor features, the detector, NMS, and the merge.
  * This file only loads audio, runs ONNX Runtime, and writes the same
  * table as detect_birds.py --output-format raven-selection-table.
  *
@@ -42,10 +42,10 @@ import java.util.regex.Pattern;
  *   java -cp tests/java:tests/java/onnxruntime.jar test_model
  *   java -cp tests/java:tests/java/onnxruntime.jar test_model tests/test.wav
  *   java -cp tests/java:tests/java/onnxruntime.jar test_model audio.wav model.onnx out.txt
- *   java -cp tests/java:tests/java/onnxruntime.jar test_model audio.wav model.onnx out.txt 0.15 0.05
+ *   java -cp tests/java:tests/java/onnxruntime.jar test_model audio.wav model.onnx out.txt 0.42 0.05
  *
  * Args: [wav] [onnx] [out.txt] [conf] [song_gap]
- * Defaults: tests/test.wav, docs/models/Just-Bird_fp32.onnx,
+ * Defaults: tests/test.wav, docs/models/Just-Bird-N_fp16.onnx,
  * tests/java/raven_selection_table.txt, plus conf / song_gap from ONNX metadata.
  *
  * Audio is mixed to mono and resampled to 32 kHz. The graph has no resampler.
@@ -59,7 +59,7 @@ public class test_model {
     public static void main(String[] args) throws Exception {
         Path root = repoRoot();
         Path wav = fileArg(args, 0, root.resolve("tests/test.wav"));
-        Path onnx = fileArg(args, 1, root.resolve("docs/models/Just-Bird_fp32.onnx"));
+        Path onnx = fileArg(args, 1, root.resolve("docs/models/Just-Bird-N_fp16.onnx"));
         Path out = args.length > 2
                 ? Paths.get(args[2])
                 : root.resolve("tests/java/raven_selection_table.txt");
@@ -69,7 +69,7 @@ public class test_model {
         OrtEnvironment env = OrtEnvironment.getEnvironment();
         try (OrtSession session = env.createSession(onnx.toString())) {
             Map<String, String> meta = session.getMetadata().getCustomMetadata();
-            float conf = floatArg(args, 3, meta, "default_conf", 0.15f);
+            float conf = floatArg(args, 3, meta, "default_conf", 0.42f);
             float gap = floatArg(args, 4, meta, "default_song_gap", 0.1f);
             Map<Integer, String> names = parseNames(meta.get("names"));
 

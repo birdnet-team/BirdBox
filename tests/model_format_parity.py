@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Compare YOLO model formats (.pt, .onnx, .tflite, .engine) for detection parity.
+Compare model formats (.pt, .onnx, .tflite, standalone .onnx) for detection parity.
 
 The PyTorch model (.pt) is the baseline. Every other format is run on the same
 recordings and matched against the baseline detections, so you can confirm that
@@ -21,16 +21,20 @@ Without them the test runs on tests/test.wav alone and says so.
 
 Why this file has two roles
 ---------------------------
-Each format needs its own conda environment (birdbox-pt, birdbox-onnx,
-birdbox-tflite, birdbox-engine). A single Python process cannot hold all four
-dependency stacks at once. So this one file runs in two modes:
+Each model runs in a worker process of its own, so one format's runtime cannot
+affect another's. This one file runs in two modes:
 
-  1. Orchestrator (default): discovers models, picks the right conda env per
-     format, and launches one worker subprocess per model via ``conda run``.
-     It only needs the standard library, so you can start it from any env.
-  2. Worker (``--worker``): runs inside a single conda env, loads one model with
-     the shared BirdCallDetector pipeline, and writes normalized detections to
-     a JSON file for the orchestrator to read back.
+  1. Orchestrator (default): discovers models and launches one worker subprocess
+     per model, with this Python (an environment with PyTorch, onnxruntime and
+     ai-edge-litert), or with ``--conda-env-per-format`` in the conda env of the
+     model's format (birdbox-pt, birdbox-onnx, birdbox-tflite, as install.py
+     sets them up) via ``conda run``. It only needs the standard library.
+  2. Worker (``--worker``): loads one model with the shared BirdCallDetector
+     pipeline and writes normalized detections to a JSON file for the
+     orchestrator to read back.
+
+The confidence threshold is the model's default (its metadata), the same for
+every file of one model, unless ``--conf`` is given.
 
 Usage
 -----
@@ -38,9 +42,8 @@ Usage
     python tests/model_format_parity.py
 
     # Point at a specific model folder (single-suite mode)
-    python tests/model_format_parity.py --models-dir tests/models_for_test_just_bird \
-        --report docs/models-and-metrics/just-bird-model-types.md \
-        --results-dir tests/parity_results_just_bird
+    python tests/model_format_parity.py --models-dir my_models/ \
+        --report my_report.md --results-dir my_parity_results
 
     # Ignore cached results and run every model again
     python tests/model_format_parity.py --force
@@ -49,7 +52,7 @@ Usage
     python tests/model_format_parity.py --audio my_recordings/ extra.wav
 
 Default suite (run when no ``--models-dir`` is given):
-  - tests/models_for_test_just_bird  →  docs/models-and-metrics/just-bird-model-types.md
+  - tests/models_for_test_just_bird_n  →  docs/models-and-metrics/just-bird-n-format-parity.md
 
 Models that already have a result JSON in the results folder are not run again.
 Their stored detections feed straight into the report. Delete a model's JSON or
@@ -57,12 +60,11 @@ pass ``--force`` to recompute.
 
 Adding or removing models
 --------------------------
-Drop model files into the relevant models folder. Any file ending in .pt, .onnx,
-.tflite, or .engine is picked up automatically. The conda env is chosen from the
-file extension, so quantized exports (for example a 16-bit Just-Bird_fp16.onnx)
-work with no code changes.
+Drop model files into the relevant models folder. Any file ending in .pt, .onnx
+or .tflite is picked up automatically, the standalone graph too
+(Just-Bird-N_standalone_fp16.onnx), so new exports work with no code changes.
 
-Species mapping is inferred from model filenames (e.g. ``Just-Bird_fp16.onnx`` →
+Species mapping is inferred from model filenames (e.g. ``Just-Bird-N_fp16.onnx`` →
 ``Just-Bird``). Pass ``--species-mapping`` to override. After changing the
 mapping, delete cached JSON in the results folder or pass ``--force``.
 """
@@ -102,12 +104,14 @@ _SINGLE_SUITE_DEFAULT_REPORT = REPO_ROOT / "docs" / "data" / "model-types.md"
 _SINGLE_SUITE_DEFAULT_RESULTS_DIR = TESTS_DIR / "parity_results"
 
 # Default suite configuration (what runs when no path flags are given).
-JUST_BIRD_SUITE: Dict = {
-    "models_dir": TESTS_DIR / "models_for_test_just_bird",
-    "results_dir": TESTS_DIR / "parity_results_just_bird",
-    "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-model-types.md",
+# One suite per model: every file is compared with the .pt file of the same model.
+JUST_BIRD_N_SUITE: Dict = {
+    "title": "Just-Bird-N",
+    "models_dir": TESTS_DIR / "models_for_test_just_bird_n",
+    "results_dir": TESTS_DIR / "parity_results_just_bird_n",
+    "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-n-format-parity.md",
 }
-DEFAULT_SUITES = [JUST_BIRD_SUITE]
+DEFAULT_SUITES = [JUST_BIRD_N_SUITE]
 
 # Species mapping fallback when filenames do not match a known model family.
 DEFAULT_SPECIES_MAPPING = "Just-Bird"
@@ -115,17 +119,17 @@ DEFAULT_SPECIES_MAPPING = "Just-Bird"
 # The baseline every other format is compared against.
 BASELINE_FORMAT = ".pt"
 
-# One conda env per format. Extensions not listed here are skipped.
+# The conda env per format (--conda-env-per-format). Extensions not listed here are skipped.
 ENV_FOR_FORMAT: Dict[str, str] = {
     ".pt": "birdbox-pt",
     ".onnx": "birdbox-onnx",
     ".tflite": "birdbox-tflite",
-    ".engine": "birdbox-engine",
 }
 SUPPORTED_FORMATS = tuple(ENV_FOR_FORMAT.keys())
 
 # Detection settings (kept identical across formats for a fair comparison).
-DEFAULT_CONF = 0.2
+# None: the model's default threshold (the same for every file of one model).
+DEFAULT_CONF = None
 DEFAULT_NMS_IOU = 0.7
 DEFAULT_SONG_GAP = 0.1
 
@@ -196,6 +200,7 @@ def run_worker(args: argparse.Namespace) -> int:
         model=args.model,
         species_mapping=args.species_mapping,
         settings=_settings(args),
+        conf_used=detector.conf_threshold,
         audio_files=audio_files,
         detections=normalized,
         load_seconds=load_seconds,
@@ -269,7 +274,7 @@ def discover_models(models_dir: Path) -> List[Path]:
 
 
 def pick_baseline(models: List[Path]) -> Optional[Path]:
-    """Choose the .pt baseline (prefers a file named like Just-Bird_fp32.pt)."""
+    """Choose the .pt baseline (prefers a file named like Just-Bird-N_fp32.pt)."""
     candidates = [m for m in models if m.suffix.lower() == BASELINE_FORMAT]
     if not candidates:
         return None
@@ -389,8 +394,9 @@ def load_cached_result(model: Path, args: argparse.Namespace, out_json: Path) ->
         "model": model,
         "name": model.name,
         "format": model.suffix.lower(),
-        "env": ENV_FOR_FORMAT[model.suffix.lower()],
+        "env": ENV_FOR_FORMAT[model.suffix.lower()] if args.conda_env_per_format else "this Python",
         "file_size_bytes": model.stat().st_size,
+        "conf_used": payload.get("conf_used"),
         "detections": payload["detections"],
         "audio_files": payload["audio_files"],
         "load_seconds": payload.get("load_seconds"),
@@ -401,21 +407,22 @@ def load_cached_result(model: Path, args: argparse.Namespace, out_json: Path) ->
 
 
 def run_model_in_env(model: Path, args: argparse.Namespace, out_json: Path) -> Dict:
-    """Launch a worker subprocess in the model's conda env and read its output."""
-    env_name = ENV_FOR_FORMAT[model.suffix.lower()]
+    """Launch a worker subprocess (this Python, or the model's conda env) and read its output."""
+    env_name = ENV_FOR_FORMAT[model.suffix.lower()] if args.conda_env_per_format else "this Python"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     if out_json.exists():
         out_json.unlink()
 
+    python = ([conda_executable(), "run", "--no-capture-output", "-n", env_name, "python"]
+              if args.conda_env_per_format else [sys.executable])
     command = [
-        conda_executable(), "run", "--no-capture-output", "-n", env_name,
-        "python", str(Path(__file__).resolve()),
+        *python, str(Path(__file__).resolve()),
         "--worker",
         "--model", str(model),
         "--audio", *[str(f) for f in args.audio_files],
         "--output", str(out_json),
         "--species-mapping", args.species_mapping,
-        "--conf", str(args.conf),
+        *(["--conf", str(args.conf)] if args.conf is not None else []),
         "--nms-iou", str(args.nms_iou),
         "--song-gap", str(args.song_gap),
     ]
@@ -423,7 +430,7 @@ def run_model_in_env(model: Path, args: argparse.Namespace, out_json: Path) -> D
         command.append("--raw")
 
     print(f"\n{'=' * 70}")
-    print(f"Running {model.name} in conda env '{env_name}'")
+    print(f"Running {model.name} in {env_name if not args.conda_env_per_format else f'conda env {env_name!r}'}")
     print(f"{'=' * 70}")
 
     wall_start = time.perf_counter()
@@ -459,6 +466,7 @@ def run_model_in_env(model: Path, args: argparse.Namespace, out_json: Path) -> D
         load_seconds=payload.get("load_seconds"),
         detect_seconds=payload.get("detect_seconds"),
         merged=payload.get("merged", True),
+        conf_used=payload.get("conf_used"),
     )
     return result
 
@@ -582,44 +590,26 @@ def write_report(report_path: Path, args: argparse.Namespace,
     L: List[str] = []
     a = L.append  # shorthand
 
-    suite_name = args.species_mapping or "Model"
-    a(f"# {suite_name} Model Types and Format Parity")
+    suite_name = getattr(args, "title", None) or args.species_mapping or "Model"
+    a(f"# {suite_name} Format Parity")
     a("")
     a(
-        f"BirdBox's pretrained model is released in multiple runtime formats to cover "
-        f"different deployment targets. "
-        f"This page covers the **{suite_name}** model. "
-        f"It documents every available format and shows how each one compares against "
+        f"BirdBox's models are released in several runtime formats to cover "
+        f"different deployment targets ([Model Types](just-bird-model-types.md)). "
+        f"This page covers **{suite_name}**. "
+        f"It shows how each format compares against "
         f"the PyTorch baseline on identical recordings, so you can confirm that "
-        f"conversion or quantization does not degrade detection quality."
+        f"conversion or reduced weight precision does not degrade detection quality."
     )
     a("")
     a("---")
     a("")
 
-    # Supported formats overview.
-    a("## Supported model formats")
-    a("")
+    # Formats: on the Model Types page (formats, weight precision, sizes, speed).
     a(
-        "Each format targets a different deployment scenario. "
-        "Install the matching runtime with `python install.py --model-format <FORMAT>`. "
-        "See [Installation](../installation.md) for the full setup guide."
-    )
-    a("")
-    a("| Format | Typical use case | Runtime |")
-    a("| :--- | :--- | :--- |")
-    a("| `.pt` | PyTorch checkpoint. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |")
-    a("| `.onnx` | Cross-platform deployment, quantized variants available. | ONNX Runtime (GPU or CPU) |")
-    a("| `.tflite` | Edge devices and mobile targets. | LiteRT / ai-edge-litert (CPU) |")
-    a("")
-    a(
-        "!!! danger \"Each format needs an environment with its runtime\""
-    )
-    a(
-        "    An environment runs `.pt` models and the format it was installed for. "
-        "Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. "
-        "Create a separate environment for each format you use and run `python install.py --model-format <FORMAT>` in it. "
-        "See [Install Parameters](../installation.md#install-parameters) for the full table."
+        "What each format is and what fp16 and int8 mean for these models: "
+        "[Model Types](just-bird-model-types.md). Each format runs in an environment with its runtime, "
+        "see [Install Parameters](../installation.md#install-parameters)."
     )
     a("")
     a("---")
@@ -647,7 +637,8 @@ def write_report(report_path: Path, args: argparse.Namespace,
         f"Audio: {len(audio_files)} recordings, {minutes:.0f} minutes "
         "(see [Test recordings](#test-recordings)), "
         f"species mapping: `{args.species_mapping}`, "
-        f"confidence threshold: `{args.conf}`, "
+        f"confidence threshold: `{args.conf if args.conf is not None else baseline_result.get('conf_used')}`"
+        + ("" if args.conf is not None else " (the model's default)") + ", "
         f"baseline: `{baseline_result['name']}` ({len(baseline_dets)} detections)"
         + (f", noise floor: `BIRDBOX_FLOOR_WINDOW={os.environ['BIRDBOX_FLOOR_WINDOW']}`."
            if os.environ.get("BIRDBOX_FLOOR_WINDOW") else ".")
@@ -729,7 +720,7 @@ def write_report(report_path: Path, args: argparse.Namespace,
             short = r["name"].rsplit(".", 1)[0].split("_", 1)[-1] + r["format"]
             groups.setdefault(short.split(".", 1)[0], []).append((short, r))
         for precision, group in groups.items():
-            a(f"**{precision.upper()}**")
+            a(f"**{precision.replace('_', ' ')}**")
             a("")
             a("| Recording | Length | Baseline | " + " | ".join(f"`{s}`" for s, _ in group) + " |")
             a("| :--- | ---: | ---: | " + " | ".join("---:" for _ in group) + " |")
@@ -989,6 +980,7 @@ def run_suite(base_args: argparse.Namespace, suite: Dict) -> int:
     args.models_dir = str(suite["models_dir"])
     args.results_dir = str(suite["results_dir"])
     args.report = str(suite["report"])
+    args.title = suite.get("title")
     return run_orchestrator(args)
 
 
@@ -1119,8 +1111,12 @@ def _print_console_summary(results: List[Dict], baseline_result: Dict) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Compare YOLO model formats against the .pt baseline for parity.",
+        description="Compare model formats against the .pt baseline for parity.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "--suite", choices=["n"], default=None,
+        help="Run the default suite of Just-Bird-N (the same as giving no --models-dir)",
     )
     parser.add_argument(
         "--audio", type=str, nargs="+", default=[str(p) for p in DEFAULT_AUDIO],
@@ -1133,8 +1129,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--models-dir", type=str, default=None,
         help=(
             "Folder holding the models to compare. "
-            "When omitted, the default suite "
-            f"({JUST_BIRD_SUITE['models_dir'].name}) runs."
+            "When omitted, the default suites run "
+            f"({JUST_BIRD_N_SUITE['models_dir'].name})."
         ),
     )
     parser.add_argument("--species-mapping", type=str, default=None,
@@ -1146,7 +1142,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--report", type=str, default=None,
         help=(
             "Markdown report output path. "
-            "Defaults per suite in dual mode, or "
+            "Defaults to the Just-Bird-N suite's, or "
             f"{_SINGLE_SUITE_DEFAULT_REPORT} in explicit single-suite mode."
         ),
     )
@@ -1154,12 +1150,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--results-dir", type=str, default=None,
         help=(
             "Where to keep per-model detection JSON. "
-            "Defaults per suite in dual mode, or "
+            "Defaults to the Just-Bird-N suite's, or "
             f"{_SINGLE_SUITE_DEFAULT_RESULTS_DIR} in explicit single-suite mode."
         ),
     )
     parser.add_argument("--conf", type=float, default=DEFAULT_CONF,
-                        help=f"Confidence threshold (default: {DEFAULT_CONF})")
+                        help="Confidence threshold (default: the model's own, from its metadata)")
+    parser.add_argument("--conda-env-per-format", action="store_true",
+                        help="Run each format in its conda env (birdbox-pt, birdbox-onnx, birdbox-tflite) "
+                             "instead of this Python.")
     parser.add_argument("--nms-iou", type=float, default=DEFAULT_NMS_IOU,
                         help=f"NMS IoU threshold (default: {DEFAULT_NMS_IOU})")
     parser.add_argument("--song-gap", type=float, default=DEFAULT_SONG_GAP,
@@ -1184,7 +1183,9 @@ def main() -> int:
             return 2
         return run_worker(args)
 
-    # Dual-suite mode: no explicit models-dir was provided.
+    # The default suite (--suite n), also when no explicit models-dir was provided.
+    if args.suite:
+        return run_suite(args, {"n": JUST_BIRD_N_SUITE}[args.suite])
     if args.models_dir is None:
         return run_all_default_suites(args)
 

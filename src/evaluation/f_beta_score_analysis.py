@@ -1132,7 +1132,7 @@ Examples:
     parser.add_argument(
         '--single-cls',
         action='store_true',
-        help='Treat all classes as one class for evaluation (similar to YOLO single_cls=True).'
+        help='Treat all classes as one class for evaluation (every label and detection counts as bird).'
     )
 
     parser.add_argument(

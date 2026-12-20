@@ -37,7 +37,7 @@ set "LABELS_CSV=datasets\%DATASET_NAME%\annotations.csv"
 
 
 REM #### select model #####
-set "MODEL_PATH=models\Just-Bird_fp32.pt"
+set "MODEL_PATH=Just-Bird-N"
 
 
 REM #### select the species mapping (according to dataset and model) #####

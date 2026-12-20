@@ -23,7 +23,7 @@ jobs:
             requirements-test.txt
 
       # The libraries the tested code imports, at the versions of requirements.txt,
-      # without PyTorch and Ultralytics: the unit tests load no model
+      # without PyTorch: the unit tests load no model
       - name: Install test dependencies
         run: pip install -r requirements-test.txt
 
