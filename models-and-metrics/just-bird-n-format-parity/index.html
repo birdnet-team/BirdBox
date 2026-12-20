@@ -1,0 +1,3237 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
+      
+      
+        <meta name="author" content="BirdNET-Team">
+      
+      
+        <link rel="canonical" href="https://birdnet-team.github.io/BirdBox/models-and-metrics/just-bird-n-format-parity/">
+      
+      
+        <link rel="prev" href="../just-bird-model-types/">
+      
+      
+        <link rel="next" href="../just-bird-species-from-birdnet/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../img/logo_birdbox.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Just-Bird-N Format Parity - BirdBox</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/code.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#just-bird-n-format-parity" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="BirdBox" class="md-header__button md-logo" aria-label="BirdBox" data-md-component="logo">
+      
+  <img src="../../img/logo_birdbox.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BirdBox
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Just-Bird-N Format Parity
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/birdnet-team/BirdBox" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    birdnet-team/BirdBox
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+    
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../demo/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Demo
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../how-it-works/introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  How It Works
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../data/fileflows/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Data In/Out
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../overview/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Models and Metrics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../cli/workflows/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  CLI Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/api-type/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="BirdBox" class="md-nav__button md-logo" aria-label="BirdBox" data-md-component="logo">
+      
+  <img src="../../img/logo_birdbox.png" alt="logo">
+
+    </a>
+    BirdBox
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/birdnet-team/BirdBox" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    birdnet-team/BirdBox
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bibliography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bibliography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How It Works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How It Works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Inference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Algorithm Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/spectrogram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spectrogram Generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/trouble/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Demo
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/demo-detection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/demo-spectrogram/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spectrogram
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-it-works/demo-adding-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data In/Out
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data In/Out
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/fileflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    File Flows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/audio-and-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    In: Audio and Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/annotations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    In: Ground Truth Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Out: Detection Output Formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and Metrics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Models and Metrics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Just-Bird
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../just-bird/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model and Performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../just-bird-training/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../just-bird-label-refinement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Label Refinement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../just-bird-model-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#format-parity-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Format parity test
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Format parity test">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detection-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detection matching
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#match-rate-per-recording" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Match rate per recording
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#confidence-and-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Confidence and timing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verdict-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verdict criteria
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#metric-glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metric glossary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-recordings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test recordings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-model-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-model detail
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Per-model detail">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_fp32pt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_fp32.pt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_fp16onnx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_fp16.onnx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_fp16tflite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_fp16.tflite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_int8tflite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_int8.tflite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_standalone_fp16onnx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_standalone_fp16.onnx
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../just-bird-species-from-birdnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Species from BirdNET
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CLI Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typical Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/detect-birds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detecting Birds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/f-beta-score-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    F-Beta Score Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/filter-and-merge-detections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Filter and Merge Detections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/confusion-matrix-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Confusion Matrix Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/hyperopt-merge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced: Merge Hyperparameter Search
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/api-type/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/workflows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/detect-birds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BirdCallDetector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/f-beta-score-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FBetaScoreAnalyzer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/filter-and-merge-detections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DetectionFilter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/confusion-matrix-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConfusionMatrixAnalyzer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#format-parity-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Format parity test
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Format parity test">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        At a glance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detection-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detection matching
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#match-rate-per-recording" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Match rate per recording
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#confidence-and-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Confidence and timing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verdict-criteria" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verdict criteria
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#metric-glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metric glossary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-recordings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test recordings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-model-detail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-model detail
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Per-model detail">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_fp32pt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_fp32.pt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_fp16onnx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_fp16.onnx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_fp16tflite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_fp16.tflite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_int8tflite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_int8.tflite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#just-bird-n_standalone_fp16onnx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Just-Bird-N_standalone_fp16.onnx
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="just-bird-n-format-parity">Just-Bird-N Format Parity<a class="headerlink" href="#just-bird-n-format-parity" title="Permanent link">&para;</a></h1>
+<p>BirdBox's models are released in several runtime formats to cover different deployment targets (<a href="../just-bird-model-types/">Model Types</a>). This page covers <strong>Just-Bird-N</strong>. It shows how each format compares against the PyTorch baseline on identical recordings, so you can confirm that conversion or reduced weight precision does not degrade detection quality.</p>
+<hr />
+<p>What each format is and what fp16 and int8 mean for these models: <a href="../just-bird-model-types/">Model Types</a>. Each format runs in an environment with its runtime, see <a href="../../installation/#install-parameters">Install Parameters</a>.</p>
+<hr />
+<h2 id="format-parity-test">Format parity test<a class="headerlink" href="#format-parity-test" title="Permanent link">&para;</a></h2>
+<p>The table below is produced automatically by running <code>python tests/model_format_parity.py</code> from the repository root. The PyTorch model is the baseline. Every other format runs inference on the same recordings and its boxes after window fusion are matched against the baseline box by box. All formats use the same confidence threshold. It need not be the model's default, because the test compares the formats with each other, not with labels.</p>
+<div class="admonition note">
+<p class="admonition-title">Last run</p>
+<p>Generated on 2026-12-20 16:23. Audio: 13 recordings, 36 minutes (see <a href="#test-recordings">Test recordings</a>), species mapping: <code>Just-Bird</code>, confidence threshold: <code>0.42</code> (the model's default), baseline: <code>Just-Bird-N_fp32.pt</code> (1740 detections).</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Not released</p>
+<p><code>Just-Bird-N_int8.tflite</code> passes this test but is not released: on Powdermill it changed F1 at IoU 0.5 by more than 0.003 against the <code>.pt</code> file (<a href="../just-bird-model-types/#accuracy-of-each-file">Accuracy of Each File</a>).</p>
+</div>
+<h3 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Format</th>
+<th style="text-align: right;">Size</th>
+<th style="text-align: right;">Detections</th>
+<th style="text-align: center;">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp32.pt</code></td>
+<td style="text-align: left;"><code>.pt</code></td>
+<td style="text-align: right;">14.8 MiB</td>
+<td style="text-align: right;">1740</td>
+<td style="text-align: center;"><em>baseline</em></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.onnx</code></td>
+<td style="text-align: left;"><code>.onnx</code></td>
+<td style="text-align: right;">7.5 MiB</td>
+<td style="text-align: right;">1742</td>
+<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.tflite</code></td>
+<td style="text-align: left;"><code>.tflite</code></td>
+<td style="text-align: right;">8.2 MiB</td>
+<td style="text-align: right;">1743</td>
+<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_int8.tflite</code></td>
+<td style="text-align: left;"><code>.tflite</code></td>
+<td style="text-align: right;">4.9 MiB</td>
+<td style="text-align: right;">1764</td>
+<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_standalone_fp16.onnx</code></td>
+<td style="text-align: left;"><code>.onnx</code></td>
+<td style="text-align: right;">9.1 MiB</td>
+<td style="text-align: right;">1741</td>
+<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="detection-matching">Detection matching<a class="headerlink" href="#detection-matching" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Matched</th>
+<th style="text-align: right;">Missed</th>
+<th style="text-align: right;">Extra</th>
+<th style="text-align: right;">Match Rate</th>
+<th style="text-align: right;">Mean IoU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp32.pt</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><em>baseline</em></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.onnx</code></td>
+<td style="text-align: right;">1732</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">99.5%</td>
+<td style="text-align: right;">0.998</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.tflite</code></td>
+<td style="text-align: right;">1737</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">99.8%</td>
+<td style="text-align: right;">0.998</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_int8.tflite</code></td>
+<td style="text-align: right;">1665</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">95.7%</td>
+<td style="text-align: right;">0.965</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_standalone_fp16.onnx</code></td>
+<td style="text-align: right;">1732</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">99.5%</td>
+<td style="text-align: right;">0.998</td>
+</tr>
+</tbody>
+</table>
+<h3 id="match-rate-per-recording">Match rate per recording<a class="headerlink" href="#match-rate-per-recording" title="Permanent link">&para;</a></h3>
+<p>Share of the baseline detections in each recording that the other formats reproduce. A format that only fails on some recordings shows up here.</p>
+<p><strong>fp16</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Recording</th>
+<th style="text-align: right;">Length</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;"><code>fp16.onnx</code></th>
+<th style="text-align: right;"><code>fp16.tflite</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>test.wav</code></td>
+<td style="text-align: right;">5:00</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
+<td style="text-align: right;">4:56</td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
+<td style="text-align: right;">2:16</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
+<td style="text-align: right;">4:19</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
+<td style="text-align: right;">2:00</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
+<td style="text-align: right;">3:21</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">99%</td>
+<td style="text-align: right;">99%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
+<td style="text-align: right;">4:39</td>
+<td style="text-align: right;">346</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
+<td style="text-align: right;">1:03</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
+<td style="text-align: right;">3:20</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">99%</td>
+<td style="text-align: right;">99%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
+<td style="text-align: right;">1:29</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
+<td style="text-align: right;">1:02</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">97%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
+<td style="text-align: right;">1:07</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
+<td style="text-align: right;">1:46</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">98%</td>
+<td style="text-align: right;">98%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>int8</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Recording</th>
+<th style="text-align: right;">Length</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;"><code>int8.tflite</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>test.wav</code></td>
+<td style="text-align: right;">5:00</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">95%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
+<td style="text-align: right;">4:56</td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">94%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
+<td style="text-align: right;">2:16</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">99%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
+<td style="text-align: right;">4:19</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">96%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
+<td style="text-align: right;">2:00</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">93%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
+<td style="text-align: right;">3:21</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">93%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
+<td style="text-align: right;">4:39</td>
+<td style="text-align: right;">346</td>
+<td style="text-align: right;">95%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
+<td style="text-align: right;">1:03</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">94%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
+<td style="text-align: right;">3:20</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">98%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
+<td style="text-align: right;">1:29</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
+<td style="text-align: right;">1:02</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">97%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
+<td style="text-align: right;">1:07</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">95%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
+<td style="text-align: right;">1:46</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">98%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>standalone fp16</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Recording</th>
+<th style="text-align: right;">Length</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;"><code>standalone_fp16.onnx</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>test.wav</code></td>
+<td style="text-align: right;">5:00</td>
+<td style="text-align: right;">133</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
+<td style="text-align: right;">4:56</td>
+<td style="text-align: right;">207</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
+<td style="text-align: right;">2:16</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
+<td style="text-align: right;">4:19</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
+<td style="text-align: right;">2:00</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
+<td style="text-align: right;">3:21</td>
+<td style="text-align: right;">193</td>
+<td style="text-align: right;">99%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
+<td style="text-align: right;">4:39</td>
+<td style="text-align: right;">346</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
+<td style="text-align: right;">1:03</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
+<td style="text-align: right;">3:20</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">99%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
+<td style="text-align: right;">1:29</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
+<td style="text-align: right;">1:02</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">97%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
+<td style="text-align: right;">1:07</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
+<td style="text-align: right;">1:46</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">98%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="confidence-and-timing">Confidence and timing<a class="headerlink" href="#confidence-and-timing" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">Mean Conf Δ</th>
+<th style="text-align: right;">Max Conf Δ</th>
+<th style="text-align: right;">Load (s)</th>
+<th style="text-align: right;">Detect (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp32.pt</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">57.8</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.onnx</code></td>
+<td style="text-align: right;">0.0010</td>
+<td style="text-align: right;">0.1134</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">47.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.tflite</code></td>
+<td style="text-align: right;">0.0005</td>
+<td style="text-align: right;">0.0930</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">366.9</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_int8.tflite</code></td>
+<td style="text-align: right;">0.0151</td>
+<td style="text-align: right;">0.1469</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">311.0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_standalone_fp16.onnx</code></td>
+<td style="text-align: right;">0.0009</td>
+<td style="text-align: right;">0.1134</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">28.9</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verdict-criteria">Verdict criteria<a class="headerlink" href="#verdict-criteria" title="Permanent link">&para;</a></h3>
+<div class="admonition success">
+<p class="admonition-title">PASS</p>
+<p>The model matches at least 90% of baseline detections, adds no more than 10% extra detections, and keeps the mean confidence difference at or below 0.05. The export is safe to use in place of the baseline.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">WARN</p>
+<p>One or more thresholds were exceeded. The model runs but performance may have degraded after conversion or quantization. Inspect the per-model detail below and compare detections on your own audio before deploying.</p>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">FAIL</p>
+<p>The worker subprocess exited with an error. The model did not produce any detections. Check the per-model detail below for the full traceback.</p>
+</div>
+<h3 id="metric-glossary">Metric glossary<a class="headerlink" href="#metric-glossary" title="Permanent link">&para;</a></h3>
+<p>Matching is one-to-one and recording by recording: a candidate detection can match a baseline detection of the same species when their 2D IoU (time and frequency) is at least <code>0.5</code>. Pairs are taken in order of decreasing IoU, and each detection is used at most once.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Mean IoU</strong></td>
+<td style="text-align: left;">Average time-and-frequency box overlap between matched pairs. <code>1.000</code> is a perfect overlap. Lower values mean boxes drifted in position or size.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mean Conf Δ</strong></td>
+<td style="text-align: left;">Average absolute confidence difference on matched detections. Near <code>0.000</code> means the converted model is as confident as the baseline.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Max Conf Δ</strong></td>
+<td style="text-align: left;">Largest single confidence difference among matched detections. Surfaces worst-case outliers that the mean hides.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mean start-time shift</strong></td>
+<td style="text-align: left;">Average absolute difference in start time between matched pairs, in seconds. Shown in the per-model detail.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Load (s)</strong></td>
+<td style="text-align: left;">Wall-clock seconds to load the model file and build the detector.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Detect (s)</strong></td>
+<td style="text-align: left;">Wall-clock seconds spent running inference on all recordings. The times come from one machine and depend on whether a runtime uses the GPU, so they are not a speed benchmark.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-recordings">Test recordings<a class="headerlink" href="#test-recordings" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Recording</th>
+<th style="text-align: right;">Length</th>
+<th style="text-align: left;">Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>test.wav</code></td>
+<td style="text-align: right;">5:00</td>
+<td style="text-align: left;"><a href="https://doi.org/10.5281/zenodo.7078499">UHH_001_S01_20161121_150000</a>, Hawaii, Navine et al. (2022), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
+<td style="text-align: right;">4:56</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1010642">XC1010642</a>, Rwanda, Alain Malengreau, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
+<td style="text-align: right;">2:16</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1073923">XC1073923</a>, Ethiopia, He Wenjin/文进, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
+<td style="text-align: right;">4:19</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1170114">XC1170114</a>, South Africa, Walter Wallner, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
+<td style="text-align: right;">2:00</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1174845">XC1174845</a>, France, Lucien Hueber, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
+<td style="text-align: right;">3:21</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1180150">XC1180150</a>, Estonia, Fernand Deroussen, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
+<td style="text-align: right;">4:39</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1181792">XC1181792</a>, Spain, Esperanza Poveda, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
+<td style="text-align: right;">1:03</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1184153">XC1184153</a>, Spain, Esperanza Poveda, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
+<td style="text-align: right;">3:20</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1184684">XC1184684</a>, Austria, Walter Wallner, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
+<td style="text-align: right;">1:29</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/1185879">XC1185879</a>, Sweden, Ulf Elman, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
+<td style="text-align: right;">1:02</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/692092">XC692092</a>, Kenya, isaac kilusu, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
+<td style="text-align: right;">1:07</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/782384">XC782384</a>, Sierra Leone, Joost van Bruggen, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
+<td style="text-align: right;">1:46</td>
+<td style="text-align: left;"><a href="https://xeno-canto.org/889825">XC889825</a>, Zimbabwe, Peter Ward, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
+</tr>
+</tbody>
+</table>
+<p>The xeno-canto soundscapes are not part of the repository. Fetch them with <code>python tests/parity_audio/download.py</code>.</p>
+<hr />
+<h2 id="per-model-detail">Per-model detail<a class="headerlink" href="#per-model-detail" title="Permanent link">&para;</a></h2>
+<hr />
+<h3 id="just-bird-n_fp32pt">Just-Bird-N_fp32.pt<a class="headerlink" href="#just-bird-n_fp32pt" title="Permanent link">&para;</a></h3>
+<div class="admonition info">
+<p class="admonition-title">Baseline</p>
+<p>All other formats are compared against this model. Its detections define what a correct result looks like.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Species</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">This model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bird</code></td>
+<td style="text-align: right;">1740</td>
+<td style="text-align: right;">1740</td>
+</tr>
+</tbody>
+</table>
+<p>File size: 14.8 MiB. Load time: 1.0 s. Detection time: 57.8 s.</p>
+<hr />
+<h3 id="just-bird-n_fp16onnx">Just-Bird-N_fp16.onnx<a class="headerlink" href="#just-bird-n_fp16onnx" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Species</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">This model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bird</code></td>
+<td style="text-align: right;">1740</td>
+<td style="text-align: right;">1742</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition success">
+<p class="admonition-title">PASS</p>
+<p>Matched 1732 of 1740 baseline detections (99.5%), with 8 missed and 10 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0010. Mean start-time shift: 0.001 s.</p>
+</div>
+<p>File size: 7.5 MiB. Load time: 1.3 s. Detection time: 47.1 s.</p>
+<hr />
+<h3 id="just-bird-n_fp16tflite">Just-Bird-N_fp16.tflite<a class="headerlink" href="#just-bird-n_fp16tflite" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Species</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">This model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bird</code></td>
+<td style="text-align: right;">1740</td>
+<td style="text-align: right;">1743</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition success">
+<p class="admonition-title">PASS</p>
+<p>Matched 1737 of 1740 baseline detections (99.8%), with 3 missed and 6 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0005. Mean start-time shift: 0.001 s.</p>
+</div>
+<p>File size: 8.2 MiB. Load time: 0.8 s. Detection time: 366.9 s.</p>
+<hr />
+<h3 id="just-bird-n_int8tflite">Just-Bird-N_int8.tflite<a class="headerlink" href="#just-bird-n_int8tflite" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Species</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">This model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bird</code></td>
+<td style="text-align: right;">1740</td>
+<td style="text-align: right;">1764</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition success">
+<p class="admonition-title">PASS</p>
+<p>Matched 1665 of 1740 baseline detections (95.7%), with 75 missed and 99 extra. Mean IoU: 0.965. Mean Conf Δ: 0.0151. Mean start-time shift: 0.015 s.</p>
+</div>
+<p>File size: 4.9 MiB. Load time: 0.8 s. Detection time: 311.0 s.</p>
+<hr />
+<h3 id="just-bird-n_standalone_fp16onnx">Just-Bird-N_standalone_fp16.onnx<a class="headerlink" href="#just-bird-n_standalone_fp16onnx" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Species</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">This model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bird</code></td>
+<td style="text-align: right;">1740</td>
+<td style="text-align: right;">1741</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition success">
+<p class="admonition-title">PASS</p>
+<p>Matched 1732 of 1740 baseline detections (99.5%), with 8 missed and 9 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0009. Mean start-time shift: 0.001 s.</p>
+</div>
+<p>File size: 9.1 MiB. Load time: 2.1 s. Detection time: 28.9 s.</p>
+<hr />
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../just-bird-model-types/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Model Types">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Model Types
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../just-bird-species-from-birdnet/" class="md-footer__link md-footer__link--next" aria-label="Next: Species from BirdNET">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Species from BirdNET
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2025-2026 BirdNET-Team &middot; Code: MIT &middot; Model weights: Apache-2.0 &middot; <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">Licensing</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.footer", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+        <script src="https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js"></script>
+      
+        <script src="https://unpkg.com/tablesort@5.3.0/dist/sorts/tablesort.number.min.js"></script>
+      
+        <script src="../../javascripts/tablesort.js"></script>
+      
+        <script src="../../javascripts/spectrogram-views.js"></script>
+      
+    
+  </body>
+</html>

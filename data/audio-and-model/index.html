@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1393,6 +1393,8 @@
       
         
       
+        
+      
     
     
     
@@ -1537,6 +1539,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2194,7 +2224,7 @@
 
 
 <h1 id="audio-and-model-inputs">Audio and Model Inputs<a class="headerlink" href="#audio-and-model-inputs" title="Permanent link">&para;</a></h1>
-<p>BirdBox reads field recordings and a trained YOLO weights file, then maps neural-network class IDs to species using a named mapping in <code>src/config.py</code>. This page documents the accepted formats for the <code>--audio</code>, <code>--model</code>, and <code>--species-mapping</code> inputs. For CLI flags, defaults, and invocation examples see the <a href="../../cli/detect-birds/">detect-birds</a> reference.</p>
+<p>BirdBox reads field recordings and a model file, then maps neural-network class IDs to species using a named mapping in <code>src/config.py</code>. This page documents the accepted formats for the <code>--audio</code>, <code>--model</code>, and <code>--species-mapping</code> inputs. For CLI flags, defaults, and invocation examples see the <a href="../../cli/detect-birds/">detect-birds</a> reference.</p>
 <hr />
 <h2 id="audio-inputs">Audio inputs<a class="headerlink" href="#audio-inputs" title="Permanent link">&para;</a></h2>
 <p><code>--audio</code> may be a <strong>single file</strong> or a <strong>directory</strong>. Directories are searched <strong>recursively</strong> for supported files.</p>
@@ -2240,11 +2270,11 @@
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Lossy audio formats</p>
-<p>MP3 and OGG are supported via <code>soundfile</code>, but compression can hide faint calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers <a href="#ref-macphail">[22]</a>. If detections look weak on a compressed file, run the original WAV or FLAC recording before tuning thresholds. Converting an MP3 to WAV does not bring back what the compression removed. If only a compressed copy exists, a bitrate of 256 kbps or more keeps the losses small.</p>
+<p>MP3 and OGG are supported via <code>soundfile</code>, but compression can hide faint calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers <a href="#ref-macphail">[20]</a>. If detections look weak on a compressed file, run the original WAV or FLAC recording before tuning thresholds. Converting an MP3 to WAV does not bring back what the compression removed. If only a compressed copy exists, a bitrate of 256 kbps or more keeps the losses small.</p>
 </div>
 <hr />
 <h2 id="model-files">Model files<a class="headerlink" href="#model-files" title="Permanent link">&para;</a></h2>
-<p><code>--model</code> must point to a <strong>YOLO-compatible</strong> weights file loaded by Ultralytics. BirdBox supports three formats:</p>
+<p><code>--model</code> takes a BirdBox model by name, <code>Just-Bird-N</code> (the default), with <code>--format</code> and <code>--precision</code> (see <a href="../../installation/#model-download">Model Download</a>), or the path of a model file. Every model file holds the whole network, so BirdBox needs no network code to run it:</p>
 <table>
 <thead>
 <tr>
@@ -2256,22 +2286,27 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>.pt</code></td>
-<td style="text-align: left;">PyTorch checkpoint. The reference that the other formats are compared against.</td>
+<td style="text-align: left;">TorchScript, fp32. The reference that the other formats are compared against.</td>
 <td style="text-align: left;">PyTorch (CUDA or CPU)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>.onnx</code></td>
-<td style="text-align: left;">Cross-platform deployment. Quantized variants available.</td>
+<td style="text-align: left;">Cross-platform deployment, weights stored as fp16.</td>
 <td style="text-align: left;">ONNX Runtime (GPU or CPU)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>.tflite</code></td>
-<td style="text-align: left;">Edge devices and mobile targets.</td>
+<td style="text-align: left;">Edge devices and mobile targets, weights stored as fp16.</td>
 <td style="text-align: left;">LiteRT / ai-edge-litert (CPU)</td>
+</tr>
+<tr>
+<td style="text-align: left;">standalone <code>.onnx</code></td>
+<td style="text-align: left;">The whole pipeline in one graph: audio in, merged detections out. The <a href="../../demo/">Demo</a> runs it.</td>
+<td style="text-align: left;">ONNX Runtime (GPU or CPU)</td>
 </tr>
 </tbody>
 </table>
-<p>The pretrained models on <a href="https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL" rel="noopener noreferrer" target="_blank">TUC-Cloud</a> come as <code>.pt</code> in fp32 and as <code>.onnx</code> and <code>.tflite</code> in fp16 and int8 (see <a href="../../installation/#model-download">Model Download</a>). The files with <code>standalone</code> in their name are not for <code>--model</code>. They run without BirdBox (see <a href="../../installation/#standalone-onnx-model">Standalone ONNX Model</a>). Custom models can be trained with <a href="https://github.com/birdnet-team/BirdBox-Train" rel="noopener noreferrer" target="_blank">BirdBox-Train</a>.</p>
+<p>Every format computes in fp32: fp16 only describes how the weights are stored (see <a href="../../models-and-metrics/just-bird-model-types/">Model Types</a>). A standalone graph has no raw output, so <code>--no-merge</code> needs one of the other formats. Custom models can be trained with <a href="https://github.com/birdnet-team/BirdBox-Train" rel="noopener noreferrer" target="_blank">BirdBox-Train</a>. The YOLO11 models of BirdBox 2.2.2 and earlier need <code>pip install birdbox==2.2.2</code>.</p>
 <p>Each format needs an environment with its runtime. Install it before you switch formats.</p>
 <div class="admonition danger">
 <p class="admonition-title">Environment must match the model format</p>
@@ -2303,12 +2338,12 @@ For specific mappings see <code>SPECIES_MAPPING</code> in <a href="https://githu
 <p>Each key resolves to <code>id_to_ebird</code>, <code>ebird_to_name</code>, and display colors in <code>src/config.py</code>. The mapping name is stored in detection JSON as <code>model_config.species_mapping</code>.</p>
 <div class="admonition danger">
 <p class="admonition-title">Mapping must match the model</p>
-<p>If <code>--species-mapping</code> does not match the class list the model was trained with, outputs carry <strong>wrong eBird codes</strong> with no error. Always pair model file and mapping from the same release (e.g. <code>Just-Bird_fp32.pt</code> with <code>Just-Bird</code>).</p>
+<p>If <code>--species-mapping</code> does not match the class list the model was trained with, outputs carry <strong>wrong eBird codes</strong> with no error. Always pair model file and mapping from the same release (e.g. <code>Just-Bird-N_fp32.pt</code> with <code>Just-Bird</code>). BirdBox 2.3.0 reads the mapping from the model file when <code>--species-mapping</code> is not given.</p>
 </div>
 <hr />
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <p><a id="ref-macphail"></a>
-<strong>[22]</strong> MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., &amp; Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." <em>Bioacoustics</em>, 33(1):74–90.</p>
+<strong>[20]</strong> MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., &amp; Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." <em>Bioacoustics</em>, 33(1):74–90.</p>
 
 
 

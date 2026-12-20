@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1267,6 +1267,8 @@
       
         
       
+        
+      
     
     
     
@@ -1411,6 +1413,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2760,7 +2790,7 @@
 <h3 id="the-compute_confusion_matrix-method">The compute_confusion_matrix Method<a class="headerlink" href="#the-compute_confusion_matrix-method" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">matrix</span><span class="p">,</span> <span class="n">species_list</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">compute_confusion_matrix</span><span class="p">(</span><span class="n">detections</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span>
 </code></pre></div>
-<p>Build the confusion matrix from pre-loaded data. The Hungarian algorithm <a href="#ref-kuhn">[15]</a> assigns detections to labels globally at IoU ≥ <code>iou_threshold</code>.</p>
+<p>Build the confusion matrix from pre-loaded data. The Hungarian algorithm <a href="#ref-kuhn">[14]</a> assigns detections to labels globally at IoU ≥ <code>iou_threshold</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3004,7 +3034,7 @@
 <hr />
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <p><a id="ref-kuhn"></a>
-<strong>[15]</strong> Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." <em>Naval Research Logistics Quarterly</em>, 2(1–2):83–97.</p>
+<strong>[14]</strong> Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." <em>Naval Research Logistics Quarterly</em>, 2(1–2):83–97.</p>
 
 
 

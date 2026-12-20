@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1269,6 +1269,8 @@
       
         
       
+        
+      
     
     
     
@@ -1413,6 +1415,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2558,7 +2588,7 @@
 
 
 <h1 id="detecting-birds">Detecting Birds<a class="headerlink" href="#detecting-birds" title="Permanent link">&para;</a></h1>
-<p>Detect bird calls in audio files of any length with a trained YOLO model. <code>detect_birds.py</code> processes WAV, FLAC, OGG, and MP3 files through the same log-floor spectrogram pipeline used during training. It returns time and frequency boxes with species labels and confidence scores.</p>
+<p>Detect bird calls in audio files of any length with BirdBox's model, <a href="../../models-and-metrics/just-bird/">Just-Bird-N</a>. <code>detect_birds.py</code> processes WAV, FLAC, OGG, and MP3 files through the same log-floor spectrogram pipeline used during training. It returns time and frequency boxes with species labels and confidence scores.</p>
 <hr />
 <h2 id="usage-synopsis">Usage Synopsis<a class="headerlink" href="#usage-synopsis" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Linux / macOS</label><label for="__tabbed_1_2">Windows (PowerShell)</label><label for="__tabbed_1_3">Windows (CMD)</label></div>
@@ -2566,22 +2596,19 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--audio<span class="w"> </span>path/to/audio.wav<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span>--model<span class="w"> </span>Just-Bird-N
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">python</span> <span class="n">src</span><span class="p">/</span><span class="n">inference</span><span class="p">/</span><span class="n">detect_birds</span><span class="p">.</span><span class="n">py</span> <span class="p">`</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="p">-</span><span class="n">-audio</span> <span class="n">path</span><span class="p">/</span><span class="n">to</span><span class="p">/</span><span class="n">audio</span><span class="p">.</span><span class="n">wav</span> <span class="p">`</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">-</span><span class="n">-model</span> <span class="n">models</span><span class="p">/</span><span class="n">Just-Bird_fp32</span><span class="p">.</span><span class="n">pt</span> <span class="p">`</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="p">-</span><span class="n">-species-mapping</span> <span class="n">Just-Bird</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="p">-</span><span class="n">-model</span> <span class="n">Just-Bird-N</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python src/inference/detect_birds.py ^
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    --audio path/to/audio.wav ^
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    --model models/Just-Bird_fp32.pt ^
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    --species-mapping Just-Bird
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    --model Just-Bird-N
 </code></pre></div>
 </div>
 </div>
@@ -2605,15 +2632,33 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>--model</code></td>
-<td style="text-align: left;"><code>PATH</code> / none</td>
-<td style="text-align: left;"><strong>Yes</strong></td>
-<td style="text-align: left;">Path to the trained YOLO model file (<code>.pt</code>, <code>.onnx</code> or <code>.tflite</code>).</td>
+<td style="text-align: left;"><code>NAME</code> or <code>PATH</code> / <code>Just-Bird-N</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">A BirdBox model, <code>Just-Bird-N</code>, or a model file (<code>.pt</code>, <code>.onnx</code>, <code>.tflite</code>, or a <a href="../../installation/#standalone-onnx-model">standalone</a> <code>.onnx</code>). A name is taken from <code>models/</code> or downloaded from the release of the installed version and checked, see <a href="../../installation/#model-download">Model Download</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--format</code></td>
+<td style="text-align: left;"><code>CHOICE</code> / <code>pt</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">With a model name: <code>pt</code> (PyTorch, CPU or GPU), <code>onnx</code> (ONNX Runtime), <code>tflite</code> (LiteRT, CPU) or <code>standalone</code> (the whole pipeline in one ONNX graph).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--precision</code></td>
+<td style="text-align: left;"><code>CHOICE</code> / per format</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">With a model name: how the weights are stored. <code>fp32</code> for <code>pt</code>; <code>fp16</code> for <code>onnx</code>, <code>tflite</code> and <code>standalone</code> (Just-Bird-N has no <code>int8</code> file). Every format computes in fp32.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--device</code></td>
+<td style="text-align: left;"><code>CHOICE</code> / GPU if usable</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;"><code>cuda</code> or <code>cpu</code> for the network. By default the GPU, if the format's runtime can use it.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--species-mapping</code></td>
-<td style="text-align: left;"><code>CHOICE</code> / none</td>
-<td style="text-align: left;"><strong>Yes</strong></td>
-<td style="text-align: left;"><code>Just-Bird</code>, the model the class IDs come from. It maps them to eBird codes and sets the default threshold. Must match the model. See <a href="../../data/audio-and-model/#species-mapping">Species mapping</a> in the Data section.</td>
+<td style="text-align: left;"><code>CHOICE</code> / from the model</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;"><code>Just-Bird</code>, the class list the model was trained with. It maps class IDs to eBird codes. Taken from the model file; pass it only for your own models. See <a href="../../data/audio-and-model/#species-mapping">Species mapping</a> in the Data section.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--output-path</code></td>
@@ -2631,7 +2676,7 @@
 <td style="text-align: left;"><code>--conf</code></td>
 <td style="text-align: left;"><code>FLOAT</code> / model default</td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">Confidence threshold (0.0–1.0). Detections below this value are discarded. The default is <code>0.15</code> for Just-Bird, for direct use. For evaluation workflows, use <code>0.001</code> together with <code>--no-merge</code> to retain all raw detections.</td>
+<td style="text-align: left;">Confidence threshold (0.0–1.0). Detections below this value are discarded. The default is the model's own, chosen on validation recordings: see <a href="../../models-and-metrics/just-bird/#thresholds">Just-Bird</a>. For evaluation workflows, use <code>0.001</code> together with <code>--no-merge</code> to retain all raw detections.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--nms-iou</code></td>
@@ -2667,7 +2712,7 @@
 <td style="text-align: left;"><code>--num-workers</code></td>
 <td style="text-align: left;"><code>INT</code> / <code>1</code></td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">Number of CPU processes for spectrogram features, rendering, and multi-file preprocess. YOLO inference stays in the parent and runs in batches.</td>
+<td style="text-align: left;">Number of CPU processes for spectrogram features and multi-file preprocess. The network runs in the parent process, in batches.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--no-merge</code></td>
@@ -2685,7 +2730,7 @@
 </table>
 <div class="admonition danger">
 <p class="admonition-title">Environment must match the model format</p>
-<p>An environment runs <code>.pt</code> models and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. Run <code>python install.py --model-format &lt;FORMAT&gt;</code> in a separate environment for each format you want to use. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full table.</p>
+<p>An environment runs <code>.pt</code> models and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. The YOLO11 models of BirdBox 2.2.2 and earlier do not load; use <code>pip install birdbox==2.2.2</code> for them. Run <code>python install.py --model-format &lt;FORMAT&gt;</code> in a separate environment for each format you want to use. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full table.</p>
 </div>
 <h2 id="parameter-deep-dives">Parameter Deep-Dives<a class="headerlink" href="#parameter-deep-dives" title="Permanent link">&para;</a></h2>
 <h3 id="confidence-threshold">Confidence Threshold<a class="headerlink" href="#confidence-threshold" title="Permanent link">&para;</a></h3>
@@ -2700,7 +2745,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">Quick field recording scan</td>
-<td style="text-align: left;"><code>0.15</code> for Just-Bird (default)</td>
+<td style="text-align: left;">The model's default (0.42 for Just-Bird-N)</td>
 </tr>
 <tr>
 <td style="text-align: left;">High-precision output (few false positives)</td>
@@ -2802,16 +2847,16 @@
 <p>This also applies only to <code>--merge reconstruct</code>. Just-Bird predicts a single class. Two songs that overlap in time would otherwise become one box, and the frequency span would grow to cover both. When <code>--species-mapping</code> is <code>Just-Bird</code>, a detection joins an open song only if the time gap is within <code>--song-gap</code> and the frequency IoU is at least <code>--freq-iou</code> (default <code>0.6</code>). Several songs can stay open at once.</p>
 <p>Models with species classes do not use this gate. Different species already stay in separate groups.</p>
 <h3 id="nms-iou-threshold">NMS IoU Threshold<a class="headerlink" href="#nms-iou-threshold" title="Permanent link">&para;</a></h3>
-<p><code>--nms-iou</code> is applied by YOLO inside each 3-second spectrogram clip. Of two boxes that overlap by more than this IoU, it keeps only the one with the higher confidence. Duplicates from overlapping windows are handled later by the merge.</p>
+<p><code>--nms-iou</code> is applied to the network's boxes inside each 3-second spectrogram clip. Of two boxes that overlap by more than this IoU, it keeps only the one with the higher confidence. Duplicates from overlapping windows are handled later by the merge.</p>
 <div class="admonition info">
 <p class="admonition-title">Relationship to the merge</p>
 <p><code>--nms-iou</code> removes duplicates <em>within</em> each clip. The merge (window fusion, or <code>--song-gap</code> with <code>reconstruct</code>) then combines the detections of overlapping clips. They operate at different stages of the pipeline and do not conflict.</p>
 </div>
 <h3 id="parallel-workers">Parallel Workers<a class="headerlink" href="#parallel-workers" title="Permanent link">&para;</a></h3>
-<p>With <code>--num-workers</code>, CPU work (spectrogram features, rendering, and whole-file preprocess on folders) runs in a process pool so each worker has its own GIL and a single BLAS thread. YOLO inference stays in the parent process and is batched, which avoids loading extra model copies and is safer on a single GPU. Matches the <code>num_workers</code> constructor argument.</p>
+<p>With <code>--num-workers</code>, CPU work (spectrogram features and whole-file preprocess on folders) runs in a process pool so each worker has its own GIL and a single BLAS thread. The network stays in the parent process and is batched, which avoids loading extra model copies and is safer on a single GPU. The clip images are computed in the parent from the workers' colour levels, in well under a millisecond per window. Matches the <code>num_workers</code> constructor argument.</p>
 <div class="admonition warning">
 <p class="admonition-title">Memory Usage</p>
-<p><code>--num-workers</code> does not load extra YOLO weights. Workers add RAM for matplotlib and librosa only. The parent holds one model (and one GPU context when using CUDA).</p>
+<p><code>--num-workers</code> does not load extra model weights. Workers add RAM for librosa and each file's spectrogram only. The parent holds one model (and one GPU context when using CUDA).</p>
 </div>
 <h3 id="noise-floor">Noise Floor<a class="headerlink" href="#noise-floor" title="Permanent link">&para;</a></h3>
 <p>Each clip's noise floor is taken over the 60 s of audio up to the clip's end (<a href="../../how-it-works/spectrogram/#stage-5-log-floor-normalization">rolling floor</a>), so nothing after a clip changes its boxes. The JSON output records the floor window in <code>model_config.floor_window_seconds</code>.</p>
@@ -2834,15 +2879,13 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <p>Every run also writes <code>args.yaml</code> in the same output directory. That file records every CLI argument used for the run, including defaults, so you can compare settings such as <code>--nms-iou</code> and <code>--phrase-gap</code> across result folders.</p>
 <hr />
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<p>The examples use <a href="../../models-and-metrics/just-bird/">Just-Bird</a>, the recommended model. It detects bird vocalizations with a single <code>bird</code> class.</p>
+<p>The examples use <a href="../../models-and-metrics/just-bird/">Just-Bird-N</a>, the default model. It detects bird vocalizations with a single <code>bird</code> class.</p>
 <h3 id="single-file">Single File<a class="headerlink" href="#single-file" title="Permanent link">&para;</a></h3>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Command</label><label for="__tabbed_2_2">Expected Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>--audio<span class="w"> </span>recording.wav<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>--audio<span class="w"> </span>recording.wav
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2862,10 +2905,8 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span>--audio<span class="w"> </span>/path/to/audio/folder<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span>--output-path<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span>--output-format<span class="w"> </span>all
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span>--output-path<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span>--output-format<span class="w"> </span>all
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2885,11 +2926,9 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span>--audio<span class="w"> </span>data/test_audio/<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>--conf<span class="w"> </span><span class="m">0</span>.001<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span>--output-path<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span>--no-merge
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span>--conf<span class="w"> </span><span class="m">0</span>.001<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span>--output-path<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span>--no-merge
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2906,11 +2945,9 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">    </span>--audio<span class="w"> </span>long_recording.flac<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>--num-workers<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">    </span>--output-path<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">    </span>--output-format<span class="w"> </span>simplified-csv
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span>--num-workers<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span>--output-path<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span>--output-format<span class="w"> </span>simplified-csv
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2928,61 +2965,60 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span>--audio<span class="w"> </span>/path/to/audio/folder<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span>--verbose
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>--verbose
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Saved run arguments to: results/args.yaml
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Loaded model: models/Just-Bird_fp32.pt
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Loaded model: models/Just-Bird-N_fp32.pt (Just-Bird-N)
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Format: pt, device: cpu
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Species mapping: Just-Bird
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Species count: 1
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Confidence threshold: 0.15
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Confidence threshold: 0.42
 <a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>NMS IoU threshold: 0.7
 <a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Merge method: fusion
 <a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Phrase gap: 0.05s
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Found 8 audio files in directory: /path/to/audio/folder
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Processing 8 audio files...
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>============================================================
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>Processing file 1/8: dawn_chorus.wav
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>============================================================
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>Loading audio: /path/to/audio/folder/dawn_chorus.wav
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>Duration: 300.00 seconds
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>Sample rate: 32000 Hz
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>Computing log-floor spectrograms (rolling 60 s floor)...
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Audio is 300.00s. Padding 1.50s of silence so the final 3s clip is complete.
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>Planning to extract 200 clips from 301.5s audio
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>Successfully extracted 200 clips
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>Running detection on 200 clips...
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>Detecting: 100%|██████████| 200/200 [00:12&lt;00:00]
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>Found 490 raw detections
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>Merging detections (fusion)...
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>Final count: 130 merged detections
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>Found 130 detections in this file
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>...
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>TOTAL DETECTIONS ACROSS ALL FILES: 1040
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>...
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>DETECTION SUMMARY
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>...
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>bird: 130 merged detections
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>    6.94s -   8.18s ( 1.25s duration,  1 raw boxes merged, avg conf: 0.735, max conf: 0.735)
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>   20.84s -  20.98s ( 0.14s duration,  3 raw boxes merged, avg conf: 0.301, max conf: 0.301)
-<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>  ... and 128 more
-<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>  Stats: avg duration 0.58s, avg raw boxes merged 1.2
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Saved run arguments to: results/args.yaml
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Found 8 audio files in directory: /path/to/audio/folder
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Processing 8 audio files...
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>============================================================
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>Processing file 1/8: dawn_chorus.wav
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>============================================================
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>Loading audio: /path/to/audio/folder/dawn_chorus.wav
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>Duration: 300.00 seconds
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>Sample rate: 32000 Hz
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Computing log-floor spectrograms (rolling 60 s floor)...
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>Audio is 300.00s. Padding 1.50s of silence so the final 3s clip is complete.
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>Planning to extract 200 clips from 301.5s audio
+<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>Successfully extracted 200 clips
+<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>Running detection on 200 clips...
+<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>Detecting: 100%|██████████| 200/200 [00:12&lt;00:00]
+<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>Found 490 raw detections
+<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>Merging detections (fusion)...
+<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>Final count: 130 merged detections
+<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>Found 130 detections in this file
+<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>...
+<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>TOTAL DETECTIONS ACROSS ALL FILES: 1040
+<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>...
+<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>DETECTION SUMMARY
+<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>...
+<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>bird: 130 merged detections
+<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>    6.94s -   8.18s ( 1.25s duration,  1 raw boxes merged, avg conf: 0.735, max conf: 0.735)
+<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>   20.84s -  20.98s ( 0.14s duration,  3 raw boxes merged, avg conf: 0.301, max conf: 0.301)
+<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>  ... and 128 more
+<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a>  Stats: avg duration 0.58s, avg raw boxes merged 1.2
 </code></pre></div>
 </div>
 </div>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Lossy Audio Formats</p>
-<p>MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers <a href="#ref-macphail">[22]</a>. Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.</p>
+<p>MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers <a href="#ref-macphail">[20]</a>. Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.</p>
 </div>
 <hr />
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <p><a id="ref-macphail"></a>
-<strong>[22]</strong> MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., &amp; Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." <em>Bioacoustics</em>, 33(1):74–90.</p>
+<strong>[20]</strong> MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., &amp; Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." <em>Bioacoustics</em>, 33(1):74–90.</p>
 
 
 

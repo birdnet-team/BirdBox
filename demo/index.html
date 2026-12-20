@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -402,10 +402,10 @@
       <h1 class="bbd-title">BirdBox in your browser</h1>
       <p class="bbd-lead">BirdBox finds bird vocalizations as time-frequency boxes. The model runs on your device; audio is never uploaded. <a href="../how-it-works/demo-detection/" target="_blank" rel="noopener">How it works</a></p>
     </div>
-    <div class="bbd-chip" title="One ONNX graph: log-floor spectrogram, YOLO detector and NMS">
+    <div class="bbd-chip" title="One ONNX graph: log-floor spectrogram, DEIM-D-FINE detector and NMS">
       <span class="bbd-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 4h12v1h3v2h-3v2h3v2h-3v2h3v2h-3v2h3v2h-3v1H6v-1H3v-2h3v-2H3v-2h3v-2H3V9h3V7H3V5h3zm5 11v3h1v-3zm2 0v3h1v-3zm2 0v3h1v-3z"/></svg></span>
       <select id="bbd-model" class="bbd-chip__select" aria-label="Model" disabled>
-        <option>Just-Bird_fp16.onnx</option>
+        <option>Just-Bird-N (recommended)</option>
       </select>
       <span id="bbd-model-state" class="bbd-chip__state" hidden></span>
     </div>
@@ -465,8 +465,8 @@
       <section class="bbd-panel" aria-labelledby="bbd-settings-title">
         <h2 class="bbd-panel__title" id="bbd-settings-title">Settings</h2>
         <div class="bbd-field">
-          <label for="bbd-conf"><span>Confidence threshold</span><output id="bbd-conf-val" for="bbd-conf">0.15</output></label>
-          <input type="range" id="bbd-conf" min="0.05" max="0.8" step="0.01" value="0.15">
+          <label for="bbd-conf"><span>Confidence threshold</span><output id="bbd-conf-val" for="bbd-conf">0.42</output></label>
+          <input type="range" id="bbd-conf" min="0.05" max="0.8" step="0.01" value="0.42">
           <p class="bbd-help-text">Boxes must score above this. The slider starts at the model's suggested value.</p>
         </div>
         <div class="bbd-field">

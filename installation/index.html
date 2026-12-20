@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1443,6 +1443,8 @@
       
         
       
+        
+      
     
     
     
@@ -1587,6 +1589,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2298,10 +2328,10 @@
 <h2 id="install-with-pip">Install with pip<a class="headerlink" href="#install-with-pip" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>birdbox
 </code></pre></div>
-<p>Then <a href="#model-download">download a model</a>, for example <a href="https://github.com/birdnet-team/BirdBox/releases/latest/download/Just-Bird_fp32.pt">Just-Bird_fp32.pt</a>, and detect the bird calls in a recording:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>birdbox-detect<span class="w"> </span>--audio<span class="w"> </span>recording.wav<span class="w"> </span>--model<span class="w"> </span>Just-Bird_fp32.pt<span class="w"> </span>--species-mapping<span class="w"> </span>Just-Bird
+<p>Then detect the bird calls in a recording:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>birdbox-detect<span class="w"> </span>--audio<span class="w"> </span>recording.wav
 </code></pre></div>
-<p>The detections are saved in the folder <code>results/</code>. See <a href="../cli/detect-birds/">Detecting Birds</a> for all options.</p>
+<p>The first run downloads the model, <a href="../models-and-metrics/just-bird/">Just-Bird-N</a>, from the release of the installed BirdBox version (16 MB, see <a href="#model-download">Model Download</a>). The detections are saved in the folder <code>results/</code>. See <a href="../cli/detect-birds/">Detecting Birds</a> for all options.</p>
 <ul>
 <li><strong>No Python 3.12?</strong> Create a <a href="#python-environment">Python environment</a> first. With another Python version, pip says <code>No matching distribution found for birdbox</code>.</li>
 <li><strong>NVIDIA GPU?</strong> Install BirdBox <a href="#gpu-and-nvidia-driver">with uv</a> instead, so that it uses the GPU.</li>
@@ -2401,7 +2431,7 @@
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>birdbox<span class="w"> </span>--torch-backend<span class="o">=</span>auto
 </code></pre></div>
 <p>If BirdBox is already installed, let uv replace PyTorch:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>birdbox<span class="w"> </span>--torch-backend<span class="o">=</span>auto<span class="w"> </span>--reinstall-package<span class="w"> </span>torch<span class="w"> </span>--reinstall-package<span class="w"> </span>torchvision
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>birdbox<span class="w"> </span>--torch-backend<span class="o">=</span>auto<span class="w"> </span>--reinstall-package<span class="w"> </span>torch
 </code></pre></div>
 <p>To check, run this. It prints <code>True</code> if BirdBox can use the GPU:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch; print(torch.cuda.is_available())"</span>
@@ -2437,37 +2467,76 @@
 </tbody>
 </table>
 <p>Then install that build, here <code>cu126</code>. For another one, replace all three <code>cu126</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.7.1+cu126<span class="w"> </span><span class="nv">torchvision</span><span class="o">==</span><span class="m">0</span>.22.1+cu126<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu126
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.7.1+cu126<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu126
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pip<span class="w"> </span>install<span class="w"> </span>birdbox
 </code></pre></div>
 </details>
 <hr />
 <h2 id="model-download">Model Download<a class="headerlink" href="#model-download" title="Permanent link">&para;</a></h2>
-<p>The models are not part of BirdBox. Start with <a href="../models-and-metrics/just-bird/">Just-Bird</a>, the recommended model: <a href="https://github.com/birdnet-team/BirdBox/releases/latest/download/Just-Bird_fp32.pt">Just-Bird_fp32.pt</a>. <a href="../models-and-metrics/overview/">Models and Metrics</a> describes all models.</p>
-<p>The examples in these docs expect models in a folder <code>models/</code>, for example <code>models/Just-Bird_fp32.pt</code>. The repository already has that folder.</p>
-<p>All model files are available from two places, under the same names:</p>
+<p>BirdBox has one model, <a href="../models-and-metrics/just-bird/">Just-Bird-N</a>. It finds bird vocalizations with one <code>bird</code> class, and is the default of <code>birdbox-detect</code>, the Python API and the <a href="../demo/">Demo</a>.</p>
+<p>You do not need to download it yourself. Name the model, the format and the precision of its weights, and BirdBox takes the file from the folder <code>models/</code> in the current folder if it is there, or else downloads it once from the <a href="https://github.com/birdnet-team/BirdBox/releases" rel="noopener noreferrer" target="_blank">GitHub release</a> of the installed BirdBox version, checks it against the release's <code>SHA256SUMS.txt</code> and keeps it in a cache (<code>~/.cache/birdbox/models/</code>, or <code>BIRDBOX_MODEL_DIR</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>birdbox-detect<span class="w"> </span>--audio<span class="w"> </span>recording.wav<span class="w"> </span>--model<span class="w"> </span>Just-Bird-N<span class="w"> </span>--format<span class="w"> </span>onnx<span class="w"> </span>--precision<span class="w"> </span>fp16
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><code>--format</code></th>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Runs with</th>
+<th style="text-align: left;"><code>--precision</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>pt</code> (default)</td>
+<td style="text-align: left;"><code>Just-Bird-N_fp32.pt</code></td>
+<td style="text-align: left;">PyTorch, on the CPU or an NVIDIA GPU</td>
+<td style="text-align: left;"><code>fp32</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>onnx</code></td>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.onnx</code></td>
+<td style="text-align: left;">ONNX Runtime, on the CPU or an NVIDIA GPU</td>
+<td style="text-align: left;"><code>fp16</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tflite</code></td>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.tflite</code></td>
+<td style="text-align: left;">LiteRT, on the CPU</td>
+<td style="text-align: left;"><code>fp16</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>standalone</code></td>
+<td style="text-align: left;"><code>Just-Bird-N_standalone_fp16.onnx</code></td>
+<td style="text-align: left;">ONNX Runtime: the whole pipeline in one graph, see <a href="#standalone-onnx-model">below</a></td>
+<td style="text-align: left;"><code>fp16</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>fp16</code> describes how the weights are stored; every format computes in fp32, see <a href="../models-and-metrics/just-bird-model-types/">Model Types</a>. Just-Bird-N has no <code>int8</code> file: the ONNX one would be only 17% smaller than the fp16 one, and the TFLite one did not reproduce the <code>.pt</code> file's results closely enough.</p>
+<p>A path works as well: <code>--model models/Just-Bird-N_fp16.onnx</code> runs that file as it is. All model files are available from two places, under the same names:</p>
 <ul>
 <li><strong><a href="https://github.com/birdnet-team/BirdBox/releases" rel="noopener noreferrer" target="_blank">GitHub releases</a></strong> keep the files of each BirdBox version unchanged. Use them to reproduce published results.</li>
 <li><strong><a href="https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL" rel="noopener noreferrer" target="_blank">TUC-Cloud</a></strong> always has the current files.</li>
 </ul>
-<p>File names end with the number format of the weights: <code>fp32</code> for <code>.pt</code>, <code>fp16</code> or <code>int8</code> for <code>.onnx</code> and <code>.tflite</code>. A file with <code>standalone</code> in its name is a <a href="#standalone-onnx-model">Standalone ONNX Model</a> and does not run in BirdBox.</p>
+<p>The YOLO11 models of BirdBox 2.2.2 and earlier (<code>Just-Bird_fp32.pt</code>, Birds-With-Labels) do not run in this version; use <code>pip install birdbox==2.2.2</code> for them.</p>
 <details class="info">
 <summary>Check a downloaded file</summary>
-<p><code>SHA256SUMS.txt</code> in each release lists the checksum of every model file. Run this in the folder with the downloaded files:</p>
+<p>BirdBox checks the files it downloads. For a file you downloaded yourself, <code>SHA256SUMS.txt</code> in each release lists the checksum of every model file. Run this in the folder with the downloaded files:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Linux</label><label for="__tabbed_2_2">macOS</label><label for="__tabbed_2_3">Windows (PowerShell)</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sha256sum<span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sha256sum<span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
 </code></pre></div>
 <p>Each file should report <code>OK</code>.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span><span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span><span class="w"> </span>-c<span class="w"> </span>SHA256SUMS.txt<span class="w"> </span>--ignore-missing
 </code></pre></div>
 <p>Each file should report <code>OK</code>.</p>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nb">Get-FileHash</span> <span class="n">Just-Bird_fp32</span><span class="p">.</span><span class="n">pt</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">Get-FileHash</span> <span class="n">Just-Bird-N_fp32</span><span class="p">.</span><span class="n">pt</span> <span class="n">-Algorithm</span> <span class="n">SHA256</span>
 </code></pre></div>
 <p>Compare the hash with the line for that file in <code>SHA256SUMS.txt</code>.</p>
 </div>
@@ -2478,9 +2547,9 @@
 <hr />
 <h2 id="install-from-the-repository">Install from the Repository<a class="headerlink" href="#install-from-the-repository" title="Permanent link">&para;</a></h2>
 <p>You need the repository for the pipeline scripts (<code>run_pipeline</code>) or to change the code. Activate a <a href="#python-environment">Python 3.12 environment</a>, then run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/birdnet-team/BirdBox.git
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nb">cd</span><span class="w"> </span>BirdBox
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>python<span class="w"> </span>install.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/birdnet-team/BirdBox.git
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">cd</span><span class="w"> </span>BirdBox
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>python<span class="w"> </span>install.py
 </code></pre></div>
 <p><a href="https://github.com/birdnet-team/BirdBox/blob/main/install.py" rel="noopener noreferrer" target="_blank">install.py</a> installs the tested library versions. If it finds an NVIDIA GPU, it picks the PyTorch build for it, also for the RTX 50 series. Run it in a new environment, because pip keeps a PyTorch build that is already installed.</p>
 <p>The pipeline scripts use the environment that is active. If the repository folder contains an environment named <code>.venv</code>, they use that one.</p>
@@ -2537,7 +2606,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>onnx</code></td>
-<td style="text-align: left;"><code>.pt</code> and <code>.onnx</code></td>
+<td style="text-align: left;"><code>.pt</code>, <code>.onnx</code> and the standalone graph</td>
 <td style="text-align: left;">Yes, with driver 525 or newer</td>
 </tr>
 <tr>
@@ -2545,46 +2614,38 @@
 <td style="text-align: left;"><code>.pt</code> and <code>.tflite</code></td>
 <td style="text-align: left;">No, CPU only</td>
 </tr>
-<tr>
-<td style="text-align: left;"><code>engine</code></td>
-<td style="text-align: left;"><code>.pt</code>, <code>.onnx</code> and <code>.engine</code></td>
-<td style="text-align: left;">Only there, with driver 525 or newer</td>
-</tr>
 </tbody>
 </table>
 <p>Blackwell GPUs need driver 570 or newer. Use a separate environment for each format.</p>
-<p>If ONNX Runtime does not work on the GPU, <code>install.py</code> says so and installs the CPU version. A TensorRT <code>.engine</code> file only loads in the TensorRT version that built it (here 11.1.0.106), on the same kind of GPU.</p>
+<p>If ONNX Runtime does not work on the GPU, <code>install.py</code> says so and installs the CPU version.</p>
 <p>How closely the formats agree: <a href="../models-and-metrics/just-bird-model-types/">Just-Bird</a>.</p>
 <hr />
 <h2 id="standalone-onnx-model">Standalone ONNX Model<a class="headerlink" href="#standalone-onnx-model" title="Permanent link">&para;</a></h2>
-<p><code>Just-Bird_standalone_fp16.onnx</code> runs without BirdBox, for example in your own program, and finds bird sounds. It is in the folder <code>Just-Bird</code> on the TUC-Cloud, and attached to every release from v2.2.2 on.</p>
-<p>The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. They are the models the <a href="../demo/">Demo</a> runs.</p>
-<div class="admonition warning">
-<p class="admonition-title">Not for <code>detect_birds.py</code></p>
-<p><code>birdbox-detect</code> and <code>detect_birds.py</code> cannot load these files. For them, use a file without <code>standalone</code> in its name.</p>
-</div>
+<p><code>Just-Bird-N_standalone_fp16.onnx</code> runs without BirdBox, for example in your own program. It is attached to every release from v2.3.0 on and is on the TUC-Cloud. The <a href="../demo/">Demo</a> runs the same file.</p>
+<p>The file takes audio and returns finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. <code>birdbox-detect --model Just-Bird-N --format standalone</code> runs it as well; its results match the other formats, except that it has no raw (unmerged) output for <code>--no-merge</code>.</p>
 <p>This example needs <code>pip install onnxruntime librosa</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">librosa</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ort</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">audio</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"recording.wav"</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="mi">32000</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">session</span> <span class="o">=</span> <span class="n">ort</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>    <span class="s2">"models/Just-Bird_standalone_fp16.onnx"</span><span class="p">,</span> <span class="n">providers</span><span class="o">=</span><span class="p">[</span><span class="s2">"CPUExecutionProvider"</span><span class="p">]</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="p">)</span>
-<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="n">detections</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"detections"</span><span class="p">],</span> <span class="p">{</span>
-<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>    <span class="s2">"audio"</span><span class="p">:</span> <span class="n">audio</span><span class="p">,</span>
-<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>    <span class="s2">"conf"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.15</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>    <span class="s2">"song_gap"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.05</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
-<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="p">})[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>
-<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="n">names</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">get_modelmeta</span><span class="p">()</span><span class="o">.</span><span class="n">custom_metadata_map</span><span class="p">[</span><span class="s2">"names"</span><span class="p">])</span>
-<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a><span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">class_id</span> <span class="ow">in</span> <span class="n">detections</span><span class="p">:</span>
-<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>    <span class="n">name</span> <span class="o">=</span> <span class="n">names</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">class_id</span><span class="p">))]</span>
-<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">start</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s, </span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> Hz, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, confidence </span><span class="si">{</span><span class="n">confidence</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">librosa</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">onnxruntime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ort</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">audio</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">librosa</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"recording.wav"</span><span class="p">,</span> <span class="n">sr</span><span class="o">=</span><span class="mi">32000</span><span class="p">,</span> <span class="n">mono</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="n">session</span> <span class="o">=</span> <span class="n">ort</span><span class="o">.</span><span class="n">InferenceSession</span><span class="p">(</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>    <span class="s2">"models/Just-Bird-N_standalone_fp16.onnx"</span><span class="p">,</span> <span class="n">providers</span><span class="o">=</span><span class="p">[</span><span class="s2">"CPUExecutionProvider"</span><span class="p">]</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="p">)</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="n">meta</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">get_modelmeta</span><span class="p">()</span><span class="o">.</span><span class="n">custom_metadata_map</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="n">detections</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"detections"</span><span class="p">],</span> <span class="p">{</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="s2">"audio"</span><span class="p">:</span> <span class="n">audio</span><span class="p">,</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    <span class="s2">"conf"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"default_conf"</span><span class="p">])],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>    <span class="s2">"song_gap"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"default_song_gap"</span><span class="p">])],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">),</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="p">})[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="n">names</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">meta</span><span class="p">[</span><span class="s2">"names"</span><span class="p">])</span>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">confidence</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">class_id</span> <span class="ow">in</span> <span class="n">detections</span><span class="p">:</span>
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>    <span class="n">name</span> <span class="o">=</span> <span class="n">names</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">class_id</span><span class="p">))]</span>
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">start</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">end</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s, </span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> Hz, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, confidence </span><span class="si">{</span><span class="n">confidence</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2603,17 +2664,17 @@
 <tr>
 <td style="text-align: left;"><code>conf</code></td>
 <td style="text-align: left;"><code>(1,)</code></td>
-<td style="text-align: left;">Confidence threshold. BirdBox uses 0.15 for Just-Bird.</td>
+<td style="text-align: left;">Confidence threshold. The model's default is in its metadata (<code>default_conf</code>), see <a href="../models-and-metrics/just-bird/">Just-Bird</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>song_gap</code></td>
 <td style="text-align: left;"><code>(1,)</code></td>
-<td style="text-align: left;">The <a href="../how-it-works/overview/#phrase-gap">phrase gap</a> in seconds, 0.05 by default in BirdBox. 0 turns it off.</td>
+<td style="text-align: left;">The <a href="../how-it-works/overview/#phrase-gap">phrase gap</a> in seconds, 0.05 by default in BirdBox (<code>default_song_gap</code>). 0 turns it off.</td>
 </tr>
 </tbody>
 </table>
 <p>All inputs are <code>float32</code>. The output <code>detections</code> has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class. The example looks up the name of the class, which is an eBird code or <code>bird</code>.</p>
-<p>The whole recording is one input, so memory grows with its length. With Just-Bird, a 3-hour recording took about 6 GB of RAM.</p>
+<p>The whole recording is one input, so memory grows with its length. A 3-hour recording took about 5.5 GB of RAM, 1.3 GB of it for the audio itself (ONNX Runtime 1.27 on the CPU).</p>
 
 
 

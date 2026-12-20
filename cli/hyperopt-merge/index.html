@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1269,6 +1269,8 @@
       
         
       
+        
+      
     
     
     
@@ -1413,6 +1415,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2631,7 +2661,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>--nms-ious</code></td>
-<td style="text-align: left;">Inside YOLO during <a href="../detect-birds/"><code>detect_birds.py --no-merge</code></a></td>
+<td style="text-align: left;">Inside each window during <a href="../detect-birds/"><code>detect_birds.py --no-merge</code></a></td>
 <td style="text-align: left;"><strong>Yes.</strong> One raw dump per NMS value.</td>
 </tr>
 <tr>
@@ -2644,7 +2674,7 @@
 <p><code>--iou-threshold</code> (matching detections to labels) is <strong>not</strong> part of this grid. Keep it at the evaluation default (<code>0.25</code>) so scores stay comparable to <code>run_pipeline.sh</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Detection is the expensive part</p>
-<p>The gap is applied in F-beta on an existing dump, so many gap values are cheap. <code>--nms-iou</code> is applied inside YOLO, so each NMS value is a full inference pass over the test set. Option A in <code>run_hpo.sh</code> never re-detects. Option B runs detection once per <code>--nms-ious</code> value.</p>
+<p>The gap is applied in F-beta on an existing dump, so many gap values are cheap. <code>--nms-iou</code> is applied inside each window during detection, so each NMS value is a full inference pass over the test set. Option A in <code>run_hpo.sh</code> never re-detects. Option B runs detection once per <code>--nms-ious</code> value.</p>
 </div>
 <hr />
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
@@ -2698,13 +2728,13 @@
 <td style="text-align: left;"><code>--nms-ious</code></td>
 <td style="text-align: left;"><code>FLOAT [...]</code> / unset</td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">If set, re-run detect <code>--no-merge</code> <strong>once per NMS IoU</strong> (the expensive path), then sweep the gap on each dump. Requires <code>--model</code>, <code>--audio</code>, and <code>--species-mapping</code>. Omit this to reuse one dump (Option A).</td>
+<td style="text-align: left;">If set, re-run detect <code>--no-merge</code> <strong>once per NMS IoU</strong> (the expensive path), then sweep the gap on each dump. Requires <code>--model</code> and <code>--audio</code>. Omit this to reuse one dump (Option A).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--model</code></td>
-<td style="text-align: left;"><code>PATH</code> / none</td>
+<td style="text-align: left;"><code>NAME</code> or <code>PATH</code> / none</td>
 <td style="text-align: left;">With <code>--nms-ious</code></td>
-<td style="text-align: left;">Frozen YOLO checkpoint.</td>
+<td style="text-align: left;">A BirdBox model (<code>Just-Bird-N</code>) or a model file, as for <a href="../detect-birds/"><code>detect_birds.py</code></a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--audio</code></td>
@@ -2714,9 +2744,9 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>--species-mapping</code></td>
-<td style="text-align: left;"><code>CHOICE</code> / none</td>
-<td style="text-align: left;">With <code>--nms-ious</code></td>
-<td style="text-align: left;"><code>Just-Bird</code>. Must match the model. See <a href="../../data/audio-and-model/#species-mapping">species mapping</a>.</td>
+<td style="text-align: left;"><code>CHOICE</code> / from the model</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;"><code>Just-Bird</code>. Only for your own models; must match the model. See <a href="../../data/audio-and-model/#species-mapping">species mapping</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--detect-conf</code></td>
@@ -2782,13 +2812,13 @@
 <h3 id="song-gaps">Song Gaps<a class="headerlink" href="#song-gaps" title="Permanent link">&para;</a></h3>
 <p><code>--song-gaps</code> is used only with <code>--merge reconstruct</code>. The song merge joins boxes of the same species when the gap between them is at most this value. See <a href="../detect-birds/#song-gap-threshold">song gap</a>.</p>
 <h3 id="nms-iou-values">NMS IoU Values<a class="headerlink" href="#nms-iou-values" title="Permanent link">&para;</a></h3>
-<p><code>--nms-ious</code> lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside YOLO on each 3 s window. Changing it changes which boxes are written to <code>raw_detections.json</code>, so the script calls <code>detect_birds.py --no-merge</code> <strong>once per value</strong>. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.</p>
+<p><code>--nms-ious</code> lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside each 3 s window. Changing it changes which boxes are written to <code>raw_detections.json</code>, so the script calls <code>detect_birds.py --no-merge</code> <strong>once per value</strong>. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.</p>
 <div class="admonition info">
 <p class="admonition-title">NMS and the merge are different stages</p>
 <p>NMS removes overlapping boxes <em>within</em> a window. The merge then joins the surviving boxes <em>across</em> windows and time. Searching both is a product grid (NMS values × gaps), and each cell still sweeps confidence.</p>
 </div>
 <h3 id="training-search-and-this-search">Training Search and This Search<a class="headerlink" href="#training-search-and-this-search" title="Permanent link">&para;</a></h3>
-<p>Training hyperparameter search is a separate, optional tool in <a href="https://github.com/birdnet-team/BirdBox-Train">BirdBox-Train</a>. It retrains YOLO (learning rate, mixup and more) and scores every trial with one fixed set of merge settings. So trials differ only by training recipe.</p>
+<p>Training hyperparameter search is a separate, optional tool in <a href="https://github.com/birdnet-team/BirdBox-Train">BirdBox-Train</a>. It retrains the YOLO detector of BirdBox 2.2.2 and earlier (learning rate, mixup and more) and scores every trial with one fixed set of merge settings. So trials differ only by training recipe.</p>
 <p>If you later copy a winning <code>best.pt</code> into <code>models/</code>, this page is where you can retune the merge settings on labeled audio. Neither search is required for ordinary detection or evaluation.</p>
 <hr />
 <h2 id="output-files">Output Files<a class="headerlink" href="#output-files" title="Permanent link">&para;</a></h2>
@@ -2865,16 +2895,15 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python<span class="w"> </span>src/evaluation/hyperopt_merge.py<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span>--model<span class="w"> </span>Just-Bird-N<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span>--audio<span class="w"> </span>datasets/Northeastern-US_testset/soundscape_data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span>--labels<span class="w"> </span>datasets/Northeastern-US_testset/annotations.csv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span>--output-path<span class="w"> </span>results/Just-Bird/hyperopt_merge<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>--nms-ious<span class="w"> </span><span class="m">0</span>.5<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span><span class="m">0</span>.7<span class="w"> </span><span class="m">0</span>.8<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>--phrase-gaps<span class="w"> </span><span class="m">0</span>.05<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span>--detect-workers<span class="w"> </span><span class="m">18</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span>--num-workers<span class="w"> </span><span class="m">9</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span>--no-plot
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span>--labels<span class="w"> </span>datasets/Northeastern-US_testset/annotations.csv<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span>--output-path<span class="w"> </span>results/Just-Bird/hyperopt_merge<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span>--nms-ious<span class="w"> </span><span class="m">0</span>.5<span class="w"> </span><span class="m">0</span>.6<span class="w"> </span><span class="m">0</span>.7<span class="w"> </span><span class="m">0</span>.8<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span>--phrase-gaps<span class="w"> </span><span class="m">0</span>.05<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span>--detect-workers<span class="w"> </span><span class="m">18</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span>--num-workers<span class="w"> </span><span class="m">9</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span>--no-plot
 </code></pre></div>
 </div>
 </div>

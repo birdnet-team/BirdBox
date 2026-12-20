@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1414,6 +1414,8 @@
       
         
       
+        
+      
     
     
     
@@ -1558,6 +1560,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2236,14 +2266,14 @@
 To compare different models, take a look at <a href="../../models-and-metrics/overview/">Models and Metrics</a>.
 If you are interested in the file flow see <a href="../../data/fileflows/">File Flows</a>.</p>
 <h2 id="inference-algorithm-concept">Inference Algorithm Concept<a class="headerlink" href="#inference-algorithm-concept" title="Permanent link">&para;</a></h2>
-<p>The key idea of the BirdBox inference is to use YOLO<a href="#ref-redmon">[26]</a> from Ultralytics<a href="#ref-jocher">[12]</a> with a sliding window approach.
-The BirdBox model <a href="../../models-and-metrics/just-bird/">Just-Bird</a> is a YOLO11s object detector with one <code>bird</code> class.
-YOLO cannot run on continuous audio, so the recording is cut into short, overlapping images:</p>
+<p>The key idea of the BirdBox inference is to run an object detector on a sliding window of spectrogram images.
+BirdBox's model, <a href="../../models-and-metrics/just-bird/">Just-Bird-N</a>, is a DEIM-D-FINE detector <a href="#ref-huang">[11]</a> <a href="#ref-peng">[23]</a> with one <code>bird</code> class: real-time detection transformers <a href="#ref-zhao">[36]</a>, descendants of DETR <a href="#ref-carion">[3]</a>. Up to BirdBox 2.2.2 the detector was YOLO11s <a href="#ref-jocher">[12]</a> <a href="#ref-redmon">[25]</a>.
+An image detector cannot run on continuous audio, so the recording is cut into short, overlapping images:</p>
 <ol>
 <li><strong>Load the audio.</strong> It is mixed to mono and resampled to 32 kHz. Silence is added at the end so that the last 3 s window is complete. Boxes in that silence are cut at the real end of the file.</li>
 <li><strong>Compute a log-floor mel spectrogram</strong> with STFT<a href="#ref-allen">[1]</a>: log power minus each band's noise floor over the 60 s up to each clip's end, so a clip's boxes are final as soon as the audio reaches its end. It does not change with the recording level (<a href="../spectrogram/#stage-5-log-floor-normalization">details</a>).</li>
 <li><strong>Cut 3 s clips every 1.5 s</strong> (50% overlap) and render each as a 256×256 pixel image. BirdNET analyzes audio in 3 s segments as well <a href="#ref-kahl">[13]</a>.</li>
-<li><strong>Run YOLO on the clips</strong> in batches. Boxes below the confidence threshold are dropped (default 0.15 for Just-Bird), and overlapping boxes within a clip are reduced by non-maximum suppression <a href="#ref-hosang">[11]</a> (<code>--nms-iou</code>, default 0.7).</li>
+<li><strong>Run the detector on the clips</strong> in batches. It proposes 300 candidate boxes per clip. Boxes below the confidence threshold are dropped (each model has its own default, see <a href="../../models-and-metrics/just-bird/#thresholds">Thresholds</a>), and overlapping boxes within a clip are reduced by non-maximum suppression <a href="#ref-hosang">[10]</a> (<code>--nms-iou</code>, default 0.7). A DETR is trained to give one box per object, so the suppression removes few boxes.</li>
 <li><strong>Convert the boxes</strong> from pixels to seconds and Hz. The frequency axis follows the HTK mel scale from 50 Hz to 15 kHz, the inverse of how the training labels were drawn.</li>
 <li><strong>Merge the boxes of overlapping windows</strong> into one set of detections per file, with window fusion, see below.</li>
 <li><strong>Write the detections</strong> in the selected output formats.</li>
@@ -2259,7 +2289,7 @@ The various output data formats provided by BirdBox can be examined in <a href="
 <p>Window fusion keeps one box per call, or per phrase with a phrase gap. It works in four steps. The figure below shows each step on another six seconds of the demo sample. Solid boxes are what a step keeps, and dashed boxes what it removes or merges into others.</p>
 <ol>
 <li><strong>Ownership.</strong> Each window owns its middle half (the thick lines at the top). The first window also owns the start of the file, the last one the end. A box is kept only from the window that owns its centre, which is the window that sees the call most centrally. The middle halves tile the file, so every call is kept once. The calls at 43.8 and 44.2 s were boxed by both windows, and only the boxes of the window that owns them stay. A call that only the other window found is lost: the faint call at 44.7 s and 2.5–4.5 kHz was boxed only by a window whose middle half ends at 44.25 s.</li>
-<li><strong>Weighted box fusion.</strong> YOLO's non-maximum suppression within a window leaves boxes that overlap less than IoU 0.7. Of the boxes kept after step 1, those that overlap at 2D IoU ≥ 0.4 are averaged, weighted by confidence <a href="#ref-solovyev">[30]</a>, and keep the strongest confidence. At 47.2–49.5 s two boxes of one window become one.</li>
+<li><strong>Weighted box fusion.</strong> The non-maximum suppression within a window leaves boxes that overlap less than IoU 0.7. Of the boxes kept after step 1, those that overlap at 2D IoU ≥ 0.4 are averaged, weighted by confidence <a href="#ref-solovyev">[29]</a>, and keep the strongest confidence. At 47.2–49.5 s two boxes of one window become one.</li>
 <li><strong>Drop nested boxes.</strong> A box that lies at least 80% inside a larger box is removed, for example a syllable inside the box of its whole call. At 46.3–47.2 s the box of the first call goes, because it lies inside the longer box that starts with it. The step keeps the larger box even when it is the less confident one. Nested boxes are dropped before the join, so a removed box cannot change a joined box later.</li>
 <li><strong>Join.</strong> Boxes in the same frequency band (frequency IoU ≥ 0.8) that overlap in time by at least 0.05 s are linked, for example a long call that two windows cut differently. Every group of linked boxes becomes one box, and this repeats on the joined boxes until nothing joins. With a phrase gap above 0, boxes closer than the gap are linked instead, so syllables become phrase boxes. Just-Bird uses 0.05 s by default, and <code>--phrase-gap 0</code> keeps one box per call. In the figure the boxes from 46.3 s on become one phrase box, which continues to 62.4 s, and the boxes before 43 s become one.</li>
 </ol>
@@ -2271,7 +2301,7 @@ The various output data formats provided by BirdBox can be examined in <a href="
 <p><img src="../../img/metrics/just_bird_phrase_gap.png#only-light" width="1000" alt="Best F1 at IoU 0.5 over the phrase gap on Hawai'i val, Southern Sierra Nevada and Western-US val, October against November model. F1 falls with the gap on Hawai'i val and changes little on the other two sets">
 <img src="../../img/metrics/just_bird_phrase_gap_dark.png#only-dark" width="1000" alt="Best F1 at IoU 0.5 over the phrase gap on Hawai'i val, Southern Sierra Nevada and Western-US val, October against November model. F1 falls with the gap on Hawai'i val and changes little on the other two sets"></p>
 <p>Each point is the best F1 over all thresholds on full recordings, and the y-axes differ between the plots. The first two plots use the Just-Bird recipe trained without Southern Sierra Nevada. The third uses the released models on the 297 one-minute pieces of the Western US validation split. The models did not train on these minutes, but on other minutes of the same recordings.</p>
-<p>On call labels the score falls steadily as the gap grows, while on phrase and song labels it barely moves. The 0.05 s default costs 0.005 on Hawai'i and adds at most 0.005 on the other two sets. The current Just-Bird model is well ahead of the October 2026 model on song labels at every gap, because it draws phrase boxes where its training labels did. For the values to pass, see <a href="../../cli/detect-birds/#phrase-gap">Phrase Gap</a>.</p>
+<p>On call labels the score falls steadily as the gap grows, while on phrase and song labels it barely moves. The 0.05 s default costs 0.005 on Hawai'i and adds at most 0.005 on the other two sets. The November 2026 model (YOLO11s, BirdBox 2.2.2) is well ahead of the October 2026 model on song labels at every gap, because it draws phrase boxes where its training labels did. Just-Bird-N of BirdBox 2.3.0 hardly changes with the gap (<a href="../../models-and-metrics/just-bird/#thresholds">Thresholds</a>). For the values to pass, see <a href="../../cli/detect-birds/#phrase-gap">Phrase Gap</a>.</p>
 <h3 id="song-merge">Song Merge<a class="headerlink" href="#song-merge" title="Permanent link">&para;</a></h3>
 <p>The song merge (<code>--merge reconstruct</code>) joins detections of the same species whose gap is at most the song gap (<code>--song-gap</code>, default 0.1 s) into one song box that spans all of them. It suits labels that box whole songs. For Just-Bird, boxes are only joined if they also share the frequency band, so calls of different birds are not chained.</p>
 <p>For details, see <a href="../../cli/detect-birds/#song-gap-threshold">Song Gap Threshold</a>.</p>
@@ -2280,16 +2310,24 @@ The various output data formats provided by BirdBox can be examined in <a href="
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <p><a id="ref-allen"></a>
 <strong>[1]</strong> Allen, J. B., &amp; Rabiner, L. R. (1977). "A unified approach to short-time Fourier analysis and synthesis." Proceedings of the IEEE, 65(11), 1558–1564.</p>
+<p><a id="ref-carion"></a>
+<strong>[3]</strong> Carion, N., Massa, F., Synnaeve, G., Usunier, N., Kirillov, A., &amp; Zagoruyko, S. (2020). "End-to-End Object Detection with Transformers." Computer Vision – ECCV 2020, 213–229.</p>
 <p><a id="ref-hosang"></a>
-<strong>[11]</strong> Hosang, J., Benenson, R., &amp; Schiele, B. (2017). "Learning non-maximum suppression." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4507–4515.</p>
+<strong>[10]</strong> Hosang, J., Benenson, R., &amp; Schiele, B. (2017). "Learning non-maximum suppression." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4507–4515.</p>
+<p><a id="ref-huang"></a>
+<strong>[11]</strong> Huang, S., Lu, Z., Cun, X., Yu, Y., Zhou, X., &amp; Shen, X. (2025). "DEIM: DETR with Improved Matching for Fast Convergence." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR). <a href="https://github.com/Intellindust-AI-Lab/DEIM" rel="noopener noreferrer" target="_blank">https://github.com/Intellindust-AI-Lab/DEIM</a></p>
 <p><a id="ref-jocher"></a>
-<strong>[12]</strong> Jocher, G., &amp; Qiu, J. (2024). <em>Ultralytics YOLO11</em> (Version 11.0.0) [Computer software]. AGPL-3.0. <a href="https://github.com/ultralytics/ultralytics" rel="noopener noreferrer" target="_blank">https://github.com/ultralytics/ultralytics</a>. There is no YOLO11 paper. This is the citation given in the <a href="https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements" rel="noopener noreferrer" target="_blank">YOLO11 documentation</a>.</p>
+<strong>[12]</strong> Jocher, G., &amp; Qiu, J. (2024). <em>Ultralytics YOLO11</em> (Version 11.0.0) [Computer software]. <a href="https://github.com/ultralytics/ultralytics" rel="noopener noreferrer" target="_blank">https://github.com/ultralytics/ultralytics</a>. There is no YOLO11 paper. This is the citation given in the <a href="https://docs.ultralytics.com/models/yolo11/#citations-and-acknowledgements" rel="noopener noreferrer" target="_blank">YOLO11 documentation</a>.</p>
 <p><a id="ref-kahl"></a>
 <strong>[13]</strong> Kahl, S., Wood, C. M., Eibl, M., &amp; Klinck, H. (2021). "BirdNET: A deep learning solution for avian diversity monitoring." <em>Ecological Informatics</em>, 61:101236.</p>
+<p><a id="ref-peng"></a>
+<strong>[23]</strong> Peng, Y., Li, H., Wu, P., Zhang, Y., Sun, X., &amp; Wu, F. (2025). "D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement." International Conference on Learning Representations (ICLR).</p>
 <p><a id="ref-redmon"></a>
-<strong>[26]</strong> Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).</p>
+<strong>[25]</strong> Redmon, J., et al. (2016). "You Only Look Once: Unified, Real-Time Object Detection." Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).</p>
 <p><a id="ref-solovyev"></a>
-<strong>[30]</strong> Solovyev, R., Wang, W., &amp; Gabruseva, T. (2021). "Weighted boxes fusion: Ensembling boxes from different object detection models." <em>Image and Vision Computing</em>, 104117.</p>
+<strong>[29]</strong> Solovyev, R., Wang, W., &amp; Gabruseva, T. (2021). "Weighted boxes fusion: Ensembling boxes from different object detection models." <em>Image and Vision Computing</em>, 104117.</p>
+<p><a id="ref-zhao"></a>
+<strong>[36]</strong> Zhao, Y., Lv, W., Xu, S., Wei, J., Wang, G., Dang, Q., Liu, Y., &amp; Chen, J. (2024). "DETRs Beat YOLOs on Real-time Object Detection." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 16965–16974.</p>
 
 
 

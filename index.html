@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1272,6 +1272,8 @@
       
         
       
+        
+      
     
     
     
@@ -1416,6 +1418,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2065,7 +2095,7 @@
 
 </div>
 
-<p>BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It leverages YOLO (You Only Look Once) object detection on spectrogram images to identify and localize bird vocalizations in time and frequency.</p>
+<p>BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It runs an object detector (DEIM-D-FINE, a DETR) on spectrogram images to identify and localize bird vocalizations in time and frequency.</p>
 <p>⚠️ <strong>Note</strong>: This project is still under active development. Performance may vary.</p>
 <hr />
 <h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
@@ -2111,7 +2141,7 @@ The boxes are the detections of <a href="models-and-metrics/just-bird/">Just-Bir
 <hr />
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
 <p>BirdBox's own source code is licensed under the <a href="https://github.com/birdnet-team/BirdBox/blob/main/LICENSE">MIT License</a>.</p>
-<p>The model weights (Just-Bird-N and Just-Bird-S, in every format) are DEIM-D-FINE detectors fine-tuned by BirdNET-Team from the COCO checkpoints of <a href="https://github.com/Intellindust-AI-Lab/DEIM" rel="noopener noreferrer" target="_blank">DEIM</a>, and like those are licensed under the <a href="https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-APACHE-2.0" rel="noopener noreferrer" target="_blank">Apache License 2.0</a>. BirdBox does not depend on DEIM's code: the model files hold the whole computation.</p>
+<p>The model weights (Just-Bird-N, in every format) are a DEIM-D-FINE-N detector fine-tuned by BirdNET-Team from the COCO checkpoint of <a href="https://github.com/Intellindust-AI-Lab/DEIM" rel="noopener noreferrer" target="_blank">DEIM</a>, and like it are licensed under the <a href="https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-APACHE-2.0" rel="noopener noreferrer" target="_blank">Apache License 2.0</a>. Its training labels were made without YOLO: no Ultralytics code, YOLO weights or YOLO-made labels are behind the shipped weights, and BirdBox contains no AGPL-3.0 code. BirdBox does not depend on DEIM's code either: the model files hold the whole computation.</p>
 <p>A few files are under other licenses (a function adapted from librosa, xeno-canto audio samples, AviList-derived taxonomy data). See <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">NOTICE.md</a> for the full breakdown.</p>
 
 

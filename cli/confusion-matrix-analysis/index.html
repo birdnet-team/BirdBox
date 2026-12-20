@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1269,6 +1269,8 @@
       
         
       
+        
+      
     
     
     
@@ -1413,6 +1415,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2555,7 +2585,7 @@
 </table>
 <div class="admonition info">
 <p class="admonition-title">Matching Algorithm</p>
-<p>The script always uses the <strong>Hungarian algorithm</strong> <a href="#ref-kuhn">[15]</a> (optimal matching). This means the globally best assignment of detections to labels is found regardless of their order in the file. Results are fully reproducible.</p>
+<p>The script always uses the <strong>Hungarian algorithm</strong> <a href="#ref-kuhn">[14]</a> (optimal matching). This means the globally best assignment of detections to labels is found regardless of their order in the file. Results are fully reproducible.</p>
 </div>
 <h3 id="1d-iou-vs-2d-iou">1D IoU vs 2D IoU<a class="headerlink" href="#1d-iou-vs-2d-iou" title="Permanent link">&para;</a></h3>
 <p><strong>2D IoU</strong> (default) measures the overlap of the two time-frequency boxes. The intersection area is divided by the union area:</p>
@@ -2776,7 +2806,7 @@
 <p>This script sits at <strong>Step 4</strong> of the standard evaluation pipeline:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Step 1  detect_birds.py --conf 0.001 --no-merge    -&gt;  raw_detections.json
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>Step 2  f_beta_score_analysis.py                   -&gt;  f_beta_score_analysis/optimal_thresholds.csv
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Step 3  filter_and_merge_detections.py --conf 0.15 -&gt;  simplified.csv
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Step 3  filter_and_merge_detections.py --conf 0.42 -&gt;  simplified.csv
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Step 4  confusion_matrix_analysis.py               -&gt;  confusion_matrix_analysis/
 </code></pre></div>
 <div class="admonition info">
@@ -2786,7 +2816,7 @@
 <hr />
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <p><a id="ref-kuhn"></a>
-<strong>[15]</strong> Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." <em>Naval Research Logistics Quarterly</em>, 2(1–2):83–97.</p>
+<strong>[14]</strong> Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." <em>Naval Research Logistics Quarterly</em>, 2(1–2):83–97.</p>
 
 
 

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../just-bird-label-refinement/">
       
       
-        <link rel="next" href="../just-bird-species-from-birdnet/">
+        <link rel="next" href="../just-bird-n-format-parity/">
       
       
         
@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#just-bird-model-types-and-format-parity" class="md-skip">
+        <a href="#just-bird-model-types" class="md-skip">
           Skip to content
         </a>
       
@@ -1276,6 +1276,8 @@
       
         
       
+        
+      
     
     
     
@@ -1475,10 +1477,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#supported-model-formats" class="md-nav__link">
+  <a href="#formats" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supported model formats
+        Formats
       
     </span>
   </a>
@@ -1486,168 +1488,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#format-parity-test" class="md-nav__link">
+  <a href="#fp32-fp16-and-int8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Format parity test
+        fp32, fp16 and int8
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Format parity test">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#at-a-glance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        At a glance
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#detection-matching" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Detection matching
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#match-rate-per-recording" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Match rate per recording
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#confidence-and-timing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Confidence and timing
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verdict-criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verdict criteria
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metric-glossary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Metric glossary
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#test-recordings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Test recordings
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#per-model-detail" class="md-nav__link">
+  <a href="#accuracy-of-each-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Per-model detail
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Per-model detail">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_fp32pt" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_fp32.pt
+        Accuracy of Each File
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_fp16onnx" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#speed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Just-Bird_fp16.onnx
+        Speed
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_fp16tflite" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_fp16.tflite
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_int8onnx" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_int8.onnx
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_int8tflite" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_int8.tflite
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1655,6 +1524,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2212,10 +2109,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#supported-model-formats" class="md-nav__link">
+  <a href="#formats" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Supported model formats
+        Formats
       
     </span>
   </a>
@@ -2223,168 +2120,35 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#format-parity-test" class="md-nav__link">
+  <a href="#fp32-fp16-and-int8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Format parity test
+        fp32, fp16 and int8
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Format parity test">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#at-a-glance" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        At a glance
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#detection-matching" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Detection matching
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#match-rate-per-recording" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Match rate per recording
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#confidence-and-timing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Confidence and timing
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#verdict-criteria" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Verdict criteria
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metric-glossary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Metric glossary
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#test-recordings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Test recordings
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#per-model-detail" class="md-nav__link">
+  <a href="#accuracy-of-each-file" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Per-model detail
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Per-model detail">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_fp32pt" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_fp32.pt
+        Accuracy of Each File
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_fp16onnx" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#speed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Just-Bird_fp16.onnx
+        Speed
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_fp16tflite" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_fp16.tflite
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_int8onnx" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_int8.onnx
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#just-bird_int8tflite" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Just-Bird_int8.tflite
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2408,659 +2172,188 @@
   
 
 
-<h1 id="just-bird-model-types-and-format-parity">Just-Bird Model Types and Format Parity<a class="headerlink" href="#just-bird-model-types-and-format-parity" title="Permanent link">&para;</a></h1>
-<p>BirdBox's pretrained model is released in multiple runtime formats to cover different deployment targets. This page covers the <strong>Just-Bird</strong> model. It documents every available format and shows how each one compares against the PyTorch baseline on identical recordings, so you can confirm that conversion or quantization does not degrade detection quality.</p>
-<hr />
-<h2 id="supported-model-formats">Supported model formats<a class="headerlink" href="#supported-model-formats" title="Permanent link">&para;</a></h2>
-<p>Each format targets a different deployment scenario. Install the matching runtime with <code>python install.py --model-format &lt;FORMAT&gt;</code>. See <a href="../../installation/">Installation</a> for the full setup guide.</p>
+<h1 id="just-bird-model-types">Just-Bird Model Types<a class="headerlink" href="#just-bird-model-types" title="Permanent link">&para;</a></h1>
+<p>Just-Bird-N comes in several file formats. All files hold the same trained network; they differ in the runtime they need and in how precisely the weights are stored. This page shows what each file is, how large and fast it is, and how close its detections come to the PyTorch file.</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Format</th>
-<th style="text-align: left;">Typical use case</th>
-<th style="text-align: left;">Runtime</th>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Just-Bird-N</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>.pt</code></td>
-<td style="text-align: left;">PyTorch checkpoint. The reference that the other formats are compared against.</td>
-<td style="text-align: left;">PyTorch (CUDA or CPU)</td>
+<td style="text-align: left;">Network</td>
+<td style="text-align: left;">DEIM-D-FINE-N</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>.onnx</code></td>
-<td style="text-align: left;">Cross-platform deployment, quantized variants available.</td>
-<td style="text-align: left;">ONNX Runtime (GPU or CPU)</td>
+<td style="text-align: left;">Parameters</td>
+<td style="text-align: left;">3.7 million</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>.tflite</code></td>
-<td style="text-align: left;">Edge devices and mobile targets.</td>
-<td style="text-align: left;">LiteRT / ai-edge-litert (CPU)</td>
+<td style="text-align: left;">Default threshold</td>
+<td style="text-align: left;">0.42</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition danger">
-<p class="admonition-title">Each format needs an environment with its runtime</p>
-<p>An environment runs <code>.pt</code> models and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. Create a separate environment for each format you use and run <code>python install.py --model-format &lt;FORMAT&gt;</code> in it. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full table.</p>
-</div>
-<p>Just-Bird also comes as <code>Just-Bird_standalone_fp16.onnx</code>, which takes audio and runs without BirdBox. It is not part of the test below. See <a href="../../installation/#standalone-onnx-model">Standalone ONNX Model</a>.</p>
+<p><a href="../just-bird/">Model and Performance</a> shows how it does on recordings from sites it was not trained on.</p>
 <hr />
-<h2 id="format-parity-test">Format parity test<a class="headerlink" href="#format-parity-test" title="Permanent link">&para;</a></h2>
-<p>The table below is produced automatically by running <code>python tests/model_format_parity.py</code> from the repository root. The PyTorch model is the baseline. Every other format runs inference on the same recordings and its boxes after window fusion are matched against the baseline box by box. All formats use the same confidence threshold. It need not be the model's default, because the test compares the formats with each other, not with labels.</p>
-<div class="admonition note">
-<p class="admonition-title">Last run</p>
-<p>Generated on 2026-11-11 14:07. Audio: 13 recordings, 36 minutes (see <a href="#test-recordings">Test recordings</a>), species mapping: <code>Just-Bird</code>, confidence threshold: <code>0.2</code>, baseline: <code>Just-Bird_fp32.pt</code> (1312 detections).</p>
-</div>
-<h3 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Permanent link">&para;</a></h3>
+<h2 id="formats">Formats<a class="headerlink" href="#formats" title="Permanent link">&para;</a></h2>
+<p>Pick a format with <code>--format</code> and a weight precision with <code>--precision</code> (<a href="../../installation/#model-download">Model Download</a>). Each format needs its runtime, see <a href="../../installation/#install-parameters">Install Parameters</a>.</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Model</th>
-<th style="text-align: left;">Format</th>
+<th style="text-align: left;">File</th>
 <th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp32.pt</code></td>
+<td style="text-align: right;">15.6 MB</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.onnx</code></td>
+<td style="text-align: right;">7.8 MB</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_fp16.tflite</code></td>
+<td style="text-align: right;">8.6 MB</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Just-Bird-N_standalone_fp16.onnx</code></td>
+<td style="text-align: right;">9.5 MB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>.pt</code></strong> is a TorchScript file: PyTorch runs it without the code it was trained with. It is the reference the other formats are compared with, and the default of <code>birdbox-detect</code>.</li>
+<li><strong><code>.onnx</code></strong> runs in ONNX Runtime, on the CPU or an NVIDIA GPU, and in other languages (C++, Java, C#, JavaScript).</li>
+<li><strong><code>.tflite</code></strong> runs in LiteRT (formerly TensorFlow Lite), on the CPU, for example on a Raspberry Pi or a phone. It takes one window at a time.</li>
+<li><strong>The standalone graph</strong> (<code>_standalone_fp16.onnx</code>) takes audio and returns finished detections: the spectrogram, the network, NMS and the merge are inside. The <a href="../../demo/">Demo</a> runs it in the browser. See <a href="../../installation/#standalone-onnx-model">Standalone ONNX Model</a>.</li>
+</ul>
+<hr />
+<h2 id="fp32-fp16-and-int8">fp32, fp16 and int8<a class="headerlink" href="#fp32-fp16-and-int8" title="Permanent link">&para;</a></h2>
+<p>The suffix names how the weights are <strong>stored</strong>. All files compute in 32-bit floating point (fp32):</p>
+<ul>
+<li><strong>fp32</strong>: every weight as a 32-bit float, as trained.</li>
+<li><strong>fp16</strong>: the weights as 16-bit floats, turned back into fp32 when the model runs. The file is half as large. Rounding a weight to fp16 changes it by at most 0.05%, except for the tiniest weights, and the detections hardly change (see <a href="#accuracy-of-each-file">Accuracy of Each File</a>).</li>
+<li><strong>int8</strong>: the weights as 8-bit integers with one scale per output channel. The file is smaller again, and the detections change more. Just-Bird-N has no int8 file (below).</li>
+</ul>
+<p>None of the files quantizes the activations, the values computed between the layers. As every file computes in fp32, a smaller file loads faster but does not run faster.</p>
+<p><strong>Not released:</strong></p>
+<ul>
+<li><strong><code>Just-Bird-N_int8.onnx</code></strong> (6.5 MB) would be only 17% smaller than the fp16 <code>.onnx</code> file: the ONNX int8 format stores only the linear layers as int8, and most of Just-Bird-N's weights sit in the convolutions of its backbone.</li>
+<li><strong><code>Just-Bird-N_int8.tflite</code></strong> (5.1 MB) changed F1 at IoU 0.5 on Powdermill by 0.0037 against the <code>.pt</code> file, more than the 0.003 a file may differ (<a href="#accuracy-of-each-file">below</a>). Its score was higher, not lower, but a file is released only if it reproduces the <code>.pt</code> file's results.</li>
+</ul>
+<hr />
+<h2 id="accuracy-of-each-file">Accuracy of Each File<a class="headerlink" href="#accuracy-of-each-file" title="Permanent link">&para;</a></h2>
+<p>Each file was run through <code>birdbox-detect</code> on the 77 Powdermill recordings (6.4 hours, a site none of the training datasets covers) and scored against the labels: F1 at the default threshold 0.42, window fusion with phrase gap 0.05 s. A file is released only if it stays within 0.003 of the <code>.pt</code> file at IoU 0.25 and at IoU 0.5.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">File</th>
+<th style="text-align: center;">F1, IoU 0.25</th>
+<th style="text-align: center;">Difference</th>
+<th style="text-align: center;">F1, IoU 0.5</th>
+<th style="text-align: center;">Difference</th>
 <th style="text-align: right;">Detections</th>
-<th style="text-align: center;">Verdict</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>Just-Bird_fp32.pt</code></td>
-<td style="text-align: left;"><code>.pt</code></td>
-<td style="text-align: right;">18.2 MiB</td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: center;"><em>baseline</em></td>
+<td style="text-align: left;"><code>_fp32.pt</code></td>
+<td style="text-align: center;">0.6415</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">0.4239</td>
+<td style="text-align: center;"></td>
+<td style="text-align: right;">15,917</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Just-Bird_fp16.onnx</code></td>
-<td style="text-align: left;"><code>.onnx</code></td>
-<td style="text-align: right;">18.1 MiB</td>
-<td style="text-align: right;">1310</td>
-<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+<td style="text-align: left;"><code>_fp16.onnx</code></td>
+<td style="text-align: center;">0.6413</td>
+<td style="text-align: center;">−0.0002</td>
+<td style="text-align: center;">0.4242</td>
+<td style="text-align: center;">+0.0003</td>
+<td style="text-align: right;">15,901</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Just-Bird_fp16.tflite</code></td>
-<td style="text-align: left;"><code>.tflite</code></td>
-<td style="text-align: right;">18.2 MiB</td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+<td style="text-align: left;"><code>_fp16.tflite</code></td>
+<td style="text-align: center;">0.6413</td>
+<td style="text-align: center;">−0.0001</td>
+<td style="text-align: center;">0.4242</td>
+<td style="text-align: center;">+0.0003</td>
+<td style="text-align: right;">15,915</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Just-Bird_int8.onnx</code></td>
-<td style="text-align: left;"><code>.onnx</code></td>
-<td style="text-align: right;">13.1 MiB</td>
-<td style="text-align: right;">1294</td>
-<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
+<td style="text-align: left;"><code>_standalone_fp16.onnx</code></td>
+<td style="text-align: center;">0.6414</td>
+<td style="text-align: center;">&lt; 0.0001</td>
+<td style="text-align: center;">0.4242</td>
+<td style="text-align: center;">&lt; 0.0001</td>
+<td style="text-align: right;">15,902</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Just-Bird_int8.tflite</code></td>
-<td style="text-align: left;"><code>.tflite</code></td>
-<td style="text-align: right;">13.2 MiB</td>
-<td style="text-align: right;">1276</td>
-<td style="text-align: center;"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg></span> PASS</td>
-</tr>
-</tbody>
-</table>
-<h3 id="detection-matching">Detection matching<a class="headerlink" href="#detection-matching" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Model</th>
-<th style="text-align: right;">Matched</th>
-<th style="text-align: right;">Missed</th>
-<th style="text-align: right;">Extra</th>
-<th style="text-align: right;">Match Rate</th>
-<th style="text-align: right;">Mean IoU</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_fp32.pt</code></td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;"><em>baseline</em></td>
-<td style="text-align: right;">—</td>
+<td style="text-align: left;">(<code>_int8.onnx</code>)</td>
+<td style="text-align: center;">0.6416</td>
+<td style="text-align: center;">+0.0001</td>
+<td style="text-align: center;">0.4245</td>
+<td style="text-align: center;">+0.0006</td>
+<td style="text-align: right;">15,915</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Just-Bird_fp16.onnx</code></td>
-<td style="text-align: right;">1306</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">99.5%</td>
-<td style="text-align: right;">0.997</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_fp16.tflite</code></td>
-<td style="text-align: right;">1311</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">99.9%</td>
-<td style="text-align: right;">0.999</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_int8.onnx</code></td>
-<td style="text-align: right;">1213</td>
-<td style="text-align: right;">99</td>
-<td style="text-align: right;">81</td>
-<td style="text-align: right;">92.5%</td>
-<td style="text-align: right;">0.960</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_int8.tflite</code></td>
-<td style="text-align: right;">1214</td>
-<td style="text-align: right;">98</td>
-<td style="text-align: right;">62</td>
-<td style="text-align: right;">92.5%</td>
-<td style="text-align: right;">0.958</td>
+<td style="text-align: left;">(<code>_int8.tflite</code>)</td>
+<td style="text-align: center;">0.6425</td>
+<td style="text-align: center;">+0.0010</td>
+<td style="text-align: center;">0.4276</td>
+<td style="text-align: center;"><strong>+0.0037</strong></td>
+<td style="text-align: right;">15,854</td>
 </tr>
 </tbody>
 </table>
-<h3 id="match-rate-per-recording">Match rate per recording<a class="headerlink" href="#match-rate-per-recording" title="Permanent link">&para;</a></h3>
-<p>Share of the baseline detections in each recording that the other formats reproduce. A format that only fails on some recordings shows up here.</p>
-<p><strong>FP16</strong></p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Recording</th>
-<th style="text-align: right;">Length</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;"><code>fp16.onnx</code></th>
-<th style="text-align: right;"><code>fp16.tflite</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>test.wav</code></td>
-<td style="text-align: right;">5:00</td>
-<td style="text-align: right;">89</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
-<td style="text-align: right;">4:56</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
-<td style="text-align: right;">2:16</td>
-<td style="text-align: right;">84</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
-<td style="text-align: right;">4:19</td>
-<td style="text-align: right;">237</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
-<td style="text-align: right;">2:00</td>
-<td style="text-align: right;">62</td>
-<td style="text-align: right;">98%</td>
-<td style="text-align: right;">98%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
-<td style="text-align: right;">3:21</td>
-<td style="text-align: right;">185</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
-<td style="text-align: right;">4:39</td>
-<td style="text-align: right;">189</td>
-<td style="text-align: right;">98%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
-<td style="text-align: right;">1:03</td>
-<td style="text-align: right;">11</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
-<td style="text-align: right;">3:20</td>
-<td style="text-align: right;">117</td>
-<td style="text-align: right;">99%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
-<td style="text-align: right;">1:29</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
-<td style="text-align: right;">1:02</td>
-<td style="text-align: right;">51</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
-<td style="text-align: right;">1:07</td>
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
-<td style="text-align: right;">1:46</td>
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">100%</td>
-<td style="text-align: right;">100%</td>
-</tr>
-</tbody>
-</table>
-<p><strong>INT8</strong></p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Recording</th>
-<th style="text-align: right;">Length</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;"><code>int8.onnx</code></th>
-<th style="text-align: right;"><code>int8.tflite</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>test.wav</code></td>
-<td style="text-align: right;">5:00</td>
-<td style="text-align: right;">89</td>
-<td style="text-align: right;">94%</td>
-<td style="text-align: right;">92%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
-<td style="text-align: right;">4:56</td>
-<td style="text-align: right;">149</td>
-<td style="text-align: right;">91%</td>
-<td style="text-align: right;">91%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
-<td style="text-align: right;">2:16</td>
-<td style="text-align: right;">84</td>
-<td style="text-align: right;">89%</td>
-<td style="text-align: right;">92%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
-<td style="text-align: right;">4:19</td>
-<td style="text-align: right;">237</td>
-<td style="text-align: right;">93%</td>
-<td style="text-align: right;">94%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
-<td style="text-align: right;">2:00</td>
-<td style="text-align: right;">62</td>
-<td style="text-align: right;">90%</td>
-<td style="text-align: right;">94%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
-<td style="text-align: right;">3:21</td>
-<td style="text-align: right;">185</td>
-<td style="text-align: right;">97%</td>
-<td style="text-align: right;">94%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
-<td style="text-align: right;">4:39</td>
-<td style="text-align: right;">189</td>
-<td style="text-align: right;">87%</td>
-<td style="text-align: right;">93%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
-<td style="text-align: right;">1:03</td>
-<td style="text-align: right;">11</td>
-<td style="text-align: right;">91%</td>
-<td style="text-align: right;">91%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
-<td style="text-align: right;">3:20</td>
-<td style="text-align: right;">117</td>
-<td style="text-align: right;">94%</td>
-<td style="text-align: right;">94%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
-<td style="text-align: right;">1:29</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">95%</td>
-<td style="text-align: right;">93%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
-<td style="text-align: right;">1:02</td>
-<td style="text-align: right;">51</td>
-<td style="text-align: right;">96%</td>
-<td style="text-align: right;">90%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
-<td style="text-align: right;">1:07</td>
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">94%</td>
-<td style="text-align: right;">97%</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
-<td style="text-align: right;">1:46</td>
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">87%</td>
-<td style="text-align: right;">81%</td>
-</tr>
-</tbody>
-</table>
-<h3 id="confidence-and-timing">Confidence and timing<a class="headerlink" href="#confidence-and-timing" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Model</th>
-<th style="text-align: right;">Mean Conf Δ</th>
-<th style="text-align: right;">Max Conf Δ</th>
-<th style="text-align: right;">Load (s)</th>
-<th style="text-align: right;">Detect (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_fp32.pt</code></td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;">—</td>
-<td style="text-align: right;">1.0</td>
-<td style="text-align: right;">345.0</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_fp16.onnx</code></td>
-<td style="text-align: right;">0.0007</td>
-<td style="text-align: right;">0.1274</td>
-<td style="text-align: right;">0.8</td>
-<td style="text-align: right;">498.0</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_fp16.tflite</code></td>
-<td style="text-align: right;">0.0003</td>
-<td style="text-align: right;">0.0576</td>
-<td style="text-align: right;">0.9</td>
-<td style="text-align: right;">396.3</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_int8.onnx</code></td>
-<td style="text-align: right;">0.0220</td>
-<td style="text-align: right;">0.3480</td>
-<td style="text-align: right;">0.4</td>
-<td style="text-align: right;">179.1</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>Just-Bird_int8.tflite</code></td>
-<td style="text-align: right;">0.0210</td>
-<td style="text-align: right;">0.3136</td>
-<td style="text-align: right;">0.3</td>
-<td style="text-align: right;">131.0</td>
-</tr>
-</tbody>
-</table>
-<h3 id="verdict-criteria">Verdict criteria<a class="headerlink" href="#verdict-criteria" title="Permanent link">&para;</a></h3>
-<div class="admonition success">
-<p class="admonition-title">PASS</p>
-<p>The model matches at least 90% of baseline detections, adds no more than 10% extra detections, and keeps the mean confidence difference at or below 0.05. The export is safe to use in place of the baseline.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">WARN</p>
-<p>One or more thresholds were exceeded. The model runs but performance may have degraded after conversion or quantization. Inspect the per-model detail below and compare detections on your own audio before deploying.</p>
-</div>
-<div class="admonition failure">
-<p class="admonition-title">FAIL</p>
-<p>The worker subprocess exited with an error. The model did not produce any detections. Check the per-model detail below for the full traceback.</p>
-</div>
-<h3 id="metric-glossary">Metric glossary<a class="headerlink" href="#metric-glossary" title="Permanent link">&para;</a></h3>
-<p>Matching is one-to-one and recording by recording: a candidate detection can match a baseline detection of the same species when their 2D IoU (time and frequency) is at least <code>0.5</code>. Pairs are taken in order of decreasing IoU, and each detection is used at most once.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Metric</th>
-<th style="text-align: left;">What it tells you</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Mean IoU</strong></td>
-<td style="text-align: left;">Average time-and-frequency box overlap between matched pairs. <code>1.000</code> is a perfect overlap. Lower values mean boxes drifted in position or size.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Mean Conf Δ</strong></td>
-<td style="text-align: left;">Average absolute confidence difference on matched detections. Near <code>0.000</code> means the converted model is as confident as the baseline.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Max Conf Δ</strong></td>
-<td style="text-align: left;">Largest single confidence difference among matched detections. Surfaces worst-case outliers that the mean hides.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Mean start-time shift</strong></td>
-<td style="text-align: left;">Average absolute difference in start time between matched pairs, in seconds. Shown in the per-model detail.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Load (s)</strong></td>
-<td style="text-align: left;">Wall-clock seconds to load the model file and build the detector.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>Detect (s)</strong></td>
-<td style="text-align: left;">Wall-clock seconds spent running inference on all recordings. The times come from one machine and depend on whether a runtime uses the GPU, so they are not a speed benchmark.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="test-recordings">Test recordings<a class="headerlink" href="#test-recordings" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Recording</th>
-<th style="text-align: right;">Length</th>
-<th style="text-align: left;">Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>test.wav</code></td>
-<td style="text-align: right;">5:00</td>
-<td style="text-align: left;"><a href="https://doi.org/10.5281/zenodo.7078499">UHH_001_S01_20161121_150000</a>, Hawaii, Navine et al. (2022), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1010642_Rwanda.mp3</code></td>
-<td style="text-align: right;">4:56</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1010642">XC1010642</a>, Rwanda, Alain Malengreau, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1073923_Ethiopia.wav</code></td>
-<td style="text-align: right;">2:16</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1073923">XC1073923</a>, Ethiopia, He Wenjin/文进, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1170114_South-Africa.wav</code></td>
-<td style="text-align: right;">4:19</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1170114">XC1170114</a>, South Africa, Walter Wallner, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1174845_France.mp3</code></td>
-<td style="text-align: right;">2:00</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1174845">XC1174845</a>, France, Lucien Hueber, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1180150_Estonia.wav</code></td>
-<td style="text-align: right;">3:21</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1180150">XC1180150</a>, Estonia, Fernand Deroussen, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1181792_Spain.mp3</code></td>
-<td style="text-align: right;">4:39</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1181792">XC1181792</a>, Spain, Esperanza Poveda, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1184153_Spain.wav</code></td>
-<td style="text-align: right;">1:03</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1184153">XC1184153</a>, Spain, Esperanza Poveda, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1184684_Austria.wav</code></td>
-<td style="text-align: right;">3:20</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1184684">XC1184684</a>, Austria, Walter Wallner, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC1185879_Sweden.wav</code></td>
-<td style="text-align: right;">1:29</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/1185879">XC1185879</a>, Sweden, Ulf Elman, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC692092_Kenya.mp3</code></td>
-<td style="text-align: right;">1:02</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/692092">XC692092</a>, Kenya, isaac kilusu, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC782384_Sierra-Leone.wav</code></td>
-<td style="text-align: right;">1:07</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/782384">XC782384</a>, Sierra Leone, Joost van Bruggen, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>XC889825_Zimbabwe.wav</code></td>
-<td style="text-align: right;">1:46</td>
-<td style="text-align: left;"><a href="https://xeno-canto.org/889825">XC889825</a>, Zimbabwe, Peter Ward, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></td>
-</tr>
-</tbody>
-</table>
-<p>The xeno-canto soundscapes are not part of the repository. Fetch them with <code>python tests/parity_audio/download.py</code>.</p>
+<p>Differences to the <code>.pt</code> file; in brackets the files that are not released. The standalone graph is compared with the Python path of the fp16 <code>.onnx</code> file, whose detections it reproduces up to one in 15,901 (0.006%).</p>
+<p>Each file's detections are also compared box by box with those of the <code>.pt</code> file on the recordings of the <a href="../just-bird-n-format-parity/#test-recordings">format parity test</a>: <a href="../just-bird-n-format-parity/">Just-Bird-N format parity</a>.</p>
+<p>The network keeps its 300 strongest candidate boxes. A small numerical difference can move a candidate just above or below that cut, so a few boxes appear in one format and not in another, mostly weak ones near the threshold. The F1 scores above show what this does to the results.</p>
 <hr />
-<h2 id="per-model-detail">Per-model detail<a class="headerlink" href="#per-model-detail" title="Permanent link">&para;</a></h2>
-<hr />
-<h3 id="just-bird_fp32pt">Just-Bird_fp32.pt<a class="headerlink" href="#just-bird_fp32pt" title="Permanent link">&para;</a></h3>
-<div class="admonition info">
-<p class="admonition-title">Baseline</p>
-<p>All other formats are compared against this model. Its detections define what a correct result looks like.</p>
-</div>
+<h2 id="speed">Speed<a class="headerlink" href="#speed" title="Permanent link">&para;</a></h2>
+<p>Time for the 5-minute <code>tests/test.wav</code>, <code>birdbox-detect</code> with one worker and its default threads, on a 12-core desktop processor that other jobs were also using lightly. Each includes about 5 s for starting Python, reading the audio and computing the spectrogram.</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Species</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;">This model</th>
+<th style="text-align: left;">File</th>
+<th style="text-align: right;">CPU</th>
+<th style="text-align: right;">NVIDIA GPU</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>bird</code></td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: right;">1312</td>
+<td style="text-align: left;"><code>_fp32.pt</code></td>
+<td style="text-align: right;">11 s</td>
+<td style="text-align: right;">11 s</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>_fp16.onnx</code></td>
+<td style="text-align: right;">9 s</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>_fp16.tflite</code></td>
+<td style="text-align: right;">53 s</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>_standalone_fp16.onnx</code></td>
+<td style="text-align: right;">6 s</td>
+<td style="text-align: right;">–</td>
 </tr>
 </tbody>
 </table>
-<p>File size: 18.2 MiB. Load time: 1.0 s. Detection time: 345.0 s.</p>
-<hr />
-<h3 id="just-bird_fp16onnx">Just-Bird_fp16.onnx<a class="headerlink" href="#just-bird_fp16onnx" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Species</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;">This model</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>bird</code></td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: right;">1310</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition success">
-<p class="admonition-title">PASS</p>
-<p>Matched 1306 of 1312 baseline detections (99.5%), with 6 missed and 4 extra. Mean IoU: 0.997. Mean Conf Δ: 0.0007. Mean start-time shift: 0.000 s.</p>
-</div>
-<p>File size: 18.1 MiB. Load time: 0.8 s. Detection time: 498.0 s.</p>
-<hr />
-<h3 id="just-bird_fp16tflite">Just-Bird_fp16.tflite<a class="headerlink" href="#just-bird_fp16tflite" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Species</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;">This model</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>bird</code></td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: right;">1312</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition success">
-<p class="admonition-title">PASS</p>
-<p>Matched 1311 of 1312 baseline detections (99.9%), with 1 missed and 1 extra. Mean IoU: 0.999. Mean Conf Δ: 0.0003. Mean start-time shift: 0.000 s.</p>
-</div>
-<p>File size: 18.2 MiB. Load time: 0.9 s. Detection time: 396.3 s.</p>
-<hr />
-<h3 id="just-bird_int8onnx">Just-Bird_int8.onnx<a class="headerlink" href="#just-bird_int8onnx" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Species</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;">This model</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>bird</code></td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: right;">1294</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition success">
-<p class="admonition-title">PASS</p>
-<p>Matched 1213 of 1312 baseline detections (92.5%), with 99 missed and 81 extra. Mean IoU: 0.960. Mean Conf Δ: 0.0220. Mean start-time shift: 0.034 s.</p>
-</div>
-<p>File size: 13.1 MiB. Load time: 0.4 s. Detection time: 179.1 s.</p>
-<hr />
-<h3 id="just-bird_int8tflite">Just-Bird_int8.tflite<a class="headerlink" href="#just-bird_int8tflite" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Species</th>
-<th style="text-align: right;">Baseline</th>
-<th style="text-align: right;">This model</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>bird</code></td>
-<td style="text-align: right;">1312</td>
-<td style="text-align: right;">1276</td>
-</tr>
-</tbody>
-</table>
-<div class="admonition success">
-<p class="admonition-title">PASS</p>
-<p>Matched 1214 of 1312 baseline detections (92.5%), with 98 missed and 62 extra. Mean IoU: 0.958. Mean Conf Δ: 0.0210. Mean start-time shift: 0.025 s.</p>
-</div>
-<p>File size: 13.2 MiB. Load time: 0.3 s. Detection time: 131.0 s.</p>
-<hr />
+<ul>
+<li><strong>ONNX Runtime is the fastest on the CPU</strong>, and the standalone graph faster still.</li>
+<li><strong><code>.tflite</code> is slow on a desktop CPU:</strong> LiteRT runs one window at a time. It is meant for small devices where PyTorch and ONNX Runtime do not fit.</li>
+<li><strong>On an NVIDIA GPU</strong> the network itself is fast, and the spectrogram on the CPU sets the time for a short file. On Powdermill the <code>.pt</code> on the GPU scored F1 0.641 / 0.424 at IoU 0.25 / 0.5, as on the CPU.</li>
+<li><strong>In the browser</strong> (the <a href="../../demo/">Demo</a>, ONNX Runtime Web with one thread, measured in Node.js on the same machine), 60 s of audio take about 4.9 s with Just-Bird-N, and 4.6 s with the YOLO11s graph of BirdBox 2.2.2.</li>
+</ul>
 
 
 
@@ -3113,13 +2406,13 @@
         
         
           
-          <a href="../just-bird-species-from-birdnet/" class="md-footer__link md-footer__link--next" aria-label="Next: Species from BirdNET">
+          <a href="../just-bird-n-format-parity/" class="md-footer__link md-footer__link--next" aria-label="Next: Just-Bird-N Format Parity">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Species from BirdNET
+                Just-Bird-N Format Parity
               </div>
             </div>
             <div class="md-footer__button md-icon">

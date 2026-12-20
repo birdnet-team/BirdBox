@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Deep learning bird call detection and evaluation with YOLO-based acoustic models">
+        <meta name="description" content="Deep learning bird call detection and evaluation with object detectors on spectrograms">
       
       
         <meta name="author" content="BirdNET-Team">
@@ -1269,6 +1269,8 @@
       
         
       
+        
+      
     
     
     
@@ -1413,6 +1415,34 @@
     
   
     Model Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models-and-metrics/just-bird-n-format-parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Just-Bird-N Format Parity
   
 
     
@@ -2620,7 +2650,7 @@
 </table>
 <h2 id="parameter-deep-dives">Parameter Deep-Dives<a class="headerlink" href="#parameter-deep-dives" title="Permanent link">&para;</a></h2>
 <h3 id="choosing-beta">Choosing Beta<a class="headerlink" href="#choosing-beta" title="Permanent link">&para;</a></h3>
-<p>The beta parameter (<code>--beta</code>) weights recall relative to precision in the F-beta formula <a href="#ref-powers">[25]</a>, <a href="#ref-vanrijsbergen">[27]</a>:</p>
+<p>The beta parameter (<code>--beta</code>) weights recall relative to precision in the F-beta formula <a href="#ref-powers">[24]</a>, <a href="#ref-vanrijsbergen">[26]</a>:</p>
 <div class="arithmatex">\[
 F_\beta = \frac{(1 + \beta^2) \cdot \text{precision} \cdot \text{recall}}{\beta^2 \cdot \text{precision} + \text{recall}}
 \]</div>
@@ -2691,9 +2721,9 @@ F_\beta = \frac{(1 + \beta^2) \cdot \text{precision} \cdot \text{recall}}{\beta^
 <p>Use <code>--num-workers</code> to parallelise the sweep across CPU cores. Each worker handles a disjoint set of thresholds independently. Combine with <code>--no-plot</code> for the fastest possible sweep.</p>
 </div>
 <h3 id="detection-matching">Detection Matching<a class="headerlink" href="#detection-matching" title="Permanent link">&para;</a></h3>
-<p><code>--iou-threshold</code> controls how strictly a detection must overlap a ground truth label to count as a True Positive. Each detection and each label counts as one event, as in the event-based metrics for sound event detection <a href="#ref-mesaros">[24]</a>. The same value used here should be used later in <code>confusion_matrix_analysis.py</code> for a consistent evaluation.</p>
+<p><code>--iou-threshold</code> controls how strictly a detection must overlap a ground truth label to count as a True Positive. Each detection and each label counts as one event, as in the event-based metrics for sound event detection <a href="#ref-mesaros">[22]</a>. The same value used here should be used later in <code>confusion_matrix_analysis.py</code> for a consistent evaluation.</p>
 <h3 id="optimal-matching">Optimal Matching<a class="headerlink" href="#optimal-matching" title="Permanent link">&para;</a></h3>
-<p>By default, the Hungarian algorithm <a href="#ref-kuhn">[15]</a> is used to find the globally optimal assignment of detections to labels at each threshold. This is order-independent and reproducible. The <code>--no-optimal-matching</code> flag switches to greedy matching (first-come, first-served), which is faster for very large datasets but produces order-dependent, suboptimal results.</p>
+<p>By default, the Hungarian algorithm <a href="#ref-kuhn">[14]</a> is used to find the globally optimal assignment of detections to labels at each threshold. This is order-independent and reproducible. The <code>--no-optimal-matching</code> flag switches to greedy matching (first-come, first-served), which is faster for very large datasets but produces order-dependent, suboptimal results.</p>
 <div class="admonition warning">
 <p class="admonition-title">Not Recommended</p>
 <p>Only use <code>--no-optimal-matching</code> if runtime is critical and you understand the trade-offs. For final published metrics, always use the default optimal matching.</p>
@@ -2895,7 +2925,7 @@ F_\beta = \frac{(1 + \beta^2) \cdot \text{precision} \cdot \text{recall}}{\beta^
 <p>This script sits at <strong>Step 2</strong> of the standard evaluation pipeline:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Step 1  detect_birds.py --conf 0.001 --no-merge    -&gt;  raw_detections.json
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>Step 2  f_beta_score_analysis.py                   -&gt;  f_beta_score_analysis/optimal_thresholds.csv
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Step 3  filter_and_merge_detections.py --conf 0.15 -&gt;  simplified.csv
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Step 3  filter_and_merge_detections.py --conf 0.42 -&gt;  simplified.csv
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>Step 4  confusion_matrix_analysis.py               -&gt;  confusion_matrix_analysis/
 </code></pre></div>
 <p>After running this script:</p>
@@ -2907,13 +2937,13 @@ F_\beta = \frac{(1 + \beta^2) \cdot \text{precision} \cdot \text{recall}}{\beta^
 <hr />
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <p><a id="ref-kuhn"></a>
-<strong>[15]</strong> Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." <em>Naval Research Logistics Quarterly</em>, 2(1–2):83–97.</p>
+<strong>[14]</strong> Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." <em>Naval Research Logistics Quarterly</em>, 2(1–2):83–97.</p>
 <p><a id="ref-mesaros"></a>
-<strong>[24]</strong> Mesaros, A., Heittola, T., &amp; Virtanen, T. (2016). "Metrics for polyphonic sound event detection." <em>Applied Sciences</em>, 6(6):162.</p>
+<strong>[22]</strong> Mesaros, A., Heittola, T., &amp; Virtanen, T. (2016). "Metrics for polyphonic sound event detection." <em>Applied Sciences</em>, 6(6):162.</p>
 <p><a id="ref-powers"></a>
-<strong>[25]</strong> Powers, D. M. (2020). "Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation." arXiv preprint arXiv:2010.16061.</p>
+<strong>[24]</strong> Powers, D. M. (2020). "Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation." arXiv preprint arXiv:2010.16061.</p>
 <p><a id="ref-vanrijsbergen"></a>
-<strong>[27]</strong> van Rijsbergen, C. J. (1979). <em>Information Retrieval</em> (2nd ed.). Butterworths, London.</p>
+<strong>[26]</strong> van Rijsbergen, C. J. (1979). <em>Information Retrieval</em> (2nd ed.). Butterworths, London.</p>
 
 
 
