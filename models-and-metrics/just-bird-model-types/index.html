@@ -2354,6 +2354,29 @@
 <li><strong>On an NVIDIA GPU</strong> the network itself is fast, and the spectrogram on the CPU sets the time for a short file. On Powdermill the <code>.pt</code> on the GPU scored F1 0.641 / 0.424 at IoU 0.25 / 0.5, as on the CPU.</li>
 <li><strong>In the browser</strong> (the <a href="../../demo/">Demo</a>, ONNX Runtime Web with one thread, measured in Node.js on the same machine), 60 s of audio take about 4.9 s with Just-Bird-N, and 4.6 s with the YOLO11s graph of BirdBox 2.2.2.</li>
 </ul>
+<p><strong>Against YOLO11s of BirdBox 2.2.2.</strong> The same file on the same machine's CPU, each version with its own code and model files, one worker and its default threads, PyTorch 2.7.1 and ONNX Runtime 1.27.0 in both. The two versions ran alternately, and the table shows the median of 3 runs:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">File</th>
+<th style="text-align: right;">2.3.0, Just-Bird-N</th>
+<th style="text-align: right;">2.2.2, YOLO11s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>.pt</code> (fp32)</td>
+<td style="text-align: right;">10 s</td>
+<td style="text-align: right;">16 s</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.onnx</code> (fp16)</td>
+<td style="text-align: right;">9 s</td>
+<td style="text-align: right;">18 s</td>
+</tr>
+</tbody>
+</table>
+<p>Just-Bird-N works through the 3-second windows 2.4 times as fast with the <code>.pt</code> file (46 windows per second, against 19) and 4 times as fast with the <code>.onnx</code> file (70, against 17). Part of the gain comes from the smaller network (3.7 million parameters, YOLO11s 9.4 million). The rest comes from BirdBox 2.3.0, which draws the network's images in memory instead of as matplotlib PNG files. In the browser the order is reversed, as above.</p>
 
 
 
