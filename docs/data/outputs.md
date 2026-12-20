@@ -46,10 +46,10 @@ A Just-Bird run with the default settings writes:
 {
   "audio_file": "/path/to/recording.wav",
   "model_config": {
-    "model": "/home/user/.cache/birdbox/models/v2.3.0/Just-Bird-S_fp32.pt",
-    "model_name": "Just-Bird-S",
+    "model": "/home/user/.cache/birdbox/models/v2.3.0/Just-Bird-N_fp32.pt",
+    "model_name": "Just-Bird-N",
     "model_format": "pt",
-    "confidence_threshold": 0.45,
+    "confidence_threshold": 0.42,
     "nms_iou_threshold": 0.7,
     "song_gap_threshold": 0.1,
     "species_mapping": "Just-Bird",
@@ -65,7 +65,7 @@ A Just-Bird run with the default settings writes:
 | `model_config` key | Meaning |
 | :--- | :--- |
 | `model` | Path of the model file |
-| `model_name` | The BirdBox model (`Just-Bird-S`, `Just-Bird-N`), if the file is one of them |
+| `model_name` | The BirdBox model (`Just-Bird-N`), if the file is it |
 | `model_format` | `pt`, `onnx`, `tflite` or `standalone` |
 | `confidence_threshold` | `--conf` of the run |
 | `nms_iou_threshold` | `--nms-iou` of the run |
@@ -81,7 +81,7 @@ In batch mode, `audio_file` is replaced by `"audio_files": [...]` and `"file_cou
 ```json
 {
   "filtering_config": {
-    "confidence_threshold": 0.45,
+    "confidence_threshold": 0.42,
     "song_gap_threshold": 0.1,
     "merge_method": "fusion",
     "freq_iou_threshold": 0.6,

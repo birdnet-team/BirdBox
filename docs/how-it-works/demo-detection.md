@@ -1,10 +1,8 @@
 # Detection in the Demo
 
-The [Demo](../demo.md) runs a self-contained BirdBox graph with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/){ target="_blank" rel="noopener noreferrer" } in your browser. The graph computes the log-floor spectrogram, runs the YOLO detector on 3 s windows every 1.5 s and applies NMS, just like [`detect_birds.py`](../cli/detect-birds.md) with the same model. The model menu at the top picks the graph:
+The [Demo](../demo.md) runs a self-contained BirdBox graph with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/){ target="_blank" rel="noopener noreferrer" } in your browser. The graph computes the log-floor spectrogram, runs the detector on 3 s windows every 1.5 s and applies NMS, just like [`detect_birds.py`](../cli/detect-birds.md) with the same model. The model menu at the top shows the graph:
 
-- **Just-Bird-N** (`docs/models/Just-Bird-N_fp16.onnx`, the default): small and fast. Every box is a bird vocalization (`bird`), without species labels.
-- **Just-Bird-S** (`docs/models/Just-Bird-S_fp16.onnx`): more accurate, about twice as slow in the browser.
-- For both: For species, combine the boxes with BirdNET, see [Species from BirdNET](../models-and-metrics/just-bird-species-from-birdnet.md).
+- **Just-Bird-N** (`docs/models/Just-Bird-N_fp16.onnx`): every box is a bird vocalization (`bird`), without species labels. For species, combine the boxes with BirdNET, see [Species from BirdNET](../models-and-metrics/just-bird-species-from-birdnet.md).
 
 This page explains how the demo detects, while a file runs and while you record. [Spectrogram](demo-spectrogram.md) explains what the viewer shows, [Adding Models](demo-adding-models.md) how to add a model to the menu.
 

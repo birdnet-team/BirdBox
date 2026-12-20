@@ -1,6 +1,6 @@
 # Detecting Birds
 
-Detect bird calls in audio files of any length with BirdBox's models, [Just-Bird-S and Just-Bird-N](../models-and-metrics/just-bird.md). `detect_birds.py` processes WAV, FLAC, OGG, and MP3 files through the same log-floor spectrogram pipeline used during training. It returns time and frequency boxes with species labels and confidence scores.
+Detect bird calls in audio files of any length with BirdBox's model, [Just-Bird-N](../models-and-metrics/just-bird.md). `detect_birds.py` processes WAV, FLAC, OGG, and MP3 files through the same log-floor spectrogram pipeline used during training. It returns time and frequency boxes with species labels and confidence scores.
 
 ---
 
@@ -10,19 +10,19 @@ Detect bird calls in audio files of any length with BirdBox's models, [Just-Bird
     ```bash
     python src/inference/detect_birds.py \
         --audio path/to/audio.wav \
-        --model Just-Bird-S
+        --model Just-Bird-N
     ```
 === "Windows (PowerShell)"
     ```powershell
     python src/inference/detect_birds.py `
         --audio path/to/audio.wav `
-        --model Just-Bird-S
+        --model Just-Bird-N
     ```
 === "Windows (CMD)"
     ```cmd
     python src/inference/detect_birds.py ^
         --audio path/to/audio.wav ^
-        --model Just-Bird-S
+        --model Just-Bird-N
     ```
 
 ## Parameters
@@ -30,9 +30,9 @@ Detect bird calls in audio files of any length with BirdBox's models, [Just-Bird
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
 | `--audio` | `PATH` / none | **Yes** | Path to an audio file (WAV, FLAC, OGG, MP3) or a directory. Directories are searched recursively for all supported audio files. |
-| `--model` | `NAME` or `PATH` / `Just-Bird-S` | No | A BirdBox model, `Just-Bird-S` or `Just-Bird-N`, or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release of the installed version and checked, see [Model Download](../installation.md#model-download). |
+| `--model` | `NAME` or `PATH` / `Just-Bird-N` | No | A BirdBox model, `Just-Bird-N`, or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release of the installed version and checked, see [Model Download](../installation.md#model-download). |
 | `--format` | `CHOICE` / `pt` | No | With a model name: `pt` (PyTorch, CPU or GPU), `onnx` (ONNX Runtime), `tflite` (LiteRT, CPU) or `standalone` (the whole pipeline in one ONNX graph). |
-| `--precision` | `CHOICE` / per format | No | With a model name: how the weights are stored. `fp32` for `pt`; `fp16` (default) or `int8` for `onnx` and `tflite`; `fp16` for `standalone`. Every format computes in fp32. |
+| `--precision` | `CHOICE` / per format | No | With a model name: how the weights are stored. `fp32` for `pt`; `fp16` for `onnx`, `tflite` and `standalone` (Just-Bird-N has no `int8` file). Every format computes in fp32. |
 | `--device` | `CHOICE` / GPU if usable | No | `cuda` or `cpu` for the network. By default the GPU, if the format's runtime can use it. |
 | `--species-mapping` | `CHOICE` / from the model | No | `Just-Bird`, the class list the model was trained with. It maps class IDs to eBird codes. Taken from the model file; pass it only for your own models. See [Species mapping](../data/audio-and-model.md#species-mapping) in the Data section. |
 | `--output-path` | `PATH` / `results` | No | Output directory for result files (default: `results/`, auto-versioned to `results/run_N/` when outputs already exist). See [Output Formats](#output-formats). |
@@ -58,7 +58,7 @@ The confidence threshold (`--conf`) is the single most important tuning paramete
 
 | Use case | Recommended value |
 | :--- | :--- |
-| Quick field recording scan | The model's default (Just-Bird-S and Just-Bird-N have their own) |
+| Quick field recording scan | The model's default (0.42 for Just-Bird-N) |
 | High-precision output (few false positives) | `0.4` to `0.6` |
 | Comprehensive evaluation (feed into F-beta sweep) | `0.001` with `--no-merge` |
 
@@ -164,7 +164,7 @@ Every run also writes `args.yaml` in the same output directory. That file record
 
 ## Examples
 
-The examples use [Just-Bird-S](../models-and-metrics/just-bird.md), the default model. It detects bird vocalizations with a single `bird` class.
+The examples use [Just-Bird-N](../models-and-metrics/just-bird.md), the default model. It detects bird vocalizations with a single `bird` class.
 
 ### Single File
 
@@ -248,11 +248,11 @@ The first line appears only when the output directory is new.
     ```
 === "Expected Output"
     ```text
-    Loaded model: models/Just-Bird-S_fp32.pt (Just-Bird-S)
+    Loaded model: models/Just-Bird-N_fp32.pt (Just-Bird-N)
     Format: pt, device: cpu
     Species mapping: Just-Bird
     Species count: 1
-    Confidence threshold: 0.45
+    Confidence threshold: 0.42
     NMS IoU threshold: 0.7
     Merge method: fusion
     Phrase gap: 0.05s
@@ -289,11 +289,11 @@ The first line appears only when the output directory is new.
     ```
 
 !!! warning "Lossy Audio Formats"
-    MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail). Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.
+    MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[20]](#ref-macphail). Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.
 
 ---
 
 ## References
 
 <a id="ref-macphail"></a>
-**[22]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.
+**[20]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.

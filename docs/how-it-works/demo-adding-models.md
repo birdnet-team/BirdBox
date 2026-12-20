@@ -28,9 +28,9 @@ The model menu lists the models in `docs/models/manifest.json`. The first one is
             --precision fp16
         ```
 
-    The `.pt` file is the TorchScript file of a release (`Just-Bird-N_fp32.pt`, `Just-Bird-S_fp32.pt`), or one exported the same way by BirdBox-Train. Without `--pt-model`, the export takes `models/Just-Bird-S_fp32.pt`.
+    The `.pt` file is the TorchScript file of a release (`Just-Bird-N_fp32.pt`), or one exported the same way by BirdBox-Train. Without `--pt-model`, the export takes `models/Just-Bird-N_fp32.pt`.
 
-    `--precision fp16` stores the network weights in fp16, which halves the file (Just-Bird-S: 22.8 MB instead of 42.8 MB). The computation, the feature extraction and the merge stay in fp32. On the 77 Powdermill recordings, the fp16 graph reproduced the detections of `detect_birds.py` with the fp16 `.onnx` network up to 0.02% (F1 equal to within 0.0001), see [Model Types](../models-and-metrics/just-bird-model-types.md#accuracy-of-each-file). The export prints the merge it baked in (`Merge (baked in)`, set with `--merge`) and the suggested defaults (`Default conf` and `Default song_gap`, set with `--conf` and `--song-gap`; without `--conf`, the model's own threshold from its `.pt` file). It also stores them in the ONNX metadata. With window fusion, `Default song_gap` is the phrase gap.
+    `--precision fp16` stores the network weights in fp16, which halves the file (Just-Bird-N: 9.5 MB instead of 16.9 MB). The computation, the feature extraction and the merge stay in fp32. On the 77 Powdermill recordings, the fp16 graph reproduced the detections of `detect_birds.py` with the fp16 `.onnx` network up to one in 15,901 (F1 equal to within 0.0001), see [Model Types](../models-and-metrics/just-bird-model-types.md#accuracy-of-each-file). The export prints the merge it baked in (`Merge (baked in)`, set with `--merge`) and the suggested defaults (`Default conf` and `Default song_gap`, set with `--conf` and `--song-gap`; without `--conf`, the model's own threshold from its `.pt` file). It also stores them in the ONNX metadata. With window fusion, `Default song_gap` is the phrase gap.
 
 2. Place the `.onnx` file under `docs/models/` if the export path was elsewhere. The [standalone models](../installation.md#standalone-onnx-model) for download are copies of these files, so upload the new file there as well.
 
@@ -41,9 +41,9 @@ The model menu lists the models in `docs/models/manifest.json`. The first one is
       "models": [
         {
           "file": "Just-Bird-N_fp16.onnx",
-          "label": "Just-Bird-N (recommended)",
+          "label": "Just-Bird-N",
           "merge_method": "fusion",
-          "conf": CONF_N,
+          "conf": 0.42,
           "phrase_gap": 0.05,
           "species_mapping": "Just-Bird",
           "names": { "0": "bird" }
@@ -57,7 +57,7 @@ The model menu lists the models in `docs/models/manifest.json`. The first one is
     | `file` | The ONNX file, relative to `docs/models/` |
     | `label` | Name in the model menu |
     | `merge_method` | `fusion` or `reconstruct`, as printed by the export. Other entries are skipped. |
-    | `conf` | Where the confidence slider starts: usually the printed `Default conf` (CONF_N for Just-Bird-N, CONF_S for Just-Bird-S). |
+    | `conf` | Where the confidence slider starts: usually the printed `Default conf` (0.42 for Just-Bird-N). |
     | `phrase_gap` | `fusion` only: where the phrase gap slider starts, the printed `Default song_gap`, which is the phrase gap here (0.05 for Just-Bird) |
     | `song_gap` | `reconstruct` only: where the song gap slider starts, the printed `Default song_gap` (0.1) |
     | `species_mapping` | Written to `model_config` of the exported JSON |

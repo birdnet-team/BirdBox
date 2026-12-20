@@ -9,7 +9,7 @@ If BirdBox returns an empty results file, the most common cause is a model/mappi
 - With your own model file, verify that `--species-mapping` matches it. BirdBox's models carry their mapping.
 - A YOLO11 model of BirdBox 2.2.2 and earlier (`Just-Bird_fp32.pt`) does not load in 2.3.0; use `pip install birdbox==2.2.2` for it.
 - Lower the confidence threshold for exploratory runs. Each model has its own default (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)). Try `--conf 0.1`, or `--conf 0.001` to capture every raw hit.
-- Check audio format and quality. WAV and FLAC outperform lossy formats such as MP3 and OGG for faint or distant calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail).
+- Check audio format and quality. WAV and FLAC outperform lossy formats such as MP3 and OGG for faint or distant calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[20]](#ref-macphail).
 - Confirm that the audio file actually covers the time ranges recorded in your labels when running an evaluation.
 
 !!! tip "Quick sanity check"
@@ -65,4 +65,4 @@ Evaluation tools match audio files against labels using the **normalized stem**,
 ## References
 
 <a id="ref-macphail"></a>
-**[22]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.
+**[20]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.

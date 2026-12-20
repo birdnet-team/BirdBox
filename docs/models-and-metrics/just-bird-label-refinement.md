@@ -2,7 +2,11 @@
 
 Most training datasets of the [Just-Bird model](just-bird.md) put one box around a whole song or bout, while the model should draw one box per call. Such boxes also cover the pauses between the calls. A study on crowd-sourced bird recordings found the same problem with labels that cover whole clips, and turned them into call-level labels [[2]](#ref-ayers). Before training, those boxes are replaced by call boxes from a teacher model, in two rounds (see [Training Recipe](just-bird-training.md#training-recipe)). This page explains the rule, what each round changes, and which boxes and clips are discarded.
 
-The page describes the labels of the released model. Its teachers see [log-floor spectrograms](../how-it-works/spectrogram.md#stage-5-log-floor-normalization), like the model itself. Three design decisions were tested with an earlier version of the recipe, whose teachers and models saw PCEN spectrograms: the [looser rule for call-sized boxes](#the-looser-rule-for-call-sized-boxes), [dropping nested boxes](#nested-boxes-in-the-refined-labels), and [stopping after two rounds](#why-there-is-no-third-round). These tests are marked as such. [PCEN or Log-Floor Teachers](#pcen-or-log-floor-teachers) compares the two kinds of teacher.
+!!! note "Two label chains, one rule"
+
+    The rule was worked out with YOLO11s teachers for the YOLO11s model of BirdBox 2.2.2, and the numbers and figures on this page come from that chain. Just-Bird-N of BirdBox 2.3.0 was trained on labels made by the same rule in the same two rounds, but with DEIM-D-FINE-L teachers, so that no YOLO model takes part. [The Labels of BirdBox 2.3.0](#the-labels-of-birdbox-230) describes that chain and compares its labels with the YOLO11s chain's.
+
+The YOLO11s chain's teachers see [log-floor spectrograms](../how-it-works/spectrogram.md#stage-5-log-floor-normalization), like the model itself. Three design decisions were tested with an earlier version of the recipe, whose teachers and models saw PCEN spectrograms: the [looser rule for call-sized boxes](#the-looser-rule-for-call-sized-boxes), [dropping nested boxes](#nested-boxes-in-the-refined-labels), and [stopping after two rounds](#why-there-is-no-third-round). These tests are marked as such. [PCEN or Log-Floor Teachers](#pcen-or-log-floor-teachers) compares the two kinds of teacher.
 
 ---
 
@@ -14,7 +18,7 @@ Terms used on this page:
 
 - **Human box:** a box an annotator drew. In these four datasets it usually covers a whole song or bout of several seconds.
 - **Replaced:** the teacher found at least one call box for the human box, and those call boxes take its place. A human box can be replaced by many call boxes or by one.
-- **Discarded:** the teacher found no call box that qualifies (see the rule below), so the human box cannot be replaced. It is not used as the annotator drew it either: **the human box and its whole 3 s clip are discarded from training**, including any other boxes in that clip. Training on long bout boxes made the model worse on a new site (F1 0.124 against 0.383 with call labels, see [Each Step on the Unseen Site](just-bird-training.md#each-step-on-the-unseen-site)), so none is kept. Leaving out training samples whose labels cannot be trusted is a common way to learn from noisy labels (sample selection, [[31]](#ref-song)).
+- **Discarded:** the teacher found no call box that qualifies (see the rule below), so the human box cannot be replaced. It is not used as the annotator drew it either: **the human box and its whole 3 s clip are discarded from training**, including any other boxes in that clip. Training on long bout boxes made the model worse on a new site (F1 0.124 against 0.383 with call labels, see [Each Step on the Unseen Site](just-bird-training.md#each-step-on-the-unseen-site)), so none is kept. Leaving out training samples whose labels cannot be trusted is a common way to learn from noisy labels (sample selection, [[30]](#ref-song)).
 - **Call-sized:** the whole annotation, before it was cut into clips, is at most 0.5 s long. That is the median length of the Hawai'i call boxes in the 3 s training clips. Whole Hawai'i annotations have a median of 0.60 s (table below), because an annotation cut at a clip edge leaves shorter boxes. Here the annotator boxed a single call. Longer annotations cover a phrase, song or bout. They are 96% of the boxes in these four datasets.
 
 ---
@@ -39,7 +43,7 @@ Hawai'i and Southern Sierra Nevada are left as they are, for four reasons:
 - **There is nothing to split.** About half of their boxes are call-sized, and the median annotation is at most 0.6 s. The rule exists to cut long bout boxes into calls.
 - **The rule would lose good labels.** A call box the teacher finds is replaced by about the same box, so nothing is gained. A call box the teacher misses is discarded with its whole clip, like the [valid faint call](#the-rule) below. On call-level labels the rule can only cost data.
 - **Hawai'i defines what a call box is.** Teacher 1 learned from the Hawai'i labels. Relabelling them with a model trained on them would only feed the teacher's own mistakes back into the training data.
-- **Southern Sierra Nevada was the unseen test site** while the recipe was developed (see [Training Recipe](just-bird-training.md#training-recipe)). Its labels had to stay human to measure the teachers and models against. The released model adds them unchanged.
+- **Southern Sierra Nevada was the unseen test site** while the recipe was developed (see [Training Recipe](just-bird-training.md#training-recipe)). Its labels had to stay human to measure the teachers and models against. The released models add them unchanged.
 
 ---
 
@@ -47,7 +51,7 @@ Hawai'i and Southern Sierra Nevada are left as they are, for four reasons:
 
 For every clip:
 
-1. The teacher proposes boxes with a confidence of at least 0.05. The cutoff is low on purpose: inside a box a human drew, even a weak detection is likely a call. Self-training for object detection usually keeps only confident boxes, because low-confidence boxes are often false positives and would become false labels anywhere in the image [[19]](#ref-liu), [[29]](#ref-sohn). Here the human box limits where a teacher box can go, so a weak box inside it is much less likely to be wrong.
+1. The teacher proposes boxes with a confidence of at least 0.05. The cutoff is low on purpose: inside a box a human drew, even a weak detection is likely a call. Self-training for object detection usually keeps only confident boxes, because low-confidence boxes are often false positives and would become false labels anywhere in the image [[17]](#ref-liu), [[28]](#ref-sohn). Here the human box limits where a teacher box can go, so a weak box inside it is much less likely to be wrong.
 2. **Half-inside test:** a teacher box qualifies for a human box when at least half of the teacher box lies within the human box. Small call boxes inside a bout box pass easily.
 3. **Looser rule for call-sized boxes:** if no teacher box passes the half-inside test and the human box is call-sized, the teacher box that covers the largest share of the human box qualifies, if it covers at least half of it.
 4. The qualifying teacher boxes replace the human box. They are trimmed to its edges, so a new box never leaves the time and frequency range the annotator marked.
@@ -60,7 +64,7 @@ For every clip:
 
 The half-inside test is measured on the teacher box, which makes it strict with tight call boxes. The teacher often draws a slightly larger box around the same call. Then less than half of the teacher box lies inside the tight human box (middle), and without the looser rule a good label would be discarded with its clip. The looser rule (bottom) keeps it.
 
-Real clips from the training data. All teacher boxes in the figure are from **teacher 2**, the second round, whose labels the released model was trained on:
+Real clips from the training data. All teacher boxes in the figure are from the YOLO11s chain's **teacher 2**, the second round, whose labels the YOLO11s model of BirdBox 2.2.2 was trained on:
 
 <img src="../../img/metrics/just_bird_refine_cases.png#only-light" width="1000" alt="Seven training clips: a bout box replaced by its call boxes, a good call box replaced by about the same box, a loose call box replaced by a tighter one, a tight call box replaced under the looser rule, and three boxes that are discarded">
 <img src="../../img/metrics/just_bird_refine_cases_dark.png#only-dark" width="1000" alt="Seven training clips: a bout box replaced by its call boxes, a good call box replaced by about the same box, a loose call box replaced by a tighter one, a tight call box replaced under the looser rule, and three boxes that are discarded">
@@ -125,7 +129,7 @@ A third round would train teacher 3 on the round-2 labels and relabel again. It 
 
 - **Round 1 brought the big step**, from bout boxes to call boxes.
 - **Round 2 ties round 1** on full recordings. Its gains lie elsewhere: 33,942 more clips are kept (19% more bout-labelled training data), 3 s clips score higher, and the threshold chosen on Hawai'i val carries over to the new site.
-- **A third round could only win back clips from the 52,174 discarded in both rounds** (44,051 with the released model's labels), many of them silent stretches of long annotations. Winning back 1,604 of them with the [looser rule](#the-looser-rule-for-call-sized-boxes) moved no score beyond what another training seed would.
+- **A third round could only win back clips from the 52,174 discarded in both rounds** (44,051 with the labels of BirdBox 2.2.2), many of them silent stretches of long annotations. Winning back 1,604 of them with the [looser rule](#the-looser-rule-for-call-sized-boxes) moved no score beyond what another training seed would.
 
 A third round was not tested, so this is a judgment from the trend, not a measurement. Each round needs a new teacher, a relabelling of all four datasets and a final training to measure it.
 
@@ -173,7 +177,7 @@ The rule was tested with the PCEN version of the recipe, on the Southern Sierra 
 | Half-inside test only | 0.541 / 0.384 / 0.116 | 0.383 | 0.584 |
 | With the looser rule | 0.541 / 0.389 / 0.120 | 0.387 | 0.586 |
 
-Every score is the same or up to 0.005 higher, no more than a second training run with another seed moves it (0.001–0.006, see [Nested Boxes](#nested-boxes-in-the-refined-labels)). Discarding these clips costs nothing measurable, and keeping them does no harm: a manual check of some of the kept clips found real calls in the human boxes, with teacher boxes far larger than the call around them. The released model uses the looser rule (`--call-cover 0.5` in `refine_coarse_boxes.py`).
+Every score is the same or up to 0.005 higher, no more than a second training run with another seed moves it (0.001–0.006, see [Nested Boxes](#nested-boxes-in-the-refined-labels)). Discarding these clips costs nothing measurable, and keeping them does no harm: a manual check of some of the kept clips found real calls in the human boxes, with teacher boxes far larger than the call around them. Both label chains use the looser rule (`--call-cover 0.5` in `refine_coarse_boxes.py`).
 
 ---
 
@@ -218,15 +222,15 @@ The unseen site's labels do not box one unit: some species are boxed per song el
 - **Finer boxes are not what is wanted.** Drop outer's element boxes, joined by the phrase gap, match the hand labels slightly worse than drop inner, and at the default threshold clearly worse.
 - **Drop inner is ahead of keeping nested boxes in every measurement**, on the unseen site and on the hand labels, but never beyond the noise (on the hand labels just at its edge).
 
-The released model uses drop inner (`make_nest.py inner`). Like the looser rule, it is cheap and never scored below the labels without it.
+Both label chains use drop inner (`make_nest.py inner`). Like the looser rule, it is cheap and never scored below the labels without it.
 
 ---
 
 ## PCEN or Log-Floor Teachers
 
-The released model sees [log-floor spectrograms](../how-it-works/spectrogram.md), and so do its teachers, so the whole chain uses one kind of spectrogram. The teachers of the earlier PCEN recipe saw PCEN spectrograms. To compare the two, the same rules (with the looser rule and drop inner) were also run with the PCEN teachers. Training split:
+The YOLO11s model of BirdBox 2.2.2 sees [log-floor spectrograms](../how-it-works/spectrogram.md), and so do its teachers, so the whole chain uses one kind of spectrogram. The teachers of the earlier PCEN recipe saw PCEN spectrograms. To compare the two, the same rules (with the looser rule and drop inner) were also run with the PCEN teachers. Training split:
 
-| Dataset | Clips used, PCEN teachers | Clips used, log-floor teachers (released) | Boxes, PCEN teachers | Boxes, log-floor teachers | Median round-2 box, PCEN / log-floor |
+| Dataset | Clips used, PCEN teachers | Clips used, log-floor teachers (BirdBox 2.2.2) | Boxes, PCEN teachers | Boxes, log-floor teachers | Median round-2 box, PCEN / log-floor |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Northeastern US | 106,405 | 109,255 | 199,531 | 200,231 | 0.42 s / 0.48 s |
 | Western US | 27,450 | 28,796 | 41,193 | 46,053 | 0.56 s / 0.51 s |
@@ -242,7 +246,7 @@ A student was trained on each set of labels, on log-floor images and with the ho
 | :--- | :---: | :---: | :---: |
 | PCEN | 0.549 / 0.392 / 0.128 | 0.389 | 0.462 |
 | PCEN, second seed | 0.557 / 0.396 / 0.131 | 0.396 | 0.463 |
-| Log-floor (released recipe) | 0.568 / 0.387 / 0.127 | 0.385 | 0.484 |
+| Log-floor (recipe of BirdBox 2.2.2) | 0.568 / 0.387 / 0.127 | 0.385 | 0.484 |
 | Log-floor, second seed | 0.569 / 0.388 / 0.128 | 0.385 | 0.483 |
 
 The differences below are log-floor minus PCEN teachers, first seed against first seed and second against second, at the Hawai'i-val threshold unless noted:
@@ -255,16 +259,60 @@ The two log-floor seeds agree to within 0.001, while the two PCEN seeds differ b
 
 ---
 
+## The Labels of BirdBox 2.3.0
+
+The labels Just-Bird-N of BirdBox 2.3.0 was trained on come from a second chain with the same rule and the same two rounds, but with DEIM-D-FINE-L teachers instead of YOLO11s teachers. No YOLO model, YOLO weights or YOLO-made label takes part in it, and Ultralytics is not installed in any of its environments. The chain was built and tested in BirdBox-Train [#62](https://github.com/birdnet-team/BirdBox-Train/pull/62){ target="_blank" rel="noopener noreferrer" }:
+
+1. **Teacher 1:** DEIM-D-FINE-L, started from DEIM's COCO weights, trained for 24 epochs on the Hawai'i human call labels only.
+2. **Round 1:** teacher 1's boxes with a confidence of at least 0.30 replace the bout boxes by [the rule](#the-rule).
+3. **Teacher 2:** DEIM-D-FINE-L again, trained for 14 epochs on a quarter of the Hawai'i clips and the round-1 labels of the four bout-labelled datasets.
+4. **Round 2:** teacher 2's boxes with a confidence of at least 0.20 replace the original human boxes again, with the [looser rule](#the-looser-rule-for-call-sized-boxes) and [drop inner](#nested-boxes-in-the-refined-labels).
+5. **Training list:** the round-2 labels of the four bout-labelled datasets, and the human labels of Hawai'i and Southern Sierra Nevada, as for BirdBox 2.2.2.
+
+**Thresholds.** The confidence of a detection transformer means something else than YOLO's: at the YOLO11s chain's cutoff of 0.05, a DEIM-D-FINE teacher splits many calls into several boxes. Each teacher's cutoff was therefore chosen by running its round where the calls are known: the human call labels of Southern Sierra Nevada and of the Hawai'i val clips were merged into bouts, the teacher refined these bouts, and the refined boxes were matched with the calls. The lowest cutoff within 0.001 of the best F1 at IoU 0.5 (mean of the two sets) was kept: 0.30 for teacher 1, 0.20 for teacher 2.
+
+**The labels.** Training split, final labels of the two chains:
+
+| Dataset | Clips used, YOLO11s / DEIM-D-FINE-L chain | Boxes per clip | Median box length | Boxes that match at IoU 0.5 |
+| :--- | :---: | :---: | :---: | :---: |
+| Northeastern US | 109,255 / 108,352 | 1.83 / 1.82 | 0.64 / 0.59 s | 64% |
+| Western US | 28,796 / 27,984 | 1.60 / 1.54 | 0.88 / 0.86 s | 76% |
+| Amazon Basin | 14,949 / 14,355 | 2.23 / 2.23 | 0.95 / 0.90 s | 64% |
+| Bird-Sounds-Global | 70,766 / 70,377 | 1.83 / 1.83 | 0.55 / 0.55 s | 74% |
+
+The DEIM-D-FINE-L chain keeps 1–4% fewer clips and draws about as many boxes per clip, of about the same length. Box by box the two chains differ more: depending on the dataset, 64–76% of the boxes match a box of the other chain at IoU 0.5 (F1 between the two label sets).
+
+**What it does to the model.** The same detector recipe was trained on both label sets. Against Just-Bird-N trained on the YOLO11s chain's labels (not released), F1 of the released Just-Bird-N at each model's threshold chosen on Hawai'i val, window fusion with phrase gap 0.05 s:
+
+| Set | IoU | Labels without YOLO (0.42) | YOLO11s chain's labels (0.36) | Difference (95% interval) |
+| :--- | :---: | :---: | :---: | :---: |
+| Hawai'i val | 0.25 | 0.700 | 0.693 | +0.007 (−0.002 to +0.015) |
+| | 0.5 | 0.596 | 0.568 | +0.028 (+0.018 to +0.039) |
+| | 0.75 | 0.345 | 0.252 | +0.093 (+0.080 to +0.106) |
+| Powdermill | 0.25 | 0.641 | 0.630 | +0.011 (+0.005 to +0.018) |
+| | 0.5 | 0.424 | 0.418 | +0.006 (−0.004 to +0.017) |
+| | 0.75 | 0.143 | 0.142 | +0.001 (−0.006 to +0.008) |
+| Western-US val | 0.25 | 0.518 | 0.528 | −0.009 (−0.022 to +0.004) |
+| | 0.5 | 0.203 | 0.212 | −0.009 (−0.022 to +0.004) |
+| Colombia and Costa Rica | 0.25 | 0.151 | 0.165 | −0.014 (−0.024 to −0.004) |
+| | 0.5 | 0.062 | 0.068 | −0.006 (−0.011 to −0.001) |
+
+Hawai'i val chose each model's threshold and checkpoint, so it is not an unseen set; its human labels are the tightest of all, and there the labels without YOLO give much tighter boxes (IoU 0.75). On the unseen sites they win on Powdermill and lose on Colombia and Costa Rica, whose labels are long phrases that the model cuts into shorter boxes ([Just-Bird](just-bird.md#performance-on-unseen-sites)).
+
+In BirdBox-Train #62, two seeds of each were compared on two further test sets as well, WABAD (soundscapes from many countries) and ENA_Forest (eastern North American forests): at IoU 0.5 the labels without YOLO are level on WABAD (+0.004 on average) and cost 0.014 on ENA_Forest, where the model draws more boxes for about the same number of correct ones.
+
+---
+
 ## References
 
 <a id="ref-ayers"></a>
 **[2]** Ayers, J., Perry, S., Prestrelski, S., et al. (2024). "A deep learning approach to the automated segmentation of bird vocalizations from weakly labeled crowd-sourced audio." NeurIPS 2024 Workshop on Tackling Climate Change with Machine Learning.
 
 <a id="ref-liu"></a>
-**[19]** Liu, Y.-C., Ma, C.-Y., He, Z., Kuo, C.-W., Chen, K., Zhang, P., Wu, B., Kira, Z., & Vajda, P. (2021). "Unbiased teacher for semi-supervised object detection." International Conference on Learning Representations (ICLR).
+**[17]** Liu, Y.-C., Ma, C.-Y., He, Z., Kuo, C.-W., Chen, K., Zhang, P., Wu, B., Kira, Z., & Vajda, P. (2021). "Unbiased teacher for semi-supervised object detection." International Conference on Learning Representations (ICLR).
 
 <a id="ref-sohn"></a>
-**[29]** Sohn, K., Zhang, Z., Li, C.-L., Zhang, H., Lee, C.-Y., & Pfister, T. (2020). "A simple semi-supervised learning framework for object detection." arXiv preprint arXiv:2005.04757.
+**[28]** Sohn, K., Zhang, Z., Li, C.-L., Zhang, H., Lee, C.-Y., & Pfister, T. (2020). "A simple semi-supervised learning framework for object detection." arXiv preprint arXiv:2005.04757.
 
 <a id="ref-song"></a>
-**[31]** Song, H., Kim, M., Park, D., Shin, Y., & Lee, J.-G. (2023). "Learning from noisy labels with deep neural networks: A survey." *IEEE Transactions on Neural Networks and Learning Systems*, 34(11):8135–8153.
+**[30]** Song, H., Kim, M., Park, D., Shin, Y., & Lee, J.-G. (2023). "Learning from noisy labels with deep neural networks: A survey." *IEEE Transactions on Neural Networks and Learning Systems*, 34(11):8135–8153.

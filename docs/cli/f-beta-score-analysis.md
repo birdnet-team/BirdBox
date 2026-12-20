@@ -57,7 +57,7 @@ The synopsis uses `--single-cls` for Just-Bird. Drop it for a model with species
 
 ### Choosing Beta
 
-The beta parameter (`--beta`) weights recall relative to precision in the F-beta formula [[25]](#ref-powers), [[27]](#ref-vanrijsbergen):
+The beta parameter (`--beta`) weights recall relative to precision in the F-beta formula [[24]](#ref-powers), [[26]](#ref-vanrijsbergen):
 
 $$
 F_\beta = \frac{(1 + \beta^2) \cdot \text{precision} \cdot \text{recall}}{\beta^2 \cdot \text{precision} + \text{recall}}
@@ -93,11 +93,11 @@ $$
 
 ### Detection Matching
 
-`--iou-threshold` controls how strictly a detection must overlap a ground truth label to count as a True Positive. Each detection and each label counts as one event, as in the event-based metrics for sound event detection [[24]](#ref-mesaros). The same value used here should be used later in `confusion_matrix_analysis.py` for a consistent evaluation.
+`--iou-threshold` controls how strictly a detection must overlap a ground truth label to count as a True Positive. Each detection and each label counts as one event, as in the event-based metrics for sound event detection [[22]](#ref-mesaros). The same value used here should be used later in `confusion_matrix_analysis.py` for a consistent evaluation.
 
 ### Optimal Matching
 
-By default, the Hungarian algorithm [[15]](#ref-kuhn) is used to find the globally optimal assignment of detections to labels at each threshold. This is order-independent and reproducible. The `--no-optimal-matching` flag switches to greedy matching (first-come, first-served), which is faster for very large datasets but produces order-dependent, suboptimal results.
+By default, the Hungarian algorithm [[14]](#ref-kuhn) is used to find the globally optimal assignment of detections to labels at each threshold. This is order-independent and reproducible. The `--no-optimal-matching` flag switches to greedy matching (first-come, first-served), which is faster for very large datasets but produces order-dependent, suboptimal results.
 
 !!! warning "Not Recommended"
     Only use `--no-optimal-matching` if runtime is critical and you understand the trade-offs. For final published metrics, always use the default optimal matching.
@@ -262,7 +262,7 @@ This script sits at **Step 2** of the standard evaluation pipeline:
 ```
 Step 1  detect_birds.py --conf 0.001 --no-merge    ->  raw_detections.json
 Step 2  f_beta_score_analysis.py                   ->  f_beta_score_analysis/optimal_thresholds.csv
-Step 3  filter_and_merge_detections.py --conf 0.45 ->  simplified.csv
+Step 3  filter_and_merge_detections.py --conf 0.42 ->  simplified.csv
 Step 4  confusion_matrix_analysis.py               ->  confusion_matrix_analysis/
 ```
 
@@ -277,13 +277,13 @@ After running this script:
 ## References
 
 <a id="ref-kuhn"></a>
-**[15]** Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." *Naval Research Logistics Quarterly*, 2(1–2):83–97.
+**[14]** Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." *Naval Research Logistics Quarterly*, 2(1–2):83–97.
 
 <a id="ref-mesaros"></a>
-**[24]** Mesaros, A., Heittola, T., & Virtanen, T. (2016). "Metrics for polyphonic sound event detection." *Applied Sciences*, 6(6):162.
+**[22]** Mesaros, A., Heittola, T., & Virtanen, T. (2016). "Metrics for polyphonic sound event detection." *Applied Sciences*, 6(6):162.
 
 <a id="ref-powers"></a>
-**[25]** Powers, D. M. (2020). "Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation." arXiv preprint arXiv:2010.16061.
+**[24]** Powers, D. M. (2020). "Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation." arXiv preprint arXiv:2010.16061.
 
 <a id="ref-vanrijsbergen"></a>
-**[27]** van Rijsbergen, C. J. (1979). *Information Retrieval* (2nd ed.). Butterworths, London.
+**[26]** van Rijsbergen, C. J. (1979). *Information Retrieval* (2nd ed.). Butterworths, London.

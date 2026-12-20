@@ -13,27 +13,30 @@ What each format is and what fp16 and int8 mean for these models: [Model Types](
 The table below is produced automatically by running `python tests/model_format_parity.py` from the repository root. The PyTorch model is the baseline. Every other format runs inference on the same recordings and its boxes after window fusion are matched against the baseline box by box. All formats use the same confidence threshold. It need not be the model's default, because the test compares the formats with each other, not with labels.
 
 !!! note "Last run"
-    Generated on 2026-12-17 17:18. Audio: 13 recordings, 36 minutes (see [Test recordings](#test-recordings)), species mapping: `Just-Bird`, confidence threshold: `0.36` (the model's default), baseline: `Just-Bird-N_fp32.pt` (1702 detections).
+    Generated on 2026-12-20 16:23. Audio: 13 recordings, 36 minutes (see [Test recordings](#test-recordings)), species mapping: `Just-Bird`, confidence threshold: `0.42` (the model's default), baseline: `Just-Bird-N_fp32.pt` (1740 detections).
+
+!!! info "Not released"
+    `Just-Bird-N_int8.tflite` passes this test but is not released: on Powdermill it changed F1 at IoU 0.5 by more than 0.003 against the `.pt` file ([Accuracy of Each File](just-bird-model-types.md#accuracy-of-each-file)).
 
 ### At a glance
 
 | Model | Format | Size | Detections | Verdict |
 | :--- | :--- | ---: | ---: | :---: |
-| `Just-Bird-N_fp32.pt` | `.pt` | 14.8 MiB | 1702 | _baseline_ |
-| `Just-Bird-N_fp16.onnx` | `.onnx` | 7.5 MiB | 1702 | :material-check-circle: PASS |
-| `Just-Bird-N_fp16.tflite` | `.tflite` | 8.2 MiB | 1707 | :material-check-circle: PASS |
-| `Just-Bird-N_int8.tflite` | `.tflite` | 4.9 MiB | 1685 | :material-check-circle: PASS |
-| `Just-Bird-N_standalone_fp16.onnx` | `.onnx` | 9.2 MiB | 1702 | :material-check-circle: PASS |
+| `Just-Bird-N_fp32.pt` | `.pt` | 14.8 MiB | 1740 | _baseline_ |
+| `Just-Bird-N_fp16.onnx` | `.onnx` | 7.5 MiB | 1742 | :material-check-circle: PASS |
+| `Just-Bird-N_fp16.tflite` | `.tflite` | 8.2 MiB | 1743 | :material-check-circle: PASS |
+| `Just-Bird-N_int8.tflite` | `.tflite` | 4.9 MiB | 1764 | :material-check-circle: PASS |
+| `Just-Bird-N_standalone_fp16.onnx` | `.onnx` | 9.1 MiB | 1741 | :material-check-circle: PASS |
 
 ### Detection matching
 
 | Model | Matched | Missed | Extra | Match Rate | Mean IoU |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | `Just-Bird-N_fp32.pt` | — | — | — | _baseline_ | — |
-| `Just-Bird-N_fp16.onnx` | 1697 | 5 | 5 | 99.7% | 0.997 |
-| `Just-Bird-N_fp16.tflite` | 1702 | 0 | 5 | 100.0% | 0.998 |
-| `Just-Bird-N_int8.tflite` | 1621 | 81 | 64 | 95.2% | 0.967 |
-| `Just-Bird-N_standalone_fp16.onnx` | 1697 | 5 | 5 | 99.7% | 0.997 |
+| `Just-Bird-N_fp16.onnx` | 1732 | 8 | 10 | 99.5% | 0.998 |
+| `Just-Bird-N_fp16.tflite` | 1737 | 3 | 6 | 99.8% | 0.998 |
+| `Just-Bird-N_int8.tflite` | 1665 | 75 | 99 | 95.7% | 0.965 |
+| `Just-Bird-N_standalone_fp16.onnx` | 1732 | 8 | 9 | 99.5% | 0.998 |
 
 ### Match rate per recording
 
@@ -43,65 +46,65 @@ Share of the baseline detections in each recording that the other formats reprod
 
 | Recording | Length | Baseline | `fp16.onnx` | `fp16.tflite` |
 | :--- | ---: | ---: | ---: | ---: |
-| `test.wav` | 5:00 | 121 | 98% | 100% |
+| `test.wav` | 5:00 | 133 | 100% | 100% |
 | `XC1010642_Rwanda.mp3` | 4:56 | 207 | 100% | 100% |
-| `XC1073923_Ethiopia.wav` | 2:16 | 120 | 100% | 100% |
-| `XC1170114_South-Africa.wav` | 4:19 | 276 | 100% | 100% |
-| `XC1174845_France.mp3` | 2:00 | 77 | 100% | 100% |
-| `XC1180150_Estonia.wav` | 3:21 | 234 | 99% | 100% |
-| `XC1181792_Spain.mp3` | 4:39 | 244 | 100% | 100% |
-| `XC1184153_Spain.wav` | 1:03 | 17 | 100% | 100% |
-| `XC1184684_Austria.wav` | 3:20 | 157 | 100% | 100% |
-| `XC1185879_Sweden.wav` | 1:29 | 86 | 100% | 100% |
-| `XC692092_Kenya.mp3` | 1:02 | 51 | 100% | 100% |
-| `XC782384_Sierra-Leone.wav` | 1:07 | 51 | 98% | 100% |
-| `XC889825_Zimbabwe.wav` | 1:46 | 61 | 100% | 100% |
+| `XC1073923_Ethiopia.wav` | 2:16 | 127 | 100% | 100% |
+| `XC1170114_South-Africa.wav` | 4:19 | 245 | 100% | 100% |
+| `XC1174845_France.mp3` | 2:00 | 85 | 100% | 100% |
+| `XC1180150_Estonia.wav` | 3:21 | 193 | 99% | 99% |
+| `XC1181792_Spain.mp3` | 4:39 | 346 | 100% | 100% |
+| `XC1184153_Spain.wav` | 1:03 | 18 | 100% | 100% |
+| `XC1184684_Austria.wav` | 3:20 | 181 | 99% | 99% |
+| `XC1185879_Sweden.wav` | 1:29 | 61 | 100% | 100% |
+| `XC692092_Kenya.mp3` | 1:02 | 39 | 97% | 100% |
+| `XC782384_Sierra-Leone.wav` | 1:07 | 40 | 100% | 100% |
+| `XC889825_Zimbabwe.wav` | 1:46 | 65 | 98% | 98% |
 
 **int8**
 
 | Recording | Length | Baseline | `int8.tflite` |
 | :--- | ---: | ---: | ---: |
-| `test.wav` | 5:00 | 121 | 96% |
-| `XC1010642_Rwanda.mp3` | 4:56 | 207 | 97% |
-| `XC1073923_Ethiopia.wav` | 2:16 | 120 | 96% |
-| `XC1170114_South-Africa.wav` | 4:19 | 276 | 96% |
-| `XC1174845_France.mp3` | 2:00 | 77 | 94% |
-| `XC1180150_Estonia.wav` | 3:21 | 234 | 93% |
-| `XC1181792_Spain.mp3` | 4:39 | 244 | 95% |
-| `XC1184153_Spain.wav` | 1:03 | 17 | 94% |
-| `XC1184684_Austria.wav` | 3:20 | 157 | 97% |
-| `XC1185879_Sweden.wav` | 1:29 | 86 | 99% |
-| `XC692092_Kenya.mp3` | 1:02 | 51 | 92% |
-| `XC782384_Sierra-Leone.wav` | 1:07 | 51 | 90% |
-| `XC889825_Zimbabwe.wav` | 1:46 | 61 | 95% |
+| `test.wav` | 5:00 | 133 | 95% |
+| `XC1010642_Rwanda.mp3` | 4:56 | 207 | 94% |
+| `XC1073923_Ethiopia.wav` | 2:16 | 127 | 99% |
+| `XC1170114_South-Africa.wav` | 4:19 | 245 | 96% |
+| `XC1174845_France.mp3` | 2:00 | 85 | 93% |
+| `XC1180150_Estonia.wav` | 3:21 | 193 | 93% |
+| `XC1181792_Spain.mp3` | 4:39 | 346 | 95% |
+| `XC1184153_Spain.wav` | 1:03 | 18 | 94% |
+| `XC1184684_Austria.wav` | 3:20 | 181 | 98% |
+| `XC1185879_Sweden.wav` | 1:29 | 61 | 100% |
+| `XC692092_Kenya.mp3` | 1:02 | 39 | 97% |
+| `XC782384_Sierra-Leone.wav` | 1:07 | 40 | 95% |
+| `XC889825_Zimbabwe.wav` | 1:46 | 65 | 98% |
 
 **standalone fp16**
 
 | Recording | Length | Baseline | `standalone_fp16.onnx` |
 | :--- | ---: | ---: | ---: |
-| `test.wav` | 5:00 | 121 | 98% |
+| `test.wav` | 5:00 | 133 | 100% |
 | `XC1010642_Rwanda.mp3` | 4:56 | 207 | 100% |
-| `XC1073923_Ethiopia.wav` | 2:16 | 120 | 100% |
-| `XC1170114_South-Africa.wav` | 4:19 | 276 | 100% |
-| `XC1174845_France.mp3` | 2:00 | 77 | 100% |
-| `XC1180150_Estonia.wav` | 3:21 | 234 | 99% |
-| `XC1181792_Spain.mp3` | 4:39 | 244 | 100% |
-| `XC1184153_Spain.wav` | 1:03 | 17 | 100% |
-| `XC1184684_Austria.wav` | 3:20 | 157 | 100% |
-| `XC1185879_Sweden.wav` | 1:29 | 86 | 100% |
-| `XC692092_Kenya.mp3` | 1:02 | 51 | 100% |
-| `XC782384_Sierra-Leone.wav` | 1:07 | 51 | 98% |
-| `XC889825_Zimbabwe.wav` | 1:46 | 61 | 100% |
+| `XC1073923_Ethiopia.wav` | 2:16 | 127 | 100% |
+| `XC1170114_South-Africa.wav` | 4:19 | 245 | 100% |
+| `XC1174845_France.mp3` | 2:00 | 85 | 100% |
+| `XC1180150_Estonia.wav` | 3:21 | 193 | 99% |
+| `XC1181792_Spain.mp3` | 4:39 | 346 | 100% |
+| `XC1184153_Spain.wav` | 1:03 | 18 | 100% |
+| `XC1184684_Austria.wav` | 3:20 | 181 | 99% |
+| `XC1185879_Sweden.wav` | 1:29 | 61 | 100% |
+| `XC692092_Kenya.mp3` | 1:02 | 39 | 97% |
+| `XC782384_Sierra-Leone.wav` | 1:07 | 40 | 100% |
+| `XC889825_Zimbabwe.wav` | 1:46 | 65 | 98% |
 
 ### Confidence and timing
 
 | Model | Mean Conf Δ | Max Conf Δ | Load (s) | Detect (s) |
 | :--- | ---: | ---: | ---: | ---: |
-| `Just-Bird-N_fp32.pt` | — | — | 2.1 | 732.1 |
-| `Just-Bird-N_fp16.onnx` | 0.0012 | 0.1220 | 2.8 | 69.9 |
-| `Just-Bird-N_fp16.tflite` | 0.0007 | 0.0621 | 1.9 | 548.6 |
-| `Just-Bird-N_int8.tflite` | 0.0129 | 0.1219 | 3.6 | 483.4 |
-| `Just-Bird-N_standalone_fp16.onnx` | 0.0012 | 0.1221 | 4.9 | 47.5 |
+| `Just-Bird-N_fp32.pt` | — | — | 1.0 | 57.8 |
+| `Just-Bird-N_fp16.onnx` | 0.0010 | 0.1134 | 1.3 | 47.1 |
+| `Just-Bird-N_fp16.tflite` | 0.0005 | 0.0930 | 0.8 | 366.9 |
+| `Just-Bird-N_int8.tflite` | 0.0151 | 0.1469 | 0.8 | 311.0 |
+| `Just-Bird-N_standalone_fp16.onnx` | 0.0009 | 0.1134 | 2.1 | 28.9 |
 
 ### Verdict criteria
 
@@ -160,9 +163,9 @@ The xeno-canto soundscapes are not part of the repository. Fetch them with `pyth
 
 | Species | Baseline | This model |
 | :--- | ---: | ---: |
-| `bird` | 1702 | 1702 |
+| `bird` | 1740 | 1740 |
 
-File size: 14.8 MiB. Load time: 2.1 s. Detection time: 732.1 s.
+File size: 14.8 MiB. Load time: 1.0 s. Detection time: 57.8 s.
 
 ---
 
@@ -170,12 +173,12 @@ File size: 14.8 MiB. Load time: 2.1 s. Detection time: 732.1 s.
 
 | Species | Baseline | This model |
 | :--- | ---: | ---: |
-| `bird` | 1702 | 1702 |
+| `bird` | 1740 | 1742 |
 
 !!! success "PASS"
-    Matched 1697 of 1702 baseline detections (99.7%), with 5 missed and 5 extra. Mean IoU: 0.997. Mean Conf Δ: 0.0012. Mean start-time shift: 0.001 s.
+    Matched 1732 of 1740 baseline detections (99.5%), with 8 missed and 10 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0010. Mean start-time shift: 0.001 s.
 
-File size: 7.5 MiB. Load time: 2.8 s. Detection time: 69.9 s.
+File size: 7.5 MiB. Load time: 1.3 s. Detection time: 47.1 s.
 
 ---
 
@@ -183,12 +186,12 @@ File size: 7.5 MiB. Load time: 2.8 s. Detection time: 69.9 s.
 
 | Species | Baseline | This model |
 | :--- | ---: | ---: |
-| `bird` | 1702 | 1707 |
+| `bird` | 1740 | 1743 |
 
 !!! success "PASS"
-    Matched 1702 of 1702 baseline detections (100.0%), with 0 missed and 5 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0007. Mean start-time shift: 0.001 s.
+    Matched 1737 of 1740 baseline detections (99.8%), with 3 missed and 6 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0005. Mean start-time shift: 0.001 s.
 
-File size: 8.2 MiB. Load time: 1.9 s. Detection time: 548.6 s.
+File size: 8.2 MiB. Load time: 0.8 s. Detection time: 366.9 s.
 
 ---
 
@@ -196,12 +199,12 @@ File size: 8.2 MiB. Load time: 1.9 s. Detection time: 548.6 s.
 
 | Species | Baseline | This model |
 | :--- | ---: | ---: |
-| `bird` | 1702 | 1685 |
+| `bird` | 1740 | 1764 |
 
 !!! success "PASS"
-    Matched 1621 of 1702 baseline detections (95.2%), with 81 missed and 64 extra. Mean IoU: 0.967. Mean Conf Δ: 0.0129. Mean start-time shift: 0.010 s.
+    Matched 1665 of 1740 baseline detections (95.7%), with 75 missed and 99 extra. Mean IoU: 0.965. Mean Conf Δ: 0.0151. Mean start-time shift: 0.015 s.
 
-File size: 4.9 MiB. Load time: 3.6 s. Detection time: 483.4 s.
+File size: 4.9 MiB. Load time: 0.8 s. Detection time: 311.0 s.
 
 ---
 
@@ -209,11 +212,11 @@ File size: 4.9 MiB. Load time: 3.6 s. Detection time: 483.4 s.
 
 | Species | Baseline | This model |
 | :--- | ---: | ---: |
-| `bird` | 1702 | 1702 |
+| `bird` | 1740 | 1741 |
 
 !!! success "PASS"
-    Matched 1697 of 1702 baseline detections (99.7%), with 5 missed and 5 extra. Mean IoU: 0.997. Mean Conf Δ: 0.0012. Mean start-time shift: 0.001 s.
+    Matched 1732 of 1740 baseline detections (99.5%), with 8 missed and 9 extra. Mean IoU: 0.998. Mean Conf Δ: 0.0009. Mean start-time shift: 0.001 s.
 
-File size: 9.2 MiB. Load time: 4.9 s. Detection time: 47.5 s.
+File size: 9.1 MiB. Load time: 2.1 s. Detection time: 28.9 s.
 
 ---

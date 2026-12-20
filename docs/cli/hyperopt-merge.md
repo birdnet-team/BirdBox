@@ -116,7 +116,7 @@ Direct call to `hyperopt_merge.py` without the shell driver:
 | `--phrase-gaps` | `FLOAT [...]` / `0.0 0.025 0.05 0.1 0.2` | No | Phrase gaps in seconds to try with window fusion. |
 | `--song-gaps` | `FLOAT [...]` / `0.0 0.1 0.2 0.5 1.0 2.0` | No | Song gaps in seconds to try with `--merge reconstruct`. Ignored with fusion. |
 | `--nms-ious` | `FLOAT [...]` / unset | No | If set, re-run detect `--no-merge` **once per NMS IoU** (the expensive path), then sweep the gap on each dump. Requires `--model` and `--audio`. Omit this to reuse one dump (Option A). |
-| `--model` | `NAME` or `PATH` / none | With `--nms-ious` | A BirdBox model (`Just-Bird-S`, `Just-Bird-N`) or a model file, as for [`detect_birds.py`](detect-birds.md). |
+| `--model` | `NAME` or `PATH` / none | With `--nms-ious` | A BirdBox model (`Just-Bird-N`) or a model file, as for [`detect_birds.py`](detect-birds.md). |
 | `--audio` | `PATH` / none | With `--nms-ious` | Audio file or directory (typically the test set `soundscape_data/` folder). |
 | `--species-mapping` | `CHOICE` / from the model | No | `Just-Bird`. Only for your own models; must match the model. See [species mapping](../data/audio-and-model.md#species-mapping). |
 | `--detect-conf` | `FLOAT` / `0.001` | No | Confidence used when re-running detect for `--nms-ious`. Keep it low so F-beta can sweep later. |
@@ -221,7 +221,7 @@ This is the default option in `run_hpo.sh`. Wall time is F-beta only (one dump, 
 === "Command"
     ```bash
     python src/evaluation/hyperopt_merge.py \
-        --model Just-Bird-S \
+        --model Just-Bird-N \
         --audio datasets/Northeastern-US_testset/soundscape_data \
         --labels datasets/Northeastern-US_testset/annotations.csv \
         --output-path results/Just-Bird/hyperopt_merge \

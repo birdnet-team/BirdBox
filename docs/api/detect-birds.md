@@ -1,6 +1,6 @@
 # Detecting Birds
 
-Detect bird calls in audio files with BirdBox's models, [Just-Bird-S and Just-Bird-N](../models-and-metrics/just-bird.md). `BirdCallDetector` processes WAV, FLAC, OGG, and MP3 files through the log-floor spectrogram pipeline. It returns time and frequency boxes with species labels and confidence scores.
+Detect bird calls in audio files with BirdBox's model, [Just-Bird-N](../models-and-metrics/just-bird.md). `BirdCallDetector` processes WAV, FLAC, OGG, and MP3 files through the log-floor spectrogram pipeline. It returns time and frequency boxes with species labels and confidence scores.
 
 ---
 
@@ -38,7 +38,7 @@ BirdCallDetector(
 
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
-| `model_path` | `str` / `None` | No | A BirdBox model, `'Just-Bird-S'` (default) or `'Just-Bird-N'`, or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release and checked, see [Model Download](../installation.md#model-download). |
+| `model_path` | `str` / `None` | No | A BirdBox model, `'Just-Bird-N'` (default), or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release and checked, see [Model Download](../installation.md#model-download). |
 | `species_mapping` | `str` / `None` | No | `'Just-Bird'`, the class list the model was trained with; it maps class IDs to eBird codes. `None` takes it from the model file. See [Species mapping](../data/audio-and-model.md#species-mapping). |
 | `conf_threshold` | `float` / `None` | No | Confidence threshold (0.0 to 1.0). Detections below this value are discarded. `None` uses the model's default (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)). Use `0.001` to keep all raw detections for evaluation. |
 | `nms_iou_threshold` | `float` / `0.7` | No | IoU threshold for Non-Maximum Suppression inside each 3-second clip. |
@@ -49,7 +49,7 @@ BirdCallDetector(
 | `merge_method` | `str` / `None` | No | `'fusion'` (window ownership + weighted box fusion) or `'reconstruct'` (song merge). `None` or `'auto'` picks `'fusion'` for Just-Bird. See [Window fusion](../how-it-works/overview.md#window-fusion). |
 | `phrase_gap` | `float` / `None` | No | Fusion only. Join same-band boxes closer than this many seconds into one phrase box. `0` keeps call-level boxes. `None` uses the model default of 0.05 s. |
 | `model_format` | `str` / `None` | No | With a model name: `'pt'` (default), `'onnx'`, `'tflite'` or `'standalone'`. |
-| `precision` | `str` / `None` | No | With a model name: `'fp32'` (`pt`), `'fp16'` (default for the others) or `'int8'` (`onnx` and `tflite`). The weights' storage; every format computes in fp32. |
+| `precision` | `str` / `None` | No | With a model name: `'fp32'` (`pt`), `'fp16'` (`onnx`, `tflite`, `standalone`); `'int8'` only for a model released in it (Just-Bird-N is not). The weights' storage; every format computes in fp32. |
 | `device` | `str` / `None` | No | `'cuda'` or `'cpu'` for the network. `None` takes the GPU if the runtime can use it. |
 
 !!! warning "Memory Usage"
@@ -166,7 +166,7 @@ Standalone version of the detector's merge, for raw detections saved with `--no-
 from birdbox.inference.detect_birds import file_ends_from_raw, merge_detections, resolve_merge_settings
 
 settings = resolve_merge_settings(raw_json["model_config"])  # fusion for Just-Bird
-filtered = [d for d in raw_json["detections"] if d["confidence"] >= 0.45]
+filtered = [d for d in raw_json["detections"] if d["confidence"] >= 0.42]
 merged = merge_detections(filtered, **settings, file_end=file_ends_from_raw(raw_json["detections"]))
 ```
 
@@ -249,7 +249,7 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
     from birdbox.inference.detect_birds import BirdCallDetector
 
     detector = BirdCallDetector(
-        model_path="Just-Bird-S",
+        model_path="Just-Bird-N",
     )  # conf_threshold: the model's default
 
     detections = detector.detect(
@@ -266,7 +266,7 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
     from birdbox.inference.detect_birds import BirdCallDetector
 
     detector = BirdCallDetector(
-        model_path="Just-Bird-S",
+        model_path="Just-Bird-N",
     )
 
     detections = detector.detect(
@@ -282,7 +282,7 @@ The examples use [Just-Bird](../models-and-metrics/just-bird.md), the recommende
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="Just-Bird-S",
+    model_path="Just-Bird-N",
     conf_threshold=0.001,
 )
 
@@ -301,7 +301,7 @@ This writes `results/raw_detections.json`. Feed it into [`FBetaScoreAnalyzer`](f
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="Just-Bird-S",
+    model_path="Just-Bird-N",
 )
 
 def on_progress(current, total, message):
@@ -324,7 +324,7 @@ with open("results/raw_detections.json") as f:
 
 raw = data["detections"]
 settings = resolve_merge_settings(data["model_config"])
-kept = [d for d in raw if d["confidence"] >= 0.45]
+kept = [d for d in raw if d["confidence"] >= 0.42]
 
 merged = merge_detections(kept, **settings, file_end=file_ends_from_raw(raw))
 print(f"{len(kept)} raw detections -> {len(merged)} merged detections")
@@ -338,7 +338,7 @@ from birdbox.inference.detect_birds import BirdCallDetector
 
 def main():
     detector = BirdCallDetector(
-        model_path="Just-Bird-S",
+        model_path="Just-Bird-N",
         num_workers=4,
     )
 
@@ -356,11 +356,11 @@ if __name__ == "__main__":  # the workers start by spawn and run this file again
 With `num_workers` greater than 1, a script needs `if __name__ == "__main__":`, see [Scripts with Worker Processes](api-type.md#scripts-with-worker-processes).
 
 !!! warning "Lossy Audio Formats"
-    MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail). Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.
+    MP3 and OGG compression can hide faint calls and high frequencies, so detection may get worse. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[20]](#ref-macphail). Use WAV or FLAC whenever possible. If you must use MP3, use a bitrate of at least 256 kbps.
 
 ---
 
 ## References
 
 <a id="ref-macphail"></a>
-**[22]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.
+**[20]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.

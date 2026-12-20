@@ -2,20 +2,9 @@
   "models": [
     {
       "file": "Just-Bird-N_fp16.onnx",
-      "label": "Just-Bird-N (recommended)",
+      "label": "Just-Bird-N",
       "merge_method": "fusion",
-      "conf": 0.36,
-      "phrase_gap": 0.05,
-      "species_mapping": "Just-Bird",
-      "names": {
-        "0": "bird"
-      }
-    },
-    {
-      "file": "Just-Bird-S_fp16.onnx",
-      "label": "Just-Bird-S (more accurate, slower)",
-      "merge_method": "fusion",
-      "conf": 0.45,
+      "conf": 0.42,
       "phrase_gap": 0.05,
       "species_mapping": "Just-Bird",
       "names": {

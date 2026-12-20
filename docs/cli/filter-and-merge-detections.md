@@ -10,19 +10,19 @@ Filter raw bird call detections by confidence and merge them, without re-running
     ```bash
     python src/evaluation/filter_and_merge_detections.py \
         --raw-detections results \
-        --conf 0.45
+        --conf 0.42
     ```
 === "Windows (PowerShell)"
     ```powershell
     python src/evaluation/filter_and_merge_detections.py `
         --raw-detections results `
-        --conf 0.45
+        --conf 0.42
     ```
 === "Windows (CMD)"
     ```cmd
     python src/evaluation/filter_and_merge_detections.py ^
         --raw-detections results ^
-        --conf 0.45
+        --conf 0.42
     ```
 
 ## Parameters
@@ -165,7 +165,7 @@ This script sits at **Step 3** of the standard evaluation pipeline:
 ```
 Step 1  detect_birds.py --conf 0.001 --no-merge    ->  raw_detections.json
 Step 2  f_beta_score_analysis.py                   ->  f_beta_score_analysis/optimal_thresholds.csv
-Step 3  filter_and_merge_detections.py --conf 0.45 ->  simplified.csv
+Step 3  filter_and_merge_detections.py --conf 0.42 ->  simplified.csv
 Step 4  confusion_matrix_analysis.py               ->  confusion_matrix_analysis/
 ```
 

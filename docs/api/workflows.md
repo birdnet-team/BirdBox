@@ -18,7 +18,7 @@ Run inference on a single file or a directory of audio files. Both examples rely
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="Just-Bird-S",
+    model_path="Just-Bird-N",
 )
 
 detections = detector.detect(
@@ -34,7 +34,7 @@ detections = detector.detect(
 from birdbox.inference.detect_birds import BirdCallDetector
 
 detector = BirdCallDetector(
-    model_path="Just-Bird-S",
+    model_path="Just-Bird-N",
 )
 
 detections = detector.detect(
@@ -66,7 +66,7 @@ from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 # Step 1: Run inference at very low confidence, keep raw detections
 detector = BirdCallDetector(
-    model_path="Just-Bird-S",
+    model_path="Just-Bird-N",
     conf_threshold=0.001,
 )
 detector.detect(
@@ -123,7 +123,7 @@ from birdbox.evaluation.filter_and_merge_detections import DetectionFilter
 from birdbox.evaluation.confusion_matrix_analysis import ConfusionMatrixAnalyzer
 
 # Configuration
-MODEL_PATH          = "Just-Bird-S"       # a model name, or the path of a model file
+MODEL_PATH          = "Just-Bird-N"       # a model name, or the path of a model file
 SPECIES_MAPPING     = "Just-Bird"
 SINGLE_CLS          = True         # True for Just-Bird (every label counts as bird)
 AUDIO_PATH          = "data/audio/"

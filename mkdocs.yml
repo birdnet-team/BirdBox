@@ -121,7 +121,6 @@ nav:
           - Label Refinement: models-and-metrics/just-bird-label-refinement.md
           - Model Types: models-and-metrics/just-bird-model-types.md
           - Just-Bird-N Format Parity: models-and-metrics/just-bird-n-format-parity.md
-          - Just-Bird-S Format Parity: models-and-metrics/just-bird-s-format-parity.md
           - Species from BirdNET: models-and-metrics/just-bird-species-from-birdnet.md
   - CLI Reference:
       - Typical Workflows: cli/workflows.md
