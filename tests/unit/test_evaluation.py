@@ -56,33 +56,31 @@ def test_matching_respects_files_and_threshold():
 def test_species_mappings():
     just_bird = config.get_species_mapping('Just-Bird')
     assert just_bird['id_to_ebird'] == {0: 'bird'}
-    labels = config.get_species_mapping('Birds-With-Labels')
-    ids = labels['id_to_ebird']
-    assert sorted(ids) == list(range(633))
-    assert ids[0] == 'unknown'
-    assert all(code in labels['ebird_to_name'] for code in ids.values())
-    assert set(labels['bird_colors']) == set(ids)
-    assert (labels['clip_length'], labels['height_width']) == (3, 256)
+    assert all(code in just_bird['ebird_to_name'] for code in just_bird['id_to_ebird'].values())
+    assert set(just_bird['bird_colors']) == set(just_bird['id_to_ebird'])
+    assert (just_bird['clip_length'], just_bird['height_width']) == (3, 256)
     # A copy: changing it leaves the configuration alone
-    labels['id_to_ebird'][0] = 'changed'
-    assert config.get_species_mapping('Birds-With-Labels')['id_to_ebird'][0] == 'unknown'
-    with pytest.raises(ValueError):
-        config.get_species_mapping('All-In-One')
+    just_bird['id_to_ebird'][0] = 'changed'
+    assert config.get_species_mapping('Just-Bird')['id_to_ebird'][0] == 'bird'
+    # Birds-With-Labels left BirdBox in 2.3.0
+    for gone in ('Birds-With-Labels', 'All-In-One'):
+        with pytest.raises(ValueError):
+            config.get_species_mapping(gone)
 
 
 @pytest.mark.parametrize('path, mapping', [
     ('models/Just-Bird_fp32.pt', 'Just-Bird'),
     ('docs/models/Just-Bird_fp16.onnx', 'Just-Bird'),
-    ('Birds-With-Labels_int8.tflite', 'Birds-With-Labels'),
-    ('/x/birds_with_labels.engine', 'Birds-With-Labels'),
+    ('Just-Bird_int8.tflite', 'Just-Bird'),
 ])
 def test_mapping_from_the_model_file_name(path, mapping):
     assert config.get_species_mapping_for_model(path) == mapping
 
 
-def test_unknown_model_file_name():
+@pytest.mark.parametrize('path', ['models/All-In-One.pt', 'models/Birds-With-Labels_fp32.pt'])
+def test_unknown_model_file_name(path):
     with pytest.raises(ValueError):
-        config.get_species_mapping_for_model('models/All-In-One.pt')
+        config.get_species_mapping_for_model(path)
 
 
 def test_annotations_read_the_unknown_class_as_unknown(tmp_path):

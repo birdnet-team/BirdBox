@@ -26,7 +26,6 @@ REM so its scores on these test sets are in-domain.
 REM Each dataset is a folder datasets\<name>\ with the audio in soundscape_data\
 REM and the labels in annotations.csv. Step 10 of BirdBox-Train's run_pipeline.sh
 REM writes a test split in this layout to dataset_conversion/chopped_testset/<name>/.
-REM set "DATASET_NAME=Birds-With-Labels_testset"
 REM set "DATASET_NAME=Western-US"
 REM set "DATASET_NAME=Hawaii_testset"
 set "DATASET_NAME=Northeastern-US_testset"
@@ -39,12 +38,10 @@ set "LABELS_CSV=datasets\%DATASET_NAME%\annotations.csv"
 
 REM #### select model #####
 set "MODEL_PATH=models\Just-Bird_fp32.pt"
-REM set "MODEL_PATH=models\Birds-With-Labels_fp32.pt"
 
 
 REM #### select the species mapping (according to dataset and model) #####
 set "SPECIES_MAPPING=Just-Bird"
-REM set "SPECIES_MAPPING=Birds-With-Labels"
 
 
 REM #### toggle single class mode (true for Just-Bird) #####
@@ -54,7 +51,6 @@ REM set "USE_SINGLE_CLS=false"
 
 REM #### select output path #####
 set "OUTPUT_PATH=results\Just-Bird"
-REM set "OUTPUT_PATH=results\Birds-With-Labels"
 
 
 REM #########################################################################
@@ -70,7 +66,7 @@ set "SINGLE_CLS_FLAG="
 if /I "%USE_SINGLE_CLS%"=="true" set "SINGLE_CLS_FLAG=--single-cls"
 
 REM Merge settings for steps 2 and 3. Empty keeps the model's defaults:
-REM window fusion with a 0.05 s phrase gap for Just-Bird and Birds-With-Labels.
+REM window fusion with a 0.05 s phrase gap for Just-Bird.
 set "MERGE_FLAGS="
 REM set "MERGE_FLAGS=--phrase-gap 0"    window fusion: one box per call
 REM set "MERGE_FLAGS=--phrase-gap 0.3"  window fusion: longer phrase boxes
@@ -110,7 +106,7 @@ if errorlevel 1 goto :fail
 
 
 REM Step 3: From raw detections, filter at the model's default confidence
-REM (0.15 for Just-Bird, 0.21 for Birds-With-Labels, add --conf to change it) and merge.
+REM (0.15 for Just-Bird, add --conf to change it) and merge.
 echo Filtering raw detections at the model's default confidence and merging for confusion matrix...
 python src\evaluation\filter_and_merge_detections.py ^
     --raw-detections "%OUTPUT_PATH%" ^
