@@ -83,3 +83,12 @@ Time for the 5-minute `tests/test.wav`, `birdbox-detect` with one worker and its
 - **`.tflite` is slow on a desktop CPU:** LiteRT runs one window at a time. It is meant for small devices where PyTorch and ONNX Runtime do not fit.
 - **On an NVIDIA GPU** the network itself is fast, and the spectrogram on the CPU sets the time for a short file. On Powdermill the `.pt` on the GPU scored F1 0.641 / 0.424 at IoU 0.25 / 0.5, as on the CPU.
 - **In the browser** (the [Demo](../demo.md), ONNX Runtime Web with one thread, measured in Node.js on the same machine), 60 s of audio take about 4.9 s with Just-Bird-N, and 4.6 s with the YOLO11s graph of BirdBox 2.2.2.
+
+**Against YOLO11s of BirdBox 2.2.2.** The same file on the same machine's CPU, each version with its own code and model files, one worker and its default threads, PyTorch 2.7.1 and ONNX Runtime 1.27.0 in both. The two versions ran alternately, and the table shows the median of 3 runs:
+
+| File | 2.3.0, Just-Bird-N | 2.2.2, YOLO11s |
+| :--- | ---: | ---: |
+| `.pt` (fp32) | 10 s | 16 s |
+| `.onnx` (fp16) | 9 s | 18 s |
+
+Just-Bird-N works through the 3-second windows 2.4 times as fast with the `.pt` file (46 windows per second, against 19) and 4 times as fast with the `.onnx` file (70, against 17). Part of the gain comes from the smaller network (3.7 million parameters, YOLO11s 9.4 million). The rest comes from BirdBox 2.3.0, which draws the network's images in memory instead of as matplotlib PNG files. In the browser the order is reversed, as above.
