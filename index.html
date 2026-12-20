@@ -2060,7 +2060,7 @@
 
   <p><strong>Deep Learning Bird Call Detection & Evaluation System</strong></p>
 
-  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20code%20%7C%20AGPL--3.0%20project-brightgreen.svg" alt="License: MIT code, AGPL-3.0 project"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20code%20%7C%20Apache--2.0%20weights-brightgreen.svg" alt="License: MIT code, Apache-2.0 model weights"></a>
   <a href="https://www.python.org/downloads/release/python-31210/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/python-3.12-blue.svg" alt="Python 3.12"></a>
 
 </div>
@@ -2111,11 +2111,7 @@ The boxes are the detections of <a href="models-and-metrics/just-bird/">Just-Bir
 <hr />
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
 <p>BirdBox's own source code is licensed under the <a href="https://github.com/birdnet-team/BirdBox/blob/main/LICENSE">MIT License</a>.</p>
-<p>BirdBox is built on <a href="https://github.com/ultralytics/ultralytics">Ultralytics YOLO11</a>, which is licensed under the <a href="https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-AGPL-3.0">AGPL-3.0</a>. Ultralytics also treats models trained or fine-tuned with it as AGPL-3.0, so the BirdBox model weights (<code>.pt</code> and every exported format) are AGPL-3.0 as well. As a result, the project as a whole is subject to the AGPL-3.0:</p>
-<ul>
-<li><strong>Using BirdBox with Ultralytics or the BirdBox models</strong> (running, redistributing, or offering it over a network) has to comply with the AGPL-3.0. If you modify it and let users interact with it over a network, you must offer them its source code.</li>
-<li><strong>Reusing BirdBox's own code</strong> on its own, in a project that uses neither Ultralytics nor the BirdBox models, is possible under the MIT terms.</li>
-</ul>
+<p>The model weights (Just-Bird-N and Just-Bird-S, in every format) are DEIM-D-FINE detectors fine-tuned by BirdNET-Team from the COCO checkpoints of <a href="https://github.com/Intellindust-AI-Lab/DEIM" rel="noopener noreferrer" target="_blank">DEIM</a>, and like those are licensed under the <a href="https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-APACHE-2.0" rel="noopener noreferrer" target="_blank">Apache License 2.0</a>. BirdBox does not depend on DEIM's code: the model files hold the whole computation.</p>
 <p>A few files are under other licenses (a function adapted from librosa, xeno-canto audio samples, AviList-derived taxonomy data). See <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">NOTICE.md</a> for the full breakdown.</p>
 
 
@@ -2176,7 +2172,7 @@ The boxes are the detections of <a href="models-and-metrics/just-bird/">Just-Bir
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2025-2026 BirdNET-Team &middot; Code: MIT &middot; Project incl. Ultralytics YOLO11 and model weights: AGPL-3.0 &middot; <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">Licensing</a>
+      Copyright &copy; 2025-2026 BirdNET-Team &middot; Code: MIT &middot; Model weights: Apache-2.0 &middot; <a href="https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md">Licensing</a>
     </div>
   
   
