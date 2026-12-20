@@ -109,6 +109,14 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+if not hasattr(torch.jit, "script"):
+    # The graph's post-processing is scripted, and the network is traced, with TorchScript (#127)
+    raise ImportError(
+        f"onnx_export.py builds the standalone graph with TorchScript, which PyTorch {torch.__version__} "
+        "no longer has (PyTorch 2.16 removed it). Use PyTorch 2.15 or older, with the model's TorchScript "
+        ".pt file (Just-Bird-N_fp32.pt of the BirdBox 2.3.0 release)."
+    )
+
 if TYPE_CHECKING:
     import onnx
 
