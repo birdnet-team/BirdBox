@@ -15,15 +15,16 @@ authoritative.
   fine-tuned by BirdNET-Team from the COCO checkpoint of
   [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), which is licensed under the
   [Apache License 2.0](LICENSE-APACHE-2.0), on labels made without YOLO. The
-  fine-tuned weights are distributed under the same license, in every format (`.pt`,
-  `.onnx`, `.tflite`, the standalone graph). Attribution, training labels and changes
+  fine-tuned weights are distributed under the same license, in every format (`.pt2`,
+  `.pt`, `.onnx`, `.tflite`, the standalone graph). Attribution, training labels and changes
   [below](#model-weights).
 - **No AGPL-3.0.** BirdBox contains no AGPL-3.0 code and does not depend on any:
   Ultralytics is no longer used, and no Ultralytics code, YOLO weights or YOLO-made
   labels are behind the shipped weights. The YOLO11 models of BirdBox 2.2.2 and
   earlier keep their AGPL-3.0 terms.
-- **No network code is shipped.** BirdBox loads the models as TorchScript, ONNX or
-  TFLite files that hold the whole computation. DEIM's code is not part of BirdBox
+- **No network code is shipped.** BirdBox loads the models as `torch.export` programs
+  (`.pt2`; TorchScript `.pt` in BirdBox 2.3.0), ONNX or TFLite files that hold the whole
+  computation. DEIM's code is not part of BirdBox
   and not needed to run the models.
 
 Earlier versions of BirdBox keep the license terms they were published with.
@@ -78,8 +79,8 @@ HGNetV2-B0 backbone initialized from PaddlePaddle's PP-HGNetV2 ImageNet-1k weigh
 
 Changes: the network was trained further on BirdBox's spectrogram images of bird
 vocalizations (one class, `bird`, 256 x 256 log-floor spectrograms), and exported in
-deploy mode with an output in the layout BirdBox decodes, as TorchScript, ONNX and
-TFLite files; the ONNX and TFLite variants store their weights as fp16 and compute in
+deploy mode with an output in the layout BirdBox decodes, as `torch.export` (`.pt2`;
+TorchScript `.pt` in BirdBox 2.3.0), ONNX and TFLite files; the ONNX and TFLite variants store their weights as fp16 and compute in
 fp32. Training code: [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train),
 `training_and_validation/dfine/`.
 

@@ -85,7 +85,7 @@ Direct call to `hyperopt_merge.py` without the shell driver:
     ```
 
 !!! warning "Checkpoint Must Be Frozen"
-    This search does not train. It only changes how existing boxes are suppressed (`--nms-iou`) and merged (the gap). Pass the same `.pt` you would use in [`detect_birds.py`](detect-birds.md).
+    This search does not train. It only changes how existing boxes are suppressed (`--nms-iou`) and merged (the gap). Pass the same model file you would use in [`detect_birds.py`](detect-birds.md).
 
 ---
 
