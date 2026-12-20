@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1177,8 +1177,6 @@
       
         
       
-        
-      
     
     
     
@@ -1443,218 +1441,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2598,13 +2384,13 @@
 <td style="text-align: left;"><code>--conf</code></td>
 <td style="text-align: left;"><code>FLOAT</code> / model default</td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">Confidence threshold for filtering (0.0 to 1.0). All raw detections with <code>confidence &lt; threshold</code> are discarded before merging. Omit to use the default for <code>model_config.species_mapping</code>: <code>0.15</code> for Just-Bird, <code>0.21</code> for Birds-With-Labels.</td>
+<td style="text-align: left;">Confidence threshold for filtering (0.0 to 1.0). All raw detections with <code>confidence &lt; threshold</code> are discarded before merging. Omit to use the default for <code>model_config.species_mapping</code>: <code>0.15</code> for Just-Bird.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--merge</code></td>
 <td style="text-align: left;"><code>CHOICE</code> / <code>auto</code></td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;"><code>fusion</code> (window ownership + weighted box fusion) or <code>reconstruct</code> (song merge with <code>--song-gap</code> and <code>--freq-iou</code>). <code>auto</code> uses <code>model_config.merge_method</code> from the JSON, which is <code>fusion</code> for both models. See <a href="../../how-it-works/overview/#window-fusion">Window fusion</a>.</td>
+<td style="text-align: left;"><code>fusion</code> (window ownership + weighted box fusion) or <code>reconstruct</code> (song merge with <code>--song-gap</code> and <code>--freq-iou</code>). <code>auto</code> uses <code>model_config.merge_method</code> from the JSON, which is <code>fusion</code> for Just-Bird. See <a href="../../how-it-works/overview/#window-fusion">Window fusion</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--phrase-gap</code></td>
@@ -2646,7 +2432,7 @@
 <p><code>detect_birds.py</code> also filters first and merges afterwards. Filtering merged boxes by their average or maximum confidence gives different and generally worse results.</p>
 </div>
 <h3 id="merge-settings">Merge Settings<a class="headerlink" href="#merge-settings" title="Permanent link">&para;</a></h3>
-<p>If you leave the merge flags unset, the script reuses the values from the JSON's <code>model_config</code> block, which <code>detect_birds.py</code> wrote. So detection and post-processing use the same merge. For both models that is window fusion with a 0.05 s phrase gap.</p>
+<p>If you leave the merge flags unset, the script reuses the values from the JSON's <code>model_config</code> block, which <code>detect_birds.py</code> wrote. So detection and post-processing use the same merge. For Just-Bird that is window fusion with a 0.05 s phrase gap.</p>
 <table>
 <thead>
 <tr>

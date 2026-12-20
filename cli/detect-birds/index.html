@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1177,8 +1177,6 @@
       
         
       
-        
-      
     
     
     
@@ -1443,218 +1441,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2827,7 +2613,7 @@
 <td style="text-align: left;"><code>--species-mapping</code></td>
 <td style="text-align: left;"><code>CHOICE</code> / none</td>
 <td style="text-align: left;"><strong>Yes</strong></td>
-<td style="text-align: left;"><code>Just-Bird</code> or <code>Birds-With-Labels</code>, the model the class IDs come from. It maps them to eBird codes and sets the default threshold. Must match the model. See <a href="../../data/audio-and-model/#species-mapping">Species mapping</a> in the Data section.</td>
+<td style="text-align: left;"><code>Just-Bird</code>, the model the class IDs come from. It maps them to eBird codes and sets the default threshold. Must match the model. See <a href="../../data/audio-and-model/#species-mapping">Species mapping</a> in the Data section.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--output-path</code></td>
@@ -2845,7 +2631,7 @@
 <td style="text-align: left;"><code>--conf</code></td>
 <td style="text-align: left;"><code>FLOAT</code> / model default</td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">Confidence threshold (0.0–1.0). Detections below this value are discarded. The default is <code>0.15</code> for Just-Bird and <code>0.21</code> for Birds-With-Labels, for direct use. For evaluation workflows, use <code>0.001</code> together with <code>--no-merge</code> to retain all raw detections.</td>
+<td style="text-align: left;">Confidence threshold (0.0–1.0). Detections below this value are discarded. The default is <code>0.15</code> for Just-Bird, for direct use. For evaluation workflows, use <code>0.001</code> together with <code>--no-merge</code> to retain all raw detections.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--nms-iou</code></td>
@@ -2857,19 +2643,13 @@
 <td style="text-align: left;"><code>--merge</code></td>
 <td style="text-align: left;"><code>CHOICE</code> / <code>auto</code></td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">How detections from the 50%-overlap windows are merged: <code>fusion</code> (window ownership + weighted box fusion, tight call-level boxes), <code>reconstruct</code> (song merge with <code>--song-gap</code> and <code>--freq-iou</code>), or <code>auto</code>, which is <code>fusion</code> for both models. See <a href="../../how-it-works/overview/#merging-the-windows">Merging the Windows</a>.</td>
+<td style="text-align: left;">How detections from the 50%-overlap windows are merged: <code>fusion</code> (window ownership + weighted box fusion, tight call-level boxes), <code>reconstruct</code> (song merge with <code>--song-gap</code> and <code>--freq-iou</code>), or <code>auto</code>, which is <code>fusion</code> for Just-Bird. See <a href="../../how-it-works/overview/#merging-the-windows">Merging the Windows</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--phrase-gap</code></td>
 <td style="text-align: left;"><code>FLOAT</code> / <code>0.05</code></td>
 <td style="text-align: left;">No</td>
 <td style="text-align: left;">Fusion only. Join boxes in the same frequency band that are closer than this many seconds into one phrase box. <code>0</code> keeps one box per call or syllable. See <a href="../../how-it-works/overview/#phrase-gap">Phrase Gap</a>.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>--label-conf</code></td>
-<td style="text-align: left;"><code>FLOAT</code> / <code>0.25</code></td>
-<td style="text-align: left;">No</td>
-<td style="text-align: left;">Birds-With-Labels only. A box is named after its top species when that species' score reaches this value, and <code>bird</code> otherwise. See <a href="../../how-it-works/overview/#species-names">Species Names</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--song-gap</code></td>
@@ -2881,7 +2661,7 @@
 <td style="text-align: left;"><code>--freq-iou</code></td>
 <td style="text-align: left;"><code>FLOAT</code> / <code>0.6</code> for Just-Bird, off otherwise</td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;"><code>reconstruct</code> merge with Just-Bird only. Minimum frequency IoU required before two <code>bird</code> detections are merged into one song. Birds-With-Labels ignores this flag and keeps the time-only merger. Pass a negative value to force the time-only merger for Just-Bird.</td>
+<td style="text-align: left;"><code>reconstruct</code> merge with Just-Bird only. Minimum frequency IoU required before two <code>bird</code> detections are merged into one song. Other species mappings ignore this flag and keep the time-only merger. Pass a negative value to force the time-only merger for Just-Bird.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--num-workers</code></td>
@@ -2920,7 +2700,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">Quick field recording scan</td>
-<td style="text-align: left;"><code>0.15</code> for Just-Bird, <code>0.21</code> for Birds-With-Labels (default)</td>
+<td style="text-align: left;"><code>0.15</code> for Just-Bird (default)</td>
 </tr>
 <tr>
 <td style="text-align: left;">High-precision output (few false positives)</td>
@@ -2947,7 +2727,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>fusion</code> (default for both models)</td>
+<td style="text-align: left;"><code>fusion</code> (default for Just-Bird)</td>
 <td style="text-align: left;">One tight box per call, or per phrase with <code>--phrase-gap</code></td>
 </tr>
 <tr>
@@ -3020,7 +2800,7 @@
 </table>
 <h3 id="frequency-iou-gate-for-just-bird">Frequency IoU Gate for Just-Bird<a class="headerlink" href="#frequency-iou-gate-for-just-bird" title="Permanent link">&para;</a></h3>
 <p>This also applies only to <code>--merge reconstruct</code>. Just-Bird predicts a single class. Two songs that overlap in time would otherwise become one box, and the frequency span would grow to cover both. When <code>--species-mapping</code> is <code>Just-Bird</code>, a detection joins an open song only if the time gap is within <code>--song-gap</code> and the frequency IoU is at least <code>--freq-iou</code> (default <code>0.6</code>). Several songs can stay open at once.</p>
-<p>Birds-With-Labels does not use this gate. Different species already stay in separate groups.</p>
+<p>Models with species classes do not use this gate. Different species already stay in separate groups.</p>
 <h3 id="nms-iou-threshold">NMS IoU Threshold<a class="headerlink" href="#nms-iou-threshold" title="Permanent link">&para;</a></h3>
 <p><code>--nms-iou</code> is applied by YOLO inside each 3-second spectrogram clip. Of two boxes that overlap by more than this IoU, it keeps only the one with the higher confidence. Duplicates from overlapping windows are handled later by the merge.</p>
 <div class="admonition info">
@@ -3054,7 +2834,7 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <p>Every run also writes <code>args.yaml</code> in the same output directory. That file records every CLI argument used for the run, including defaults, so you can compare settings such as <code>--nms-iou</code> and <code>--phrase-gap</code> across result folders.</p>
 <hr />
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
-<p>The examples use <a href="../../models-and-metrics/just-bird/">Just-Bird</a>, the recommended model. It detects bird vocalizations with a single <code>bird</code> class. For species-level output, use the Birds-With-Labels model with its species mapping, as in the verbose logging example.</p>
+<p>The examples use <a href="../../models-and-metrics/just-bird/">Just-Bird</a>, the recommended model. It detects bird vocalizations with a single <code>bird</code> class.</p>
 <h3 id="single-file">Single File<a class="headerlink" href="#single-file" title="Permanent link">&para;</a></h3>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Command</label><label for="__tabbed_2_2">Expected Output</label></div>
 <div class="tabbed-content">
@@ -3148,50 +2928,49 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>src/inference/detect_birds.py<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span>--audio<span class="w"> </span>/path/to/audio/folder<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Birds-With-Labels_fp32.pt<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Birds-With-Labels<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span>--model<span class="w"> </span>models/Just-Bird_fp32.pt<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span>--species-mapping<span class="w"> </span>Just-Bird<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span>--verbose
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Saved run arguments to: results/args.yaml
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Loaded model: models/Birds-With-Labels_fp32.pt
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Species mapping: Birds-With-Labels
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Species count: 634
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Confidence threshold: 0.21
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Loaded model: models/Just-Bird_fp32.pt
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Species mapping: Just-Bird
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Species count: 1
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>Confidence threshold: 0.15
 <a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>NMS IoU threshold: 0.7
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Bird class 633: boxes from the bird score, named by species (species score &gt;= 0.25, else "bird")
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Merge method: fusion
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Phrase gap: 0.05s
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Found 8 audio files in directory: /path/to/audio/folder
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>Processing 8 audio files...
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>============================================================
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>Processing file 1/8: dawn_chorus.wav
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>============================================================
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>Loading audio: /path/to/audio/folder/dawn_chorus.wav
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>Duration: 300.00 seconds
-<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>Sample rate: 32000 Hz
-<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Computing log-floor spectrograms (rolling 60 s floor)...
-<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>Audio is 300.00s. Padding 1.50s of silence so the final 3s clip is complete.
-<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>Planning to extract 200 clips from 301.5s audio
-<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>Successfully extracted 200 clips
-<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>Running detection on 200 clips...
-<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>Detecting: 100%|██████████| 200/200 [00:12&lt;00:00]
-<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>Found 490 raw detections
-<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>Merging detections (fusion)...
-<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>Final count: 130 merged detections
-<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>Found 130 detections in this file
-<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>...
-<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>TOTAL DETECTIONS ACROSS ALL FILES: 1040
-<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>...
-<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>DETECTION SUMMARY
-<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>...
-<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>hawama: 92 merged detections
-<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>    6.94s -   8.18s ( 1.25s duration,  1 raw boxes merged, avg conf: 0.735, max conf: 0.735)
-<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>   20.84s -  20.98s ( 0.14s duration,  3 raw boxes merged, avg conf: 0.301, max conf: 0.301)
-<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>  ... and 90 more
-<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a>  Stats: avg duration 0.58s, avg raw boxes merged 1.2
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>Merge method: fusion
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>Phrase gap: 0.05s
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>Found 8 audio files in directory: /path/to/audio/folder
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>Processing 8 audio files...
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>============================================================
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>Processing file 1/8: dawn_chorus.wav
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>============================================================
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>Loading audio: /path/to/audio/folder/dawn_chorus.wav
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>Duration: 300.00 seconds
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>Sample rate: 32000 Hz
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>Computing log-floor spectrograms (rolling 60 s floor)...
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>Audio is 300.00s. Padding 1.50s of silence so the final 3s clip is complete.
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>Planning to extract 200 clips from 301.5s audio
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>Successfully extracted 200 clips
+<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>Running detection on 200 clips...
+<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>Detecting: 100%|██████████| 200/200 [00:12&lt;00:00]
+<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>Found 490 raw detections
+<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>Merging detections (fusion)...
+<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>Final count: 130 merged detections
+<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>Found 130 detections in this file
+<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>...
+<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>TOTAL DETECTIONS ACROSS ALL FILES: 1040
+<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>...
+<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a>DETECTION SUMMARY
+<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a>...
+<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a>bird: 130 merged detections
+<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a>    6.94s -   8.18s ( 1.25s duration,  1 raw boxes merged, avg conf: 0.735, max conf: 0.735)
+<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a>   20.84s -  20.98s ( 0.14s duration,  3 raw boxes merged, avg conf: 0.301, max conf: 0.301)
+<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a>  ... and 128 more
+<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a>  Stats: avg duration 0.58s, avg raw boxes merged 1.2
 </code></pre></div>
 </div>
 </div>

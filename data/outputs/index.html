@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1446,8 +1446,6 @@
       
         
       
-        
-      
     
     
     
@@ -1712,218 +1710,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2773,24 +2559,22 @@
 <p><strong>Filename:</strong> <code>with_algorithm_metadata.json</code> or <code>raw_detections.json</code> depending on <code>--no-merge</code> parameter.</p>
 <p>Holds the detections with all their fields and the settings of the run in <code>model_config</code>.</p>
 <h3 id="top-level-structure">Top-level structure<a class="headerlink" href="#top-level-structure" title="Permanent link">&para;</a></h3>
-<p>A Birds-With-Labels run with the default settings writes:</p>
+<p>A Just-Bird run with the default settings writes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"audio_file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/path/to/recording.wav"</span><span class="p">,</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"model_config"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"models/Birds-With-Labels_fp32.pt"</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"confidence_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.21</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"models/Just-Bird_fp32.pt"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"confidence_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.15</span><span class="p">,</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"nms_iou_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.7</span><span class="p">,</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"song_gap_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"species_mapping"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Birds-With-Labels"</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"species_mapping"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Just-Bird"</span><span class="p">,</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">"merge_method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fusion"</span><span class="p">,</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">"floor_window_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mf">60.0</span><span class="p">,</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">"phrase_gap"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="nt">"bird_class_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">633</span><span class="p">,</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nt">"label_conf"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="nt">"detection_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">130</span><span class="p">,</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">  </span><span class="nt">"detections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* see field tables below */</span><span class="w"> </span><span class="p">]</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">"phrase_gap"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">"detection_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">130</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="nt">"detections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* see field tables below */</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">}</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2836,26 +2620,21 @@
 <td style="text-align: left;"><code>freq_iou_threshold</code></td>
 <td style="text-align: left;">Just-Bird only. <code>--freq-iou</code>, used by <code>--merge reconstruct</code>.</td>
 </tr>
-<tr>
-<td style="text-align: left;"><code>bird_class_id</code>, <code>label_conf</code></td>
-<td style="text-align: left;">Birds-With-Labels only. Index of the <code>bird</code> class and <code>--label-conf</code> (see <a href="../../how-it-works/overview/#species-names">Species Names</a>).</td>
-</tr>
 </tbody>
 </table>
 <p>In batch mode, <code>audio_file</code> is replaced by <code>"audio_files": [...]</code> and <code>"file_count": N</code>. After <a href="../../cli/filter-and-merge-detections/"><code>filter_and_merge_detections</code></a>, <code>model_config</code> stays as in the raw file and a <code>filtering_config</code> block holds the settings of the filter step:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"filtering_config"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"confidence_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.21</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"confidence_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.15</span><span class="p">,</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"song_gap_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nt">"merge_method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fusion"</span><span class="p">,</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"freq_iou_threshold"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"phrase_gap"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"label_conf"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">"detection_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">260</span><span class="p">,</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="nt">"original_detection_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">14324</span><span class="p">,</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="nt">"detections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* merged detections */</span><span class="w"> </span><span class="p">]</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">"freq_iou_threshold"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.6</span><span class="p">,</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"phrase_gap"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">"detection_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">260</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">"original_detection_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">14324</span><span class="p">,</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="nt">"detections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* merged detections */</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="raw-detection-objects">Raw detection objects<a class="headerlink" href="#raw-detection-objects" title="Permanent link">&para;</a></h3>
 <p>Produced by inference when <code>--no-merge</code> is set. Each object is one box of one 3 s window:</p>
@@ -2984,33 +2763,7 @@
 </tbody>
 </table>
 <p>Window fusion averages overlapping boxes weighted by confidence, so its bounds are fractional. The phrase join and the song merge take the outer bounds of the joined boxes.</p>
-<p>Birds-With-Labels boxes carry three more fields, raw and merged (see <a href="../../how-it-works/overview/#species-names">Species Names</a>). Their <code>species</code> is <code>bird</code> when no species reaches the label threshold, and their confidence is the bird score. The <code>species</code> value can also be <code>unknown</code>, the class for calls of unknown species. Both names carry over to every other format. Annotation files and other tools may write <code>unknown</code> as <code>????</code>. The evaluation tools read <code>????</code> as <code>unknown</code>.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Field</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>species_confidence</code></td>
-<td style="text-align: left;">float</td>
-<td style="text-align: left;">Score of the top species</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>alternatives</code></td>
-<td style="text-align: left;">list</td>
-<td style="text-align: left;">The top three species, best first, each with <code>species</code>, <code>species_id</code> and <code>confidence</code></td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>bird_id</code></td>
-<td style="text-align: left;">int</td>
-<td style="text-align: left;">Class index of <code>bird</code> (633)</td>
-</tr>
-</tbody>
-</table>
+<p>Just-Bird boxes have the <code>species</code> value <code>bird</code>, in every format. Annotation files and other tools may write a call of unknown species as <code>????</code>. The evaluation tools read <code>????</code> as <code>unknown</code>.</p>
 <div class="admonition info">
 <p class="admonition-title">Raw vs merged in evaluation</p>
 <p><a href="../../cli/f-beta-score-analysis/"><code>f_beta_score_analysis.py</code></a> reads <strong>raw</strong> JSON and re-applies filter-then-merge per confidence threshold. <a href="../../cli/confusion-matrix-analysis/"><code>confusion_matrix_analysis.py</code></a> expects <strong>merged</strong> intervals in simplified CSV, not this JSON.</p>
@@ -3183,7 +2936,7 @@
 <li><code>ebird_to_name</code> from the active species mapping (scientific part before <code>_</code>)</li>
 <li>raw eBird code string</li>
 </ol>
-<p>18 Birds-With-Labels codes have no AviList entry and take the scientific name from the species mapping. Split/merge caveats and how the mapping file is generated are documented in <code>taxonomies/README.md</code> in the repository.</p>
+<p>Species codes without an AviList entry take the scientific name from the species mapping. Split/merge caveats and how the mapping file is generated are documented in <code>taxonomies/README.md</code> in the repository.</p>
 <p>Filter-and-merge export reads <code>model_config.species_mapping</code> from the input JSON when present.</p>
 <hr />
 <h2 id="4-raven-selection-table">4. raven-selection-table<a class="headerlink" href="#4-raven-selection-table" title="Permanent link">&para;</a></h2>

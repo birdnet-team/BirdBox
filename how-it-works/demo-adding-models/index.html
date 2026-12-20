@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1200,8 +1200,6 @@
       
         
       
-        
-      
     
     
     
@@ -1466,218 +1464,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2227,7 +2013,7 @@
 
 
 <h1 id="adding-models-to-the-demo">Adding Models to the Demo<a class="headerlink" href="#adding-models-to-the-demo" title="Permanent link">&para;</a></h1>
-<p>The model menu lists the models in <code>docs/models/manifest.json</code>. The first one is the default. The <a href="../demo-detection/#instant-sliders">instant sliders</a> need the graph's per-window boxes (<code>raw_all</code>) and a JavaScript port of its merge: <code>docs/javascripts/demo/fusion.js</code> for window fusion (<code>fusion</code>, the export's default for both models) and <code>docs/javascripts/demo/songs.js</code> for song reconstruction (<code>reconstruct</code>, for a model exported with <code>--merge reconstruct</code>). The Just-Bird frequency gate (<code>--merge reconstruct</code> with Just-Bird) has no port. The demo skips such entries.</p>
+<p>The model menu lists the models in <code>docs/models/manifest.json</code>. The first one is the default. The <a href="../demo-detection/#instant-sliders">instant sliders</a> need the graph's per-window boxes (<code>raw_all</code>) and a JavaScript port of its merge: <code>docs/javascripts/demo/fusion.js</code> for window fusion (<code>fusion</code>, the export's default for Just-Bird) and <code>docs/javascripts/demo/songs.js</code> for song reconstruction (<code>reconstruct</code>, for a model exported with <code>--merge reconstruct</code>). The Just-Bird frequency gate (<code>--merge reconstruct</code> with Just-Bird) has no port. The demo skips such entries.</p>
 <ol>
 <li>
 <p>Export the model.</p>
@@ -2253,8 +2039,8 @@
 </div>
 </div>
 </div>
-<p>For another model, add <code>--pt-model</code>, for example <code>--pt-model models/Birds-With-Labels_fp32.pt --output-path docs/models/Birds-With-Labels_fp16.onnx</code>.</p>
-<p><code>--precision fp16</code> stores the network weights in fp16, which halves the file (20 MB instead of 38 MB for Just-Bird, 51 MB instead of about 100 MB for Birds-With-Labels). Feature extraction and merging stay in fp32. On 13 test recordings (<code>tests/onnx_graph_parity.py</code>), the fp16 graphs reproduced the boxes of <code>detect_birds.py</code> with the <code>.pt</code> model: 99.7% for Just-Bird and, with the same species, 99.1% for Birds-With-Labels (mean IoU 0.997 for both). The export prints the merge it baked in (<code>Merge (baked in)</code>, set with <code>--merge</code>) and the suggested defaults (<code>Default conf</code> and <code>Default song_gap</code>, set with <code>--conf</code> and <code>--song-gap</code>). It also stores them in the ONNX metadata. With window fusion, <code>Default song_gap</code> is the phrase gap.</p>
+<p>For another model, add <code>--pt-model</code>, for example <code>--pt-model models/My-Model_fp32.pt --output-path docs/models/My-Model_fp16.onnx</code>.</p>
+<p><code>--precision fp16</code> stores the network weights in fp16, which halves the file (20 MB instead of 38 MB for Just-Bird). Feature extraction and merging stay in fp32. On 13 test recordings (<code>tests/onnx_graph_parity.py</code>), the fp16 graph reproduced 99.7% of the boxes of <code>detect_birds.py</code> with the <code>.pt</code> model (mean IoU 0.997). The export prints the merge it baked in (<code>Merge (baked in)</code>, set with <code>--merge</code>) and the suggested defaults (<code>Default conf</code> and <code>Default song_gap</code>, set with <code>--conf</code> and <code>--song-gap</code>). It also stores them in the ONNX metadata. With window fusion, <code>Default song_gap</code> is the phrase gap.</p>
 </li>
 <li>
 <p>Place the <code>.onnx</code> file under <code>docs/models/</code> if the export path was elsewhere. The <a href="../../installation/#standalone-onnx-model">standalone models</a> for download are copies of these files, so upload the new file there as well.</p>
@@ -2271,21 +2057,9 @@
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">      </span><span class="nt">"phrase_gap"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">"species_mapping"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Just-Bird"</span><span class="p">,</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="nt">"names"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"0"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bird"</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">      </span><span class="nt">"file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Birds-With-Labels_fp16.onnx"</span><span class="p">,</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">      </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Birds-With-Labels_fp16.onnx"</span><span class="p">,</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">      </span><span class="nt">"merge_method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fusion"</span><span class="p">,</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">      </span><span class="nt">"conf"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.21</span><span class="p">,</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">      </span><span class="nt">"phrase_gap"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">      </span><span class="nt">"species_mapping"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Birds-With-Labels"</span><span class="p">,</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">      </span><span class="nt">"bird_class_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">633</span><span class="p">,</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">      </span><span class="nt">"label_conf"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.25</span><span class="p">,</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">      </span><span class="nt">"names"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"0"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"amabaw1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"…"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"633"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bird"</span><span class="w"> </span><span class="p">},</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">      </span><span class="nt">"common_names"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"0"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Unknown"</span><span class="p">,</span><span class="w"> </span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Amazonian Barred-Woodcreeper"</span><span class="p">,</span><span class="w"> </span><span class="nt">"…"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"633"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bird (species unsure)"</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="p">}</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="p">}</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2309,11 +2083,11 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>conf</code></td>
-<td style="text-align: left;">Where the confidence slider starts: usually the printed <code>Default conf</code> (0.15 for Just-Bird, 0.21 for Birds-With-Labels, 0.2 for other models).</td>
+<td style="text-align: left;">Where the confidence slider starts: usually the printed <code>Default conf</code> (0.15 for Just-Bird, 0.2 for other models).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>phrase_gap</code></td>
-<td style="text-align: left;"><code>fusion</code> only: where the phrase gap slider starts, the printed <code>Default song_gap</code>, which is the phrase gap here (0.05 for both models)</td>
+<td style="text-align: left;"><code>fusion</code> only: where the phrase gap slider starts, the printed <code>Default song_gap</code>, which is the phrase gap here (0.05 for Just-Bird)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>song_gap</code></td>
@@ -2322,14 +2096,6 @@
 <tr>
 <td style="text-align: left;"><code>species_mapping</code></td>
 <td style="text-align: left;">Written to <code>model_config</code> of the exported JSON</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>bird_class_id</code></td>
-<td style="text-align: left;">Species models with a <code>bird</code> class only: the index of that class, the last one (633 for Birds-With-Labels). It turns on species naming. The merge then ignores species, and each merged box is named after the best species inside it.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>label_conf</code></td>
-<td style="text-align: left;">Species models with a <code>bird</code> class only: the score the best species needs to name a box. Below it, the box is named <code>bird</code>. 0.25 if left out.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>names</code></td>

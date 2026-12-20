@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1251,8 +1251,6 @@
       
         
       
-        
-      
     
     
     
@@ -1517,218 +1515,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2380,9 +2166,9 @@
   filter --&gt; outCSV
   outCSV --&gt; cm
   labels --&gt; cm</code></pre>
-<p>The best threshold is in <code>optimal_thresholds.csv</code> of the F-beta step (see <a href="../../cli/f-beta-score-analysis/#reading-the-optimal-thresholds-file">Reading the Optimal Thresholds File</a>). Pass it to <code>filter_and_merge_detections.py</code> as <code>--conf</code>. Without <code>--conf</code>, filter and merge uses the model's default threshold, 0.15 for Just-Bird and 0.21 for Birds-With-Labels.</p>
+<p>The best threshold is in <code>optimal_thresholds.csv</code> of the F-beta step (see <a href="../../cli/f-beta-score-analysis/#reading-the-optimal-thresholds-file">Reading the Optimal Thresholds File</a>). Pass it to <code>filter_and_merge_detections.py</code> as <code>--conf</code>. Without <code>--conf</code>, filter and merge uses the model's default threshold, 0.15 for Just-Bird.</p>
 <p><code>run_pipeline.sh</code> at the repository root runs these four steps. It filters at the model's default threshold. Add <code>--conf</code> to its filter step to use the best threshold instead.</p>
-<p>Just-Bird has one <code>bird</code> class, while the labels name species. Pass <code>--single-cls</code> to both evaluation scripts so that every label counts as <code>bird</code>. In <code>run_pipeline.sh</code>, <code>USE_SINGLE_CLS=true</code> sets it. This is the script's default. Set <code>USE_SINGLE_CLS=false</code> for Birds-With-Labels.</p>
+<p>Just-Bird has one <code>bird</code> class, while the labels name species. Pass <code>--single-cls</code> to both evaluation scripts so that every label counts as <code>bird</code>. In <code>run_pipeline.sh</code>, <code>USE_SINGLE_CLS=true</code> sets it. This is the script's default. Set <code>USE_SINGLE_CLS=false</code> only for a model with species classes.</p>
 <p>Step-by-step CLI usage for each script is under <a href="../../cli/workflows/">CLI Reference</a> in the site navigation.</p>
 
 

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1177,8 +1177,6 @@
       
         
       
-        
-      
     
     
     
@@ -1443,218 +1441,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2391,7 +2177,7 @@
 <p>The examples use the pip package <code>birdbox</code>. For a repository checkout, see <a href="../api-type/#setup">Setup</a>. Scripts with <code>num_workers</code> greater than 1 need <code>if __name__ == "__main__":</code>, see <a href="../api-type/#scripts-with-worker-processes">Scripts with Worker Processes</a>.</p>
 <hr />
 <h2 id="simple-workflow-for-detection-only">Simple Workflow for Detection Only<a class="headerlink" href="#simple-workflow-for-detection-only" title="Permanent link">&para;</a></h2>
-<p>Run inference on a single file or a directory of audio files. Both examples rely on the defaults for all other parameters. The confidence threshold defaults to the model's value (0.15 for Just-Bird, 0.21 for Birds-With-Labels).</p>
+<p>Run inference on a single file or a directory of audio files. Both examples rely on the defaults for all other parameters. The confidence threshold defaults to the model's value (0.15 for Just-Bird).</p>
 <h3 id="single-file">Single File<a class="headerlink" href="#single-file" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
@@ -2410,8 +2196,8 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">birdbox.inference.detect_birds</span><span class="w"> </span><span class="kn">import</span> <span class="n">BirdCallDetector</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">detector</span> <span class="o">=</span> <span class="n">BirdCallDetector</span><span class="p">(</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">model_path</span><span class="o">=</span><span class="s2">"models/Birds-With-Labels_fp32.pt"</span><span class="p">,</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">species_mapping</span><span class="o">=</span><span class="s2">"Birds-With-Labels"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">model_path</span><span class="o">=</span><span class="s2">"models/Just-Bird_fp32.pt"</span><span class="p">,</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">species_mapping</span><span class="o">=</span><span class="s2">"Just-Bird"</span><span class="p">,</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">)</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">detections</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span>
@@ -2423,11 +2209,11 @@
 </code></pre></div>
 <div class="admonition info">
 <p class="admonition-title">Species Mapping Values</p>
-<p><code>species_mapping</code> is <code>"Just-Bird"</code> or <code>"Birds-With-Labels"</code> and must match the model. See <a href="../../data/audio-and-model/#species-mapping">Audio and Model Inputs: Species mapping</a>. <code>config.get_species_mapping_for_model(model_path)</code> infers it from the model filename.</p>
+<p><code>species_mapping</code> is <code>"Just-Bird"</code> and must match the model. See <a href="../../data/audio-and-model/#species-mapping">Audio and Model Inputs: Species mapping</a>. <code>config.get_species_mapping_for_model(model_path)</code> infers it from the model filename.</p>
 </div>
 <hr />
 <h2 id="simple-workflow-for-detection-and-evaluation">Simple Workflow for Detection and Evaluation<a class="headerlink" href="#simple-workflow-for-detection-and-evaluation" title="Permanent link">&para;</a></h2>
-<p>The following code runs inference and evaluates the results against ground truth annotations. Steps 2 to 4 build on the output of step 1. The example uses Just-Bird, so steps 2 and 4 pass <code>single_cls=True</code>. For Birds-With-Labels, change the model and mapping and drop <code>single_cls=True</code>.</p>
+<p>The following code runs inference and evaluates the results against ground truth annotations. Steps 2 to 4 build on the output of step 1. The example uses Just-Bird, so steps 2 and 4 pass <code>single_cls=True</code>, which scores every label as <code>bird</code>.</p>
 <div class="admonition info">
 <p class="admonition-title">Why run detection at low confidence?</p>
 <p><code>FBetaScoreAnalyzer</code> filters and merges the raw detections by itself at each threshold. Merged or already filtered detections would give wrong scores. Always run step 1 with <code>conf_threshold=0.001</code> and <code>no_merge=True</code>.</p>
@@ -2494,7 +2280,7 @@
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Configuration</span>
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">MODEL_PATH</span>          <span class="o">=</span> <span class="s2">"models/Just-Bird_fp32.pt"</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">SPECIES_MAPPING</span>     <span class="o">=</span> <span class="s2">"Just-Bird"</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">SINGLE_CLS</span>          <span class="o">=</span> <span class="kc">True</span>         <span class="c1"># True for Just-Bird, False for Birds-With-Labels</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">SINGLE_CLS</span>          <span class="o">=</span> <span class="kc">True</span>         <span class="c1"># True for Just-Bird (every label counts as bird)</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="n">AUDIO_PATH</span>          <span class="o">=</span> <span class="s2">"data/audio/"</span>
 <a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="n">LABELS_PATH</span>         <span class="o">=</span> <span class="s2">"data/annotations.csv"</span>
 <a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="n">RESULTS_DIR</span>         <span class="o">=</span> <span class="s2">"results"</span>

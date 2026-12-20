@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../img/logo_birdbox.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../stylesheets/spectrogram-views.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1351,8 +1351,6 @@
       
         
       
-        
-      
     
     
     
@@ -1617,218 +1615,6 @@
     
   
     Species from BirdNET
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Birds-With-Labels
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Birds-With-Labels
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models-and-metrics/birds-with-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model and Performance
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models-and-metrics/birds-with-labels-training/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Training
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models-and-metrics/birds-with-labels-call-labels/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Call Labels
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models-and-metrics/birds-with-labels-bird-class/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bird Class and Names
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../models-and-metrics/birds-with-labels-model-types/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Model Types
   
 
     
@@ -2768,15 +2554,10 @@
 </table>
 <p>Blackwell GPUs need driver 570 or newer. Use a separate environment for each format.</p>
 <p>If ONNX Runtime does not work on the GPU, <code>install.py</code> says so and installs the CPU version. A TensorRT <code>.engine</code> file only loads in the TensorRT version that built it (here 11.1.0.106), on the same kind of GPU.</p>
-<p>How closely the formats agree: <a href="../models-and-metrics/just-bird-model-types/">Just-Bird</a>, <a href="../models-and-metrics/birds-with-labels-model-types/">Birds-With-Labels</a>.</p>
+<p>How closely the formats agree: <a href="../models-and-metrics/just-bird-model-types/">Just-Bird</a>.</p>
 <hr />
 <h2 id="standalone-onnx-model">Standalone ONNX Model<a class="headerlink" href="#standalone-onnx-model" title="Permanent link">&para;</a></h2>
-<p>Two files run without BirdBox, for example in your own program:</p>
-<ul>
-<li><code>Just-Bird_standalone_fp16.onnx</code> finds bird sounds.</li>
-<li><code>Birds-With-Labels_standalone_fp16.onnx</code> also names their species. It is larger, and on a CPU it took about 2.4 times as long.</li>
-</ul>
-<p>They are in the folders <code>Just-Bird</code> and <code>Birds-With-Labels</code> on the TUC-Cloud, and attached to every release from v2.2.2 on.</p>
+<p><code>Just-Bird_standalone_fp16.onnx</code> runs without BirdBox, for example in your own program, and finds bird sounds. It is in the folder <code>Just-Bird</code> on the TUC-Cloud, and attached to every release from v2.2.2 on.</p>
 <p>The files take audio and return finished detections. The spectrogram, the network, NMS and merging are all inside, so they only need ONNX Runtime. They are the models the <a href="../demo/">Demo</a> runs.</p>
 <div class="admonition warning">
 <p class="admonition-title">Not for <code>detect_birds.py</code></p>
@@ -2822,7 +2603,7 @@
 <tr>
 <td style="text-align: left;"><code>conf</code></td>
 <td style="text-align: left;"><code>(1,)</code></td>
-<td style="text-align: left;">Confidence threshold. BirdBox uses 0.15 for Just-Bird and 0.21 for Birds-With-Labels.</td>
+<td style="text-align: left;">Confidence threshold. BirdBox uses 0.15 for Just-Bird.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>song_gap</code></td>
@@ -2832,7 +2613,6 @@
 </tbody>
 </table>
 <p>All inputs are <code>float32</code>. The output <code>detections</code> has one row per box: start and end in seconds, lower and upper frequency in Hz, average and maximum confidence, the number of merged detections and the class. The example looks up the name of the class, which is an eBird code or <code>bird</code>.</p>
-<p>Birds-With-Labels has a second output, <code>labels</code>, with the same rows: the classes of the top three species of each box, then their scores. The class in <code>detections</code> is the top species if its score is 0.25 or more, and <code>bird</code> otherwise (<a href="../how-it-works/overview/#species-names">Species Names</a>).</p>
 <p>The whole recording is one input, so memory grows with its length. With Just-Bird, a 3-hour recording took about 6 GB of RAM.</p>
 
 
