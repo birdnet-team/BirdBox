@@ -728,8 +728,9 @@ class BirdCallDetector:
                 the mapping's default (0.05 s for Just-Bird).
             model_format: With a model name: 'pt' (default), 'onnx', 'tflite' or
                 'standalone'.
-            precision: With a model name: 'fp32' (pt), 'fp16' or 'int8' (onnx, tflite),
-                'fp16' (standalone). None: the first of these per format.
+            precision: With a model name: 'fp32' (pt), 'fp16' (onnx, tflite, standalone);
+                'int8' where a model is released in it (Just-Bird-N is not). None: the first
+                released one per format.
             device: 'cuda' or 'cpu'. None: the GPU if the runtime can use it.
         """
         if _IS_SPAWN_BOOTSTRAP:
@@ -1848,8 +1849,8 @@ release of this BirdBox version (downloaded once, SHA-256 checked).
         choices=['fp32', 'fp16', 'int8'],
         default=None,
         help=(
-            'With a model name: the stored weights. pt: fp32; onnx and tflite: fp16 (default) or '
-            'int8 (tflite only); standalone: fp16. Every format computes in float32.'
+            'With a model name: the stored weights. pt: fp32; onnx and tflite: fp16 (Just-Bird-N has no '
+            'int8 file); standalone: fp16. Every format computes in float32.'
         ),
     )
 

@@ -79,8 +79,8 @@ HGNetV2-B0 backbone initialized from PaddlePaddle's PP-HGNetV2 ImageNet-1k weigh
 Changes: the network was trained further on BirdBox's spectrogram images of bird
 vocalizations (one class, `bird`, 256 x 256 log-floor spectrograms), and exported in
 deploy mode with an output in the layout BirdBox decodes, as TorchScript, ONNX and
-TFLite files; the ONNX and TFLite variants store their weights as fp16 or int8 and
-compute in fp32. Training code: [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train),
+TFLite files; the ONNX and TFLite variants store their weights as fp16 and compute in
+fp32. Training code: [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train),
 `training_and_validation/dfine/`.
 
 Training labels: the boxes the network was trained on were made without YOLO. The

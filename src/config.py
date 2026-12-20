@@ -90,8 +90,9 @@ MODEL_FORMATS = {
     'standalone': {'ext': 'onnx', 'precisions': ('fp16',)},
 }
 DEFAULT_FORMAT = 'pt'
-# Assets a model is not released in: Just-Bird-N's int8 .onnx would save only 17% over fp16.
-MISSING_ASSETS = {('Just-Bird-N', 'onnx', 'int8')}
+# Assets a model is not released in: Just-Bird-N's int8 .onnx would save only 17% over fp16; its int8 .tflite
+# missed the format gate (Powdermill F1 at IoU 0.5 0.0037 off the .pt's, limit 0.003).
+MISSING_ASSETS = {('Just-Bird-N', 'onnx', 'int8'), ('Just-Bird-N', 'tflite', 'int8')}
 
 
 def model_asset_name(model: str, model_format: str = DEFAULT_FORMAT, precision: Optional[str] = None) -> str:

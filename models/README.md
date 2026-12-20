@@ -10,7 +10,7 @@ The files of each version are attached to its **[GitHub release](https://github.
 |---|---|
 | `<model>_fp32.pt` | TorchScript, runs with PyTorch (CPU or GPU) |
 | `<model>_fp16.onnx` | the network for ONNX Runtime, weights stored as fp16, computed in fp32 |
-| `<model>_fp16.tflite`, `<model>_int8.tflite` | the network for LiteRT (CPU) |
+| `<model>_fp16.tflite` | the network for LiteRT (CPU), weights stored as fp16, computed in fp32 |
 | `<model>_standalone_fp16.onnx` | the whole pipeline in one ONNX graph: audio in, detections out. Runs without BirdBox, see [Standalone ONNX Model](../docs/installation.md#standalone-onnx-model); `--model` accepts it as well |
 
 The model weights are licensed under the [Apache License 2.0](../LICENSE-APACHE-2.0), in every format: they are fine-tuned from DEIM's Apache-2.0 COCO checkpoint, on labels made without YOLO. See [NOTICE.md](../NOTICE.md).
