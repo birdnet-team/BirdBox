@@ -10,7 +10,7 @@
 
 </div>
 
-BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It runs an object detector (DEIM-D-FINE, a real-time detection transformer) on spectrogram images to identify and localize bird vocalizations in time and frequency. There are two models: Just-Bird-S (more accurate, the default) and Just-Bird-N (small and fast, the browser demo's default).
+BirdBox is a comprehensive system for detecting and evaluating bird calls in audio recordings using deep learning. It runs an object detector (DEIM-D-FINE, a real-time detection transformer) on spectrogram images to identify and localize bird vocalizations in time and frequency. Its model, Just-Bird-N, is small and fast: the same model runs on the desktop and in the browser demo.
 
 ⚠️ **Note**: This project is still under active development. Performance may vary.
 
@@ -28,11 +28,11 @@ pip install "birdbox[repro]"   # the tested library versions of the repository i
 Then run:
 
 ```bash
-birdbox-detect --audio recording.wav                     # Just-Bird-S, downloaded on first use
-birdbox-detect --audio recording.wav --model Just-Bird-N --format onnx
+birdbox-detect --audio recording.wav                     # Just-Bird-N, downloaded on first use
+birdbox-detect --audio recording.wav --format onnx       # the same model for ONNX Runtime
 ```
 
-The model files of each version are attached to its [release](https://github.com/birdnet-team/BirdBox/releases/latest) with a `SHA256SUMS.txt`; BirdBox checks the files it downloads against it. The YOLO11 models of BirdBox 2.2.2 and earlier (including Birds-With-Labels) need `pip install birdbox==2.2.2`.
+The model files of each version are attached to its [release](https://github.com/birdnet-team/BirdBox/releases/latest) with a `SHA256SUMS.txt`; BirdBox checks the files it downloads against it. The YOLO11 models of BirdBox 2.2.2 and earlier (including Birds-With-Labels, AGPL-3.0) need `pip install birdbox==2.2.2`.
 
 If an NVIDIA GPU is not used, see [GPU and NVIDIA Driver](https://birdnet-team.github.io/BirdBox/installation/#gpu-and-nvidia-driver): PyTorch must fit the driver, and `uv pip install birdbox --torch-backend=auto` picks the build for it. For the other model formats and the pipeline scripts, see [Installation](https://birdnet-team.github.io/BirdBox/installation/).
 
@@ -70,7 +70,7 @@ Feel free to use BirdBox for your acoustic analyses and research. If you do, ple
 
 BirdBox's own source code is licensed under the [MIT License](https://github.com/birdnet-team/BirdBox/blob/main/LICENSE).
 
-The model weights (Just-Bird-N and Just-Bird-S, in every format) are DEIM-D-FINE detectors fine-tuned by BirdNET-Team from the COCO checkpoints of [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), and like those are licensed under the [Apache License 2.0](https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-APACHE-2.0). BirdBox does not depend on DEIM's code: the model files hold the whole computation.
+The model weights (Just-Bird-N, in every format) are a DEIM-D-FINE-N detector fine-tuned by BirdNET-Team from the COCO checkpoint of [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), and like it are licensed under the [Apache License 2.0](https://github.com/birdnet-team/BirdBox/blob/main/LICENSE-APACHE-2.0). Its training labels were made without YOLO: human annotations, with bout boxes refined by DEIM-D-FINE teacher models that learned from human call annotations. No Ultralytics code, YOLO weights or YOLO-made labels are behind the shipped weights, and BirdBox contains no AGPL-3.0 code and does not depend on any. BirdBox does not depend on DEIM's code either: the model files hold the whole computation.
 
 A few files are under other licenses (a function adapted from librosa, xeno-canto audio samples, AviList-derived taxonomy data). See [NOTICE.md](https://github.com/birdnet-team/BirdBox/blob/main/NOTICE.md) for the full breakdown.
 

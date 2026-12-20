@@ -25,8 +25,8 @@ def merged(time_start, time_end, species='amro', **extra):
 def detector(**settings):
     """A BirdCallDetector with only the attributes the writers read; no model is loaded."""
     d = BirdCallDetector.__new__(BirdCallDetector)
-    d.model_path = 'models/Just-Bird-S_fp32.pt'
-    d.model_name = 'Just-Bird-S'
+    d.model_path = 'models/Just-Bird-N_fp32.pt'
+    d.model_name = 'Just-Bird-N'
     d.model_format = 'pt'
     d.standalone = False
     d.conf_threshold = 0.45
@@ -49,7 +49,7 @@ def test_json_states_the_settings(tmp_path):
     assert out['audio_file'] == 'rec.wav'
     assert out['detection_count'] == 1
     assert out['model_config'] == {
-        'model': 'models/Just-Bird-S_fp32.pt', 'model_name': 'Just-Bird-S', 'model_format': 'pt',
+        'model': 'models/Just-Bird-N_fp32.pt', 'model_name': 'Just-Bird-N', 'model_format': 'pt',
         'confidence_threshold': 0.45, 'nms_iou_threshold': 0.7,
         'song_gap_threshold': 0.1, 'species_mapping': 'Just-Bird', 'merge_method': 'fusion',
         'floor_window_seconds': 60.0, 'freq_iou_threshold': 0.6, 'phrase_gap': 0.05}

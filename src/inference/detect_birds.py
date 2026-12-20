@@ -12,7 +12,7 @@ confidence scores.
 Usage:
     python src/inference/detect_birds.py --audio path/to/audio.wav
     python src/inference/detect_birds.py --audio audio.flac --model Just-Bird-N --output-path results
-    python src/inference/detect_birds.py --audio audio.mp3 --model models/Just-Bird-S_fp16.onnx --conf 0.3 --verbose
+    python src/inference/detect_birds.py --audio audio.mp3 --model models/Just-Bird-N_fp16.onnx --conf 0.3 --verbose
 """
 
 import os
@@ -362,7 +362,7 @@ FUSION_NESTED_RATIO = 0.8
 FUSION_DEFAULT_PHRASE_GAP = {JUST_BIRD_SPECIES_MAPPING: 0.05}
 # Default confidence threshold for direct use. Each BirdBox model has its own
 # default (config.MODELS: the best F1 at IoU 0.5 on the Hawai'i val recordings); a
-# mapping's default is that of the default model (Just-Bird-S).
+# mapping's default is that of the default model (Just-Bird-N).
 DEFAULT_CONF = 0.2
 MAPPING_DEFAULT_CONF = {JUST_BIRD_SPECIES_MAPPING: config.MODELS[config.DEFAULT_MODEL]['conf']}
 
@@ -700,13 +700,13 @@ class BirdCallDetector:
 
         Args:
             model_path: A model file (.pt, .onnx, .tflite, or the standalone .onnx), or
-                the name of a BirdBox model ('Just-Bird-S', 'Just-Bird-N'), which is
+                the name of a BirdBox model ('Just-Bird-N'), which is
                 taken from ./models/, the model cache or the release of this BirdBox
-                version (model_assets.resolve_model). None: Just-Bird-S.
+                version (model_assets.resolve_model). None: Just-Bird-N.
             species_mapping: Species mapping of the model ('Just-Bird'). None takes it
                 from the model file.
             conf_threshold: Confidence threshold for detections (0-1). None uses the
-                model's default (0.45 for Just-Bird-S, 0.36 for Just-Bird-N).
+                model's default (0.42 for Just-Bird-N).
                 Pass 0.001 to keep nearly all boxes for evaluation.
             nms_iou_threshold: IoU threshold for the NMS inside each clip (0-1)
             song_gap_threshold: 'reconstruct' merge only. Max gap (seconds) between
@@ -1778,24 +1778,24 @@ def find_audio_files(audio_path: str, verbose: bool = True) -> List[str]:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Detect bird calls in audio files with BirdBox's Just-Bird models",
+        description="Detect bird calls in audio files with BirdBox's Just-Bird model",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Basic detection (single file) with Just-Bird-S, the default model - supports WAV, FLAC, OGG, MP3
+  # Basic detection (single file) with Just-Bird-N, the default model - supports WAV, FLAC, OGG, MP3
   python src/inference/detect_birds.py --audio recording.wav
 
   # Process entire folder of audio files, all output formats
   python src/inference/detect_birds.py --audio /path/to/audio/folder --output-path results --output-format all
 
-  # The small, fast model, as ONNX with fp16 weights
+  # As ONNX with fp16 weights
   python src/inference/detect_birds.py --audio recording.flac --model Just-Bird-N --format onnx
 
   # A model file
-  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird-S_fp32.pt
+  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird-N_fp32.pt
 
   # The standalone graph (audio in, merged detections out)
-  python src/inference/detect_birds.py --audio recording.wav --model Just-Bird-S --format standalone
+  python src/inference/detect_birds.py --audio recording.wav --model Just-Bird-N --format standalone
 
   # Save results to simplified CSV
   python src/inference/detect_birds.py --audio recording.mp3 --output-path results --output-format simplified-csv
@@ -1809,7 +1809,7 @@ Examples:
   # Verbose per-file logging
   python src/inference/detect_birds.py --audio /path/to/audio/folder --verbose
 
-A model name (Just-Bird-S, Just-Bird-N) is taken from ./models/, the model cache or the
+A model name (Just-Bird-N) is taken from ./models/, the model cache or the
 release of this BirdBox version (downloaded once, SHA-256 checked).
         """
     )
@@ -1849,7 +1849,7 @@ release of this BirdBox version (downloaded once, SHA-256 checked).
         default=None,
         help=(
             'With a model name: the stored weights. pt: fp32; onnx and tflite: fp16 (default) or '
-            'int8 (Just-Bird-S); standalone: fp16. Every format computes in float32.'
+            'int8 (tflite only); standalone: fp16. Every format computes in float32.'
         ),
     )
 

@@ -68,26 +68,18 @@ SPECIES_MAPPING = {
 }
 
 
-# BirdBox's models (DEIM-D-FINE detectors, Apache-2.0 code and COCO start weights).
-# conf: the default confidence threshold, the best F1 at IoU 0.5 on the Hawai'i val
-# recordings (BirdBox-Train training_and_validation/dfine/RESULTS.md).
-# Just-Bird-N is small and fast (the Demo's default), Just-Bird-S more accurate (the
-# default of detect_birds.py and the Python API).
+# BirdBox's model (a DEIM-D-FINE-N detector: Apache-2.0 code and COCO start weights, trained on
+# labels made without YOLO). conf: the default confidence threshold, the best F1 at IoU 0.5 on the
+# Hawai'i val recordings (BirdBox-Train training_and_validation/dfine/RESULTS.md).
 MODELS = {
-    'Just-Bird-S': {
-        'species_mapping': 'Just-Bird',
-        'architecture': 'DEIM-D-FINE-S',
-        'conf': 0.45,
-        'phrase_gap': 0.05,
-    },
     'Just-Bird-N': {
         'species_mapping': 'Just-Bird',
         'architecture': 'DEIM-D-FINE-N',
-        'conf': 0.36,
+        'conf': 0.42,
         'phrase_gap': 0.05,
     },
 }
-DEFAULT_MODEL = 'Just-Bird-S'
+DEFAULT_MODEL = 'Just-Bird-N'
 
 # Release assets per format and precision: <model>_<precision>.<ext>. "fp16" and "int8"
 # describe the stored weights; every format computes in float32.
@@ -98,13 +90,12 @@ MODEL_FORMATS = {
     'standalone': {'ext': 'onnx', 'precisions': ('fp16',)},
 }
 DEFAULT_FORMAT = 'pt'
-# Assets a model is not released in: Just-Bird-N's int8 .onnx would save only 17% over fp16; Just-Bird-S's int8
-# .tflite loses 0.005 F1 at IoU 0.25 on Powdermill against the .pt (the format gate allows 0.003).
-MISSING_ASSETS = {('Just-Bird-N', 'onnx', 'int8'), ('Just-Bird-S', 'tflite', 'int8')}
+# Assets a model is not released in: Just-Bird-N's int8 .onnx would save only 17% over fp16.
+MISSING_ASSETS = {('Just-Bird-N', 'onnx', 'int8')}
 
 
 def model_asset_name(model: str, model_format: str = DEFAULT_FORMAT, precision: Optional[str] = None) -> str:
-    """File name of a released model, e.g. Just-Bird-S_fp32.pt or Just-Bird-N_standalone_fp16.onnx."""
+    """File name of a released model, e.g. Just-Bird-N_fp32.pt or Just-Bird-N_standalone_fp16.onnx."""
     if model not in MODELS:
         raise ValueError(f"Unknown model {model!r}. BirdBox's models: {', '.join(MODELS)}")
     if model_format not in MODEL_FORMATS:
@@ -120,7 +111,7 @@ def model_asset_name(model: str, model_format: str = DEFAULT_FORMAT, precision: 
 
 
 def model_name_from_path(model_path: str) -> Optional[str]:
-    """The BirdBox model a file name belongs to (Just-Bird-S_fp16.onnx -> Just-Bird-S), else None."""
+    """The BirdBox model a file name belongs to (Just-Bird-N_fp16.onnx -> Just-Bird-N), else None."""
     stem = Path(model_path).name.lower()
     for name in sorted(MODELS, key=len, reverse=True):
         if stem.startswith(name.lower() + '_') or stem.startswith(name.lower() + '.'):

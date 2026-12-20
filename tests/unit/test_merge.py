@@ -26,8 +26,8 @@ def test_defaults_per_mapping():
     with pytest.raises(ValueError):
         db.resolve_merge_method('Just-Bird', 'nms')
 
-    # Each model has its own default; a mapping takes the default model's (Just-Bird-S)
-    assert db.resolve_conf('Just-Bird') == db.config.MODELS['Just-Bird-S']['conf']
+    # Each model has its own default; a mapping takes the default model's (Just-Bird-N)
+    assert db.resolve_conf('Just-Bird') == db.config.MODELS['Just-Bird-N']['conf']
     assert db.resolve_conf('Just-Bird', None, 'Just-Bird-N') == db.config.MODELS['Just-Bird-N']['conf']
     assert db.resolve_conf('Just-Bird', 0.3, 'Just-Bird-N') == 0.3
     assert db.resolve_conf('custom') == 0.2

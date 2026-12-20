@@ -21,7 +21,7 @@ Usage (from the BirdBox repo root):
         --phrase-gaps 0.0 0.025 0.05 0.1 0.2
 
     python src/evaluation/hyperopt_merge.py \\
-        --model Just-Bird-S \\
+        --model Just-Bird-N \\
         --audio datasets/Northeastern-US_testset/soundscape_data \\
         --labels datasets/Northeastern-US_testset/annotations.csv \\
         --nms-ious 0.5 0.6 0.7 0.8 \\
@@ -194,7 +194,7 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--model", type=str, default=None,
-                        help="Model for --nms-ious: a BirdBox model name (Just-Bird-S, Just-Bird-N) or a model file")
+                        help="Model for --nms-ious: a BirdBox model name (Just-Bird-N) or a model file")
     parser.add_argument("--audio", type=str, default=None, help="Wav or directory for --nms-ious")
     parser.add_argument(
         "--species-mapping",

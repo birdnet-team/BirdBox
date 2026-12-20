@@ -11,7 +11,7 @@ windowing, non-maximum suppression, pixel to time/frequency mapping, and song
 reconstruction. A consumer therefore only needs an ONNX runtime, no librosa,
 matplotlib or PyTorch.
 
-The network comes from the model's TorchScript file (``Just-Bird-S_fp32.pt``): its
+The network comes from the model's TorchScript file (``Just-Bird-N_fp32.pt``): its
 output is (clips, 4 + classes, candidates), boxes as centre x, y, width and height in
 pixels, then the class scores. No network code is needed; the graph is traced through
 the TorchScript module.
@@ -25,7 +25,7 @@ Input  ``audio``       float32, shape ``(num_samples,)``
                        that silence are removed.
 Input  ``conf``        float32, shape ``(1,)``
                        Confidence threshold. Required. Suggested default: the
-                       model's (Just-Bird-S 0.45, Just-Bird-N 0.36), stored in
+                       model's (Just-Bird-N 0.42), stored in
                        ONNX metadata as ``default_conf``.
 Input  ``song_gap``    float32, shape ``(1,)``
                        Required. Song-merge graphs: max gap in seconds between
@@ -84,7 +84,7 @@ Known deviations from detect_birds.py
   matters at very low confidence thresholds.
 
 Usage:
-    python src/inference/onnx_export.py --pt-model models/Just-Bird-S_fp32.pt --precision fp16
+    python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --precision fp16
     python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --output-path build/bird.onnx
 
 ``--precision fp16`` stores the network's weights as fp16 and computes in fp32 (a Cast
@@ -122,7 +122,7 @@ else:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import config
 
-DEFAULT_PT_MODEL = "models/Just-Bird-S_fp32.pt"
+DEFAULT_PT_MODEL = "models/Just-Bird-N_fp32.pt"
 DEFAULT_OUTPUT_TEMPLATE = "private_models/{model_name}_{precision}.onnx"
 DEFAULT_OPSET = 17  # operation set version
 
@@ -1716,7 +1716,7 @@ def load_detection_model(pt_model: str) -> Tuple[nn.Module, int, Dict[int, str],
     except RuntimeError as exc:
         raise SystemExit(
             f"Error: {pt_model} is not a TorchScript file ({exc.__class__.__name__}). The exporter takes the "
-            "model's .pt release file (Just-Bird-S_fp32.pt, Just-Bird-N_fp32.pt). YOLO checkpoints of "
+            "model's .pt release file (Just-Bird-N_fp32.pt). YOLO checkpoints of "
             "BirdBox 2.2.2 and earlier need that version's exporter."
         )
     network.eval()
@@ -2358,8 +2358,8 @@ def build_output_path(output_path: Optional[str], pt_model: str, precision: str)
     if output_path is not None:
         return Path(output_path)
 
-    # Released .pt files carry their weight data type (Just-Bird-S_fp32.pt). Drop it,
-    # so the export is named after the export precision only (Just-Bird-S_fp16.onnx).
+    # Released .pt files carry their weight data type (Just-Bird-N_fp32.pt). Drop it,
+    # so the export is named after the export precision only (Just-Bird-N_fp16.onnx).
     model_name = re.sub(r"_(fp32|fp16|int8)$", "", Path(pt_model).stem)
     return Path(
         DEFAULT_OUTPUT_TEMPLATE.format(
@@ -2378,7 +2378,7 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Default: models/Just-Bird-S_fp32.pt -> private_models/Just-Bird-S_fp32.onnx
+  # Default: models/Just-Bird-N_fp32.pt -> private_models/Just-Bird-N_fp32.onnx
   python src/inference/onnx_export.py
 
   # fp16 weights (fp32 compute), the Demo's and the release's standalone graph

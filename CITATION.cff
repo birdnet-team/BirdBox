@@ -3,8 +3,8 @@ title: BirdBox
 message: >-
   If you use this software, please cite it using the
   metadata from this file. BirdBox's own code is MIT-licensed;
-  its model weights (DEIM-D-FINE, fine-tuned from Apache-2.0 COCO
-  checkpoints) are Apache-2.0 (see NOTICE.md).
+  its model weights (DEIM-D-FINE-N, fine-tuned from an Apache-2.0 COCO
+  checkpoint) are Apache-2.0 (see NOTICE.md).
 type: software
 authors:
   - family-names: Schlosser
@@ -15,7 +15,7 @@ authors:
     given-names: Maximilian
 abstract: >-
   Bounding box detector for bird vocalizations in spectrograms
-  (Just-Bird-N and Just-Bird-S, DEIM-D-FINE detectors).
+  (Just-Bird-N, a DEIM-D-FINE-N detector).
 license:
   - MIT
   - Apache-2.0

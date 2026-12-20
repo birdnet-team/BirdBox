@@ -38,8 +38,8 @@ LABELS_CSV="datasets/${DATASET_NAME}/annotations.csv"
 
 
 #### select model #####
-# A BirdBox model (Just-Bird-S, Just-Bird-N: downloaded on first use) or a model file
-MODEL_PATH="Just-Bird-S"
+# A BirdBox model (Just-Bird-N: downloaded on first use) or a model file
+MODEL_PATH="Just-Bird-N"
 # MODEL_PATH="Just-Bird-N"
 
 

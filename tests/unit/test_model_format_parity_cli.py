@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
-"""The format parity test's command line builds and knows the two suites."""
+"""The format parity test's command line builds and knows its suite (Just-Bird-N)."""
 import importlib.util
 from pathlib import Path
 
@@ -16,6 +16,6 @@ def _module():
 
 def test_parser_builds_and_takes_a_suite():
     m = _module()
-    args = m.build_parser().parse_args(["--suite", "s"])
-    assert args.suite == "s" and args.models_dir is None
-    assert [s["title"] for s in m.DEFAULT_SUITES] == ["Just-Bird-N", "Just-Bird-S"]
+    args = m.build_parser().parse_args(["--suite", "n"])
+    assert args.suite == "n" and args.models_dir is None
+    assert [s["title"] for s in m.DEFAULT_SUITES] == ["Just-Bird-N"]

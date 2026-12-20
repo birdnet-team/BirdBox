@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Find a model by name: ``Just-Bird-S`` or ``Just-Bird-N`` with a format and a precision.
+Find a model by name (``Just-Bird-N``) with a format and a precision.
 
-``resolve_model("Just-Bird-S", "onnx", "fp16")`` returns the path of
-``Just-Bird-S_fp16.onnx``. The file is looked up, in this order:
+``resolve_model("Just-Bird-N", "onnx", "fp16")`` returns the path of
+``Just-Bird-N_fp16.onnx``. The file is looked up, in this order:
 
 1. ``models/`` in the current folder (where the pipeline scripts keep the models);
 2. the model cache: ``$BIRDBOX_MODEL_DIR``, else ``$XDG_CACHE_HOME/birdbox/models``

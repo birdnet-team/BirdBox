@@ -6,8 +6,8 @@ Load BirdBox's networks (.pt, .onnx, .tflite) and turn their output into boxes.
 Every network takes the clip images as float32 (N, 3, 256, 256), RGB in [0, 1]
 (``clip_images.network_input``), and returns (N, 4 + C, Q): for each of Q candidate
 boxes its centre x, centre y, width and height in pixels of the 256x256 image, then the
-C class scores (the layout of a YOLO detection head). Just-Bird-N and Just-Bird-S are
-DEIM-D-FINE networks with Q = 300 queries in this layout.
+C class scores (the layout of a YOLO detection head). Just-Bird-N is a
+DEIM-D-FINE network with Q = 300 queries in this layout.
 
 - ``.pt``: TorchScript (``torch.jit.load``), on the GPU when PyTorch has CUDA.
 - ``.onnx``: the network alone (input ``images``), with ONNX Runtime. The standalone
@@ -292,7 +292,7 @@ def load_network(model_path: str, device: Optional[str] = None, threads: Optiona
             if "constants.pkl" in str(exc) or "PytorchStreamReader" in str(exc) or "archive" in str(exc).lower():
                 raise RuntimeError(
                     f"{path} is not a TorchScript file. BirdBox 2.3.0 and later run the DEIM-D-FINE models "
-                    "(Just-Bird-N, Just-Bird-S); YOLO checkpoints of BirdBox 2.2.2 and earlier need "
+                    "(Just-Bird-N); YOLO checkpoints of BirdBox 2.2.2 and earlier need "
                     "`pip install birdbox==2.2.2`."
                 ) from exc
             raise

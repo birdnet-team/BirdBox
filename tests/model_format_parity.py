@@ -42,9 +42,8 @@ Usage
     python tests/model_format_parity.py
 
     # Point at a specific model folder (single-suite mode)
-    python tests/model_format_parity.py --models-dir tests/models_for_test_just_bird_s \
-        --report docs/models-and-metrics/just-bird-s-format-parity.md \
-        --results-dir tests/parity_results_just_bird_s
+    python tests/model_format_parity.py --models-dir my_models/ \
+        --report my_report.md --results-dir my_parity_results
 
     # Ignore cached results and run every model again
     python tests/model_format_parity.py --force
@@ -54,7 +53,6 @@ Usage
 
 Default suite (run when no ``--models-dir`` is given):
   - tests/models_for_test_just_bird_n  →  docs/models-and-metrics/just-bird-n-format-parity.md
-  - tests/models_for_test_just_bird_s  →  docs/models-and-metrics/just-bird-s-format-parity.md
 
 Models that already have a result JSON in the results folder are not run again.
 Their stored detections feed straight into the report. Delete a model's JSON or
@@ -64,9 +62,9 @@ Adding or removing models
 --------------------------
 Drop model files into the relevant models folder. Any file ending in .pt, .onnx
 or .tflite is picked up automatically, the standalone graph too
-(Just-Bird-S_standalone_fp16.onnx), so new exports work with no code changes.
+(Just-Bird-N_standalone_fp16.onnx), so new exports work with no code changes.
 
-Species mapping is inferred from model filenames (e.g. ``Just-Bird-S_fp16.onnx`` →
+Species mapping is inferred from model filenames (e.g. ``Just-Bird-N_fp16.onnx`` →
 ``Just-Bird``). Pass ``--species-mapping`` to override. After changing the
 mapping, delete cached JSON in the results folder or pass ``--force``.
 """
@@ -113,13 +111,7 @@ JUST_BIRD_N_SUITE: Dict = {
     "results_dir": TESTS_DIR / "parity_results_just_bird_n",
     "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-n-format-parity.md",
 }
-JUST_BIRD_S_SUITE: Dict = {
-    "title": "Just-Bird-S",
-    "models_dir": TESTS_DIR / "models_for_test_just_bird_s",
-    "results_dir": TESTS_DIR / "parity_results_just_bird_s",
-    "report": REPO_ROOT / "docs" / "models-and-metrics" / "just-bird-s-format-parity.md",
-}
-DEFAULT_SUITES = [JUST_BIRD_N_SUITE, JUST_BIRD_S_SUITE]
+DEFAULT_SUITES = [JUST_BIRD_N_SUITE]
 
 # Species mapping fallback when filenames do not match a known model family.
 DEFAULT_SPECIES_MAPPING = "Just-Bird"
@@ -282,7 +274,7 @@ def discover_models(models_dir: Path) -> List[Path]:
 
 
 def pick_baseline(models: List[Path]) -> Optional[Path]:
-    """Choose the .pt baseline (prefers a file named like Just-Bird-S_fp32.pt)."""
+    """Choose the .pt baseline (prefers a file named like Just-Bird-N_fp32.pt)."""
     candidates = [m for m in models if m.suffix.lower() == BASELINE_FORMAT]
     if not candidates:
         return None
@@ -1123,8 +1115,8 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
-        "--suite", choices=["n", "s"], default=None,
-        help="Run only the default suite of Just-Bird-N or Just-Bird-S (default: both)",
+        "--suite", choices=["n"], default=None,
+        help="Run the default suite of Just-Bird-N (the same as giving no --models-dir)",
     )
     parser.add_argument(
         "--audio", type=str, nargs="+", default=[str(p) for p in DEFAULT_AUDIO],
@@ -1138,7 +1130,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "Folder holding the models to compare. "
             "When omitted, the default suites run "
-            f"({JUST_BIRD_N_SUITE['models_dir'].name}, {JUST_BIRD_S_SUITE['models_dir'].name})."
+            f"({JUST_BIRD_N_SUITE['models_dir'].name})."
         ),
     )
     parser.add_argument("--species-mapping", type=str, default=None,
@@ -1150,7 +1142,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--report", type=str, default=None,
         help=(
             "Markdown report output path. "
-            "Defaults per suite in dual mode, or "
+            "Defaults to the Just-Bird-N suite's, or "
             f"{_SINGLE_SUITE_DEFAULT_REPORT} in explicit single-suite mode."
         ),
     )
@@ -1158,7 +1150,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--results-dir", type=str, default=None,
         help=(
             "Where to keep per-model detection JSON. "
-            "Defaults per suite in dual mode, or "
+            "Defaults to the Just-Bird-N suite's, or "
             f"{_SINGLE_SUITE_DEFAULT_RESULTS_DIR} in explicit single-suite mode."
         ),
     )
@@ -1191,9 +1183,9 @@ def main() -> int:
             return 2
         return run_worker(args)
 
-    # One default suite (--suite n or s), or both when no explicit models-dir was provided.
+    # The default suite (--suite n), also when no explicit models-dir was provided.
     if args.suite:
-        return run_suite(args, {"n": JUST_BIRD_N_SUITE, "s": JUST_BIRD_S_SUITE}[args.suite])
+        return run_suite(args, {"n": JUST_BIRD_N_SUITE}[args.suite])
     if args.models_dir is None:
         return run_all_default_suites(args)
 

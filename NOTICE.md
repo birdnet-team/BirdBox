@@ -11,12 +11,17 @@ authoritative.
 - **BirdBox's own code is MIT.** Source code, scripts, documentation and images
   written by BirdNET-Team and contributors are licensed under the
   [MIT License](LICENSE), unless a file or the table below says otherwise.
-- **The model weights are Apache-2.0.** Just-Bird-N and Just-Bird-S are
-  DEIM-D-FINE detectors, fine-tuned by BirdNET-Team from the COCO checkpoints of
-  [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), which are licensed under the
-  [Apache License 2.0](LICENSE-APACHE-2.0). The fine-tuned weights are distributed
-  under the same license, in every format (`.pt`, `.onnx`, `.tflite`, the standalone
-  graph). Attribution and changes [below](#model-weights).
+- **The model weights are Apache-2.0.** Just-Bird-N is a DEIM-D-FINE-N detector,
+  fine-tuned by BirdNET-Team from the COCO checkpoint of
+  [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), which is licensed under the
+  [Apache License 2.0](LICENSE-APACHE-2.0), on labels made without YOLO. The
+  fine-tuned weights are distributed under the same license, in every format (`.pt`,
+  `.onnx`, `.tflite`, the standalone graph). Attribution, training labels and changes
+  [below](#model-weights).
+- **No AGPL-3.0.** BirdBox contains no AGPL-3.0 code and does not depend on any:
+  Ultralytics is no longer used, and no Ultralytics code, YOLO weights or YOLO-made
+  labels are behind the shipped weights. The YOLO11 models of BirdBox 2.2.2 and
+  earlier keep their AGPL-3.0 terms.
 - **No network code is shipped.** BirdBox loads the models as TorchScript, ONNX or
   TFLite files that hold the whole computation. DEIM's code is not part of BirdBox
   and not needed to run the models.
@@ -32,7 +37,7 @@ Paths are those of the repository. In the installed package `birdbox`, `src/` is
 | Everything authored by BirdNET-Team and contributors not listed below (`src/`, `tests/`, `taxonomies/*.py`, `install.py`, `run_*.sh`/`.ps1`/`.bat`, `docs/`, configuration) | MIT | Source files carry `SPDX-License-Identifier: MIT` headers. |
 | `mel_filterbank()` in `src/inference/onnx_export.py` | ISC | Adapted from `librosa.filters.mel` (librosa 0.11.0), marked with `SPDX-Snippet` tags. Rest of the file is MIT. Notice [below](#librosa). |
 | Inferno, magma and viridis colormap tables in `docs/javascripts/demo/colormaps.js` | CC0-1.0 | 8-bit samples of the matplotlib colormaps by Nathaniel J. Smith and Stéfan van der Walt, released under CC0. |
-| `docs/models/Just-Bird-N_fp16.onnx`, `docs/models/Just-Bird-S_fp16.onnx` | Apache-2.0 | The standalone graphs of the models (spectrogram, network, merge); their network weights are DEIM-D-FINE weights fine-tuned by BirdNET-Team. Notice [below](#model-weights). |
+| `docs/models/Just-Bird-N_fp16.onnx` | Apache-2.0 | The standalone graph of the model (spectrogram, network, merge); their network weights are DEIM-D-FINE weights fine-tuned by BirdNET-Team. Notice [below](#model-weights). |
 | Model weights distributed outside this repository (the release assets of each [GitHub release](https://github.com/birdnet-team/BirdBox/releases), [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL)) | Apache-2.0 | The same models as `.pt`, `.onnx`, `.tflite` and standalone `.onnx` files. Notice [below](#model-weights). |
 | `tests/test.wav` and the spectrogram image `docs/img/example_viz.png` | CC-BY-4.0 | Soundscape `UHH_001_S01_20161121_150000` from the BirdNET Hawaii soundscape collection, and a spectrogram of it. Attribution [below](#audio-samples). |
 | `docs/audio/BirdNET_soundscape_32kHz.flac`, the screenshots `docs/img/demo_screenshot_light.png`, `docs/img/demo_screenshot_dark.png` and the figures `docs/img/how-it-works/window_fusion.png`, `docs/img/how-it-works/window_fusion_dark.png`, `docs/img/how-it-works/window_fusion_steps.png`, `docs/img/how-it-works/window_fusion_steps_dark.png`, `docs/img/how-it-works/spectrogram_views_stft.png`, `docs/img/how-it-works/spectrogram_views_logfloor.png`, `docs/img/how-it-works/spectrogram_views_window.png`, `docs/img/how-it-works/spectrogram_start_long.png`, `docs/img/how-it-works/spectrogram_start_cut.png`, `docs/img/how-it-works/spectrogram_start_diff.png` | MIT | Example soundscape `birdnet_analyzer/example/soundscape.wav` of [BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer) (Copyright (c) 2024 birdnet-team, MIT License), resampled from 48 kHz to 32 kHz. The same file is the sample of the BirdNET website demo. The screenshots show it in the Demo tab; the figures show a spectrogram of it with BirdBox detections. |
@@ -53,31 +58,44 @@ CDNs (see `extra_javascript` in `mkdocs.yml`, and ONNX Runtime Web in
 
 ## Model weights
 
-The weights of Just-Bird-N and Just-Bird-S (the networks inside every model file and
-inside `docs/models/Just-Bird-N_fp16.onnx` and `docs/models/Just-Bird-S_fp16.onnx`)
-were made by BirdNET-Team by fine-tuning these checkpoints:
+The weights of Just-Bird-N (the network inside every model file and inside
+`docs/models/Just-Bird-N_fp16.onnx`) were made by BirdNET-Team by fine-tuning this
+checkpoint:
 
 | Model | Start checkpoint | Source | License |
 |---|---|---|---|
 | Just-Bird-N | `deim_dfine_hgnetv2_n_coco.pth` (DEIM-D-FINE-N, COCO), SHA-256 `8536a97a57bad2951cb4679e8578be225e4a19db678ab568a44e538f4f0fc917` | [DEIM](https://github.com/Intellindust-AI-Lab/DEIM) model zoo, commit `09d35d5` | Apache-2.0 |
-| Just-Bird-S | `deim_dfine_hgnetv2_s_coco.pth` (DEIM-D-FINE-S, COCO), SHA-256 `a089c9eb798f8a0322e05f757fe8e8188eee34aa578788a35ec253bcec8a6b38` | same | Apache-2.0 |
 
 > DEIM: DETR with Improved Matching for Fast Convergence. Copyright (C)
 > INTELLINDUST INFORMATION TECHNOLOGY (SHENZHEN) CO., LTD. and all its affiliates.
 > Licensed under the Apache License, Version 2.0. DEIM builds on
 > [D-FINE](https://github.com/Peterande/D-FINE) and RT-DETR (Apache-2.0).
 
-Pretraining of these checkpoints, as their sources state: detection on COCO 2017
+Pretraining of this checkpoint, as its sources state: detection on COCO 2017
 (annotations CC BY 4.0, images under the Flickr terms of their owners), with an
 HGNetV2-B0 backbone initialized from PaddlePaddle's PP-HGNetV2 ImageNet-1k weights
 (Apache-2.0).
 
-Changes: the networks were trained further on BirdBox's spectrogram images of bird
+Changes: the network was trained further on BirdBox's spectrogram images of bird
 vocalizations (one class, `bird`, 256 x 256 log-floor spectrograms), and exported in
 deploy mode with an output in the layout BirdBox decodes, as TorchScript, ONNX and
 TFLite files; the ONNX and TFLite variants store their weights as fp16 or int8 and
 compute in fp32. Training code: [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train),
 `training_and_validation/dfine/`.
+
+Training labels: the boxes the network was trained on were made without YOLO. The
+Hawai'i and Southern Sierra Nevada collections keep their human call annotations. In
+the four others (Northeastern United States, Western United States, Southwestern
+Amazon Basin, Bird-Sounds-Global) the human annotations mark whole bouts; their boxes
+were refined in two rounds by DEIM-D-FINE-L teacher models, also fine-tuned from
+DEIM's Apache-2.0 COCO checkpoint: the first teacher trained on the Hawai'i human
+call annotations only, the second on a quarter of the Hawai'i clips and the first
+teacher's refined boxes.
+No Ultralytics code, no YOLO weights and no labels made by a YOLO model were used to
+make the shipped weights. Only the design of the refinement (two rounds, the same box
+rules) follows the earlier YOLO11 label chain of BirdBox 2.2.2. The training
+recordings keep their own licenses; see
+[Training](docs/models-and-metrics/just-bird-training.md).
 
 ## Audio samples
 

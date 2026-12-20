@@ -32,12 +32,12 @@ Needs the detection pipeline, PyTorch and ONNX Runtime in one env (install.py
 
 Usage
 -----
-    # The browser demo's models against models/Just-Bird-N_fp32.pt and models/Just-Bird-S_fp32.pt
-    python tests/onnx_graph_parity.py --onnx docs/models/Just-Bird-N_fp16.onnx docs/models/Just-Bird-S_fp16.onnx
+    # The browser demo's model against models/Just-Bird-N_fp32.pt
+    python tests/onnx_graph_parity.py --onnx docs/models/Just-Bird-N_fp16.onnx
 
     # Several graphs, other audio, results as JSON
-    python tests/onnx_graph_parity.py --onnx private_models/Just-Bird-S_fp32.onnx \\
-        docs/models/Just-Bird-S_fp16.onnx --audio my_recordings/ --json parity.json
+    python tests/onnx_graph_parity.py --onnx private_models/Just-Bird-N_fp32.onnx \\
+        docs/models/Just-Bird-N_fp16.onnx --audio my_recordings/ --json parity.json
 
 Exit code 0 when every graph passes, 1 otherwise.
 """
