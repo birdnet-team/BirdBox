@@ -82,8 +82,9 @@ repro = [
 # .onnx models (CPU). For a GPU, install onnxruntime-gpu instead, or use install.py.
 # requirements.txt and model_format_requirements/ use onnx 1.22.0 and onnxruntime 1.27.0.
 onnx = ["onnx>=1.17", "onnxruntime>=1.27,<1.33"]
-# .tflite models (model_format_requirements/: ai-edge-litert 2.1.5)
-tflite = ["ai-edge-litert>=2.1.5,<2.5"]
+# .tflite models (model_format_requirements/: ai-edge-litert 2.1.5). Tested up to 2.5.0: the same
+# detections as 2.1.5 on tests/test.wav and tests/parity_audio (confidences at most 0.00005 apart)
+tflite = ["ai-edge-litert>=2.1.5,<2.6"]
 # src/inference/onnx_export.py (the standalone graph: audio in, detections out)
 export = ["onnx>=1.17", "onnxruntime>=1.27,<1.33"]
 
