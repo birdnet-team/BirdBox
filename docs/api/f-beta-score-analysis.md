@@ -143,7 +143,7 @@ Apply a single confidence threshold to raw detections, then merge the surviving 
 
 ### Choosing Beta
 
-The beta parameter weights recall relative to precision in the F-beta formula [[25]](#ref-powers), [[27]](#ref-vanrijsbergen):
+The beta parameter weights recall relative to precision in the F-beta formula [[24]](#ref-powers), [[26]](#ref-vanrijsbergen):
 
 $$
 F_\beta = \frac{(1 + \beta^2) \cdot \text{precision} \cdot \text{recall}}{\beta^2 \cdot \text{precision} + \text{recall}}
@@ -179,7 +179,7 @@ Runtime grows with the number of thresholds.
 
 ### Optimal Matching
 
-By default, the Hungarian algorithm [[15]](#ref-kuhn) finds the globally optimal assignment of detections to labels at each threshold. This is order-independent and fully reproducible.
+By default, the Hungarian algorithm [[14]](#ref-kuhn) finds the globally optimal assignment of detections to labels at each threshold. This is order-independent and fully reproducible.
 
 Setting `use_optimal_matching=False` switches to greedy matching (first-come, first-served), which is faster for very large datasets but produces order-dependent results.
 
@@ -350,10 +350,10 @@ After running the sweep:
 ## References
 
 <a id="ref-kuhn"></a>
-**[15]** Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." *Naval Research Logistics Quarterly*, 2(1–2):83–97.
+**[14]** Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." *Naval Research Logistics Quarterly*, 2(1–2):83–97.
 
 <a id="ref-powers"></a>
-**[25]** Powers, D. M. (2020). "Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation." arXiv preprint arXiv:2010.16061.
+**[24]** Powers, D. M. (2020). "Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation." arXiv preprint arXiv:2010.16061.
 
 <a id="ref-vanrijsbergen"></a>
-**[27]** van Rijsbergen, C. J. (1979). *Information Retrieval* (2nd ed.). Butterworths, London.
+**[26]** van Rijsbergen, C. J. (1979). *Information Retrieval* (2nd ed.). Butterworths, London.

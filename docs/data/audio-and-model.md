@@ -1,6 +1,6 @@
 # Audio and Model Inputs
 
-BirdBox reads field recordings and a trained YOLO weights file, then maps neural-network class IDs to species using a named mapping in `src/config.py`. This page documents the accepted formats for the `--audio`, `--model`, and `--species-mapping` inputs. For CLI flags, defaults, and invocation examples see the [detect-birds](../cli/detect-birds.md) reference.
+BirdBox reads field recordings and a model file, then maps neural-network class IDs to species using a named mapping in `src/config.py`. This page documents the accepted formats for the `--audio`, `--model`, and `--species-mapping` inputs. For CLI flags, defaults, and invocation examples see the [detect-birds](../cli/detect-birds.md) reference.
 
 ---
 
@@ -27,21 +27,22 @@ Case is ignored (`.WAV` and `.wav` are both found).
 - **Batch mode:** Point `--audio` at a folder to process every supported file under it in one run. Batch mode starts at two recordings. A folder with one recording gives the same outputs as that file alone (see [Detection Output Formats](outputs.md#single-recording-and-batch-mode)). Outputs and evaluation identify recordings by file name only, so give each recording a unique name across subfolders.
 
 !!! warning "Lossy audio formats"
-    MP3 and OGG are supported via `soundfile`, but compression can hide faint calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[22]](#ref-macphail). If detections look weak on a compressed file, run the original WAV or FLAC recording before tuning thresholds. Converting an MP3 to WAV does not bring back what the compression removed. If only a compressed copy exists, a bitrate of 256 kbps or more keeps the losses small.
+    MP3 and OGG are supported via `soundfile`, but compression can hide faint calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers [[20]](#ref-macphail). If detections look weak on a compressed file, run the original WAV or FLAC recording before tuning thresholds. Converting an MP3 to WAV does not bring back what the compression removed. If only a compressed copy exists, a bitrate of 256 kbps or more keeps the losses small.
 
 ---
 
 ## Model files
 
-`--model` must point to a **YOLO-compatible** weights file loaded by Ultralytics. BirdBox supports three formats:
+`--model` takes a BirdBox model by name, `Just-Bird-N` (the default), with `--format` and `--precision` (see [Model Download](../installation.md#model-download)), or the path of a model file. Every model file holds the whole network, so BirdBox needs no network code to run it:
 
 | Format | Typical use | Runtime |
 | :--- | :--- | :--- |
-| `.pt` | PyTorch checkpoint. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
-| `.onnx` | Cross-platform deployment. Quantized variants available. | ONNX Runtime (GPU or CPU) |
-| `.tflite` | Edge devices and mobile targets. | LiteRT / ai-edge-litert (CPU) |
+| `.pt` | TorchScript, fp32. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
+| `.onnx` | Cross-platform deployment, weights stored as fp16. | ONNX Runtime (GPU or CPU) |
+| `.tflite` | Edge devices and mobile targets, weights stored as fp16. | LiteRT / ai-edge-litert (CPU) |
+| standalone `.onnx` | The whole pipeline in one graph: audio in, merged detections out. The [Demo](../demo.md) runs it. | ONNX Runtime (GPU or CPU) |
 
-The pretrained models on [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" } come as `.pt` in fp32 and as `.onnx` and `.tflite` in fp16 and int8 (see [Model Download](../installation.md#model-download)). The files with `standalone` in their name are not for `--model`. They run without BirdBox (see [Standalone ONNX Model](../installation.md#standalone-onnx-model)). Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }.
+Every format computes in fp32: fp16 only describes how the weights are stored (see [Model Types](../models-and-metrics/just-bird-model-types.md)). A standalone graph has no raw output, so `--no-merge` needs one of the other formats. Custom models can be trained with [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }. The YOLO11 models of BirdBox 2.2.2 and earlier need `pip install birdbox==2.2.2`.
 
 Each format needs an environment with its runtime. Install it before you switch formats.
 
@@ -67,11 +68,11 @@ Allowed values for the species-mapping parameter:
 Each key resolves to `id_to_ebird`, `ebird_to_name`, and display colors in `src/config.py`. The mapping name is stored in detection JSON as `model_config.species_mapping`.
 
 !!! danger "Mapping must match the model"
-    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Just-Bird_fp32.pt` with `Just-Bird`).
+    If `--species-mapping` does not match the class list the model was trained with, outputs carry **wrong eBird codes** with no error. Always pair model file and mapping from the same release (e.g. `Just-Bird-N_fp32.pt` with `Just-Bird`). BirdBox 2.3.0 reads the mapping from the model file when `--species-mapping` is not given.
 
 ---
 
 ## References
 
 <a id="ref-macphail"></a>
-**[22]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.
+**[20]** MacPhail, A. G., Yip, D. A., Knight, E. C., Hedley, R., Knaggs, M., Shonfield, J., Upham-Mills, E., & Bayne, E. M. (2024). "Audio data compression affects acoustic indices and reduces detections of birds by human listening and automated recognisers." *Bioacoustics*, 33(1):74–90.

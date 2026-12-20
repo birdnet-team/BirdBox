@@ -51,7 +51,7 @@ Compute a confusion matrix comparing filtered detection results against ground t
 | `0.5` | Strict | When annotations are precise and detailed |
 
 !!! info "Matching Algorithm"
-    The script always uses the **Hungarian algorithm** [[15]](#ref-kuhn) (optimal matching). This means the globally best assignment of detections to labels is found regardless of their order in the file. Results are fully reproducible.
+    The script always uses the **Hungarian algorithm** [[14]](#ref-kuhn) (optimal matching). This means the globally best assignment of detections to labels is found regardless of their order in the file. Results are fully reproducible.
 
 ### 1D IoU vs 2D IoU
 
@@ -251,7 +251,7 @@ This script sits at **Step 4** of the standard evaluation pipeline:
 ```
 Step 1  detect_birds.py --conf 0.001 --no-merge    ->  raw_detections.json
 Step 2  f_beta_score_analysis.py                   ->  f_beta_score_analysis/optimal_thresholds.csv
-Step 3  filter_and_merge_detections.py --conf 0.15 ->  simplified.csv
+Step 3  filter_and_merge_detections.py --conf 0.42 ->  simplified.csv
 Step 4  confusion_matrix_analysis.py               ->  confusion_matrix_analysis/
 ```
 
@@ -263,4 +263,4 @@ Step 4  confusion_matrix_analysis.py               ->  confusion_matrix_analysis
 ## References
 
 <a id="ref-kuhn"></a>
-**[15]** Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." *Naval Research Logistics Quarterly*, 2(1–2):83–97.
+**[14]** Kuhn, H. W. (1955). "The Hungarian method for the assignment problem." *Naval Research Logistics Quarterly*, 2(1–2):83–97.

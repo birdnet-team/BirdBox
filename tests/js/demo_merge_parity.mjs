@@ -25,7 +25,7 @@
  *   cd tests/js && npm install
  *   node demo_merge_parity.mjs [model.onnx] [--merge=fusion|reconstruct] [--conf=0.05,0.15,0.3,0.5] [--one-run] [audio.wav ...]
  *
- * Model: default docs/models/Just-Bird_fp16.onnx, the default model of the
+ * Model: default docs/models/Just-Bird-N_fp16.onnx, the default model of the
  * demo. The merge comes from the model's manifest entry (by file name), or
  * from --merge for models not in the manifest.
  *
@@ -41,7 +41,7 @@ const { reconstructSongs } = await import(new URL('docs/javascripts/demo/songs.j
 const { addGraphOutput, mergeGraph, FLOAT } = await import(new URL('docs/javascripts/demo/onnx-graph.js', root));
 
 const args = process.argv.slice(2);
-const MODEL = args.find(a => a.endsWith('.onnx')) || new URL('docs/models/Just-Bird_fp16.onnx', root).pathname;
+const MODEL = args.find(a => a.endsWith('.onnx')) || new URL('docs/models/Just-Bird-N_fp16.onnx', root).pathname;
 const manifest = JSON.parse(readFileSync(new URL('docs/models/manifest.json', root)));
 const METHOD = args.find(a => a.startsWith('--merge='))?.slice(8)
   || manifest.models.find(m => m.file === MODEL.split('/').pop())?.merge_method;

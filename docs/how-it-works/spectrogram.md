@@ -1,6 +1,6 @@
 # Spectrogram Generation
 
-BirdBox converts raw audio into log-floor mel spectrograms before running YOLO detection: log power in decibels minus each frequency band's noise floor.
+BirdBox converts raw audio into log-floor mel spectrograms before running the detector: log power in decibels minus each frequency band's noise floor.
 This page documents the complete preprocessing pipeline.
 Following these steps exactly lets you reproduce the same spectrogram representation used during both training and inference.
 
@@ -55,7 +55,7 @@ The spectrogram is not computed for the whole file at once. To bound the memory,
 
 ## Stage 3: Short-Time Fourier Transform
 
-The STFT is computed using `librosa.stft`[[23]](#ref-mcfee) with the following parameters. Note that the window length equals the FFT size to avoid zero-padding artifacts inside the analysis window.
+The STFT is computed using `librosa.stft`[[21]](#ref-mcfee) with the following parameters. Note that the window length equals the FFT size to avoid zero-padding artifacts inside the analysis window.
 
 | Parameter | Value | Notes |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ The ONNX graphs of the [Demo](../demo.md) and of `onnx_export.py` compute the sa
 
 ### Why flat-top?
 
-A flat-top window has a very flat passband in the frequency domain. This minimizes amplitude error for tonal signals, which is important for accurately representing bird vocalizations that may be near bin boundaries. This error between bins is known as scalloping loss [[8]](#ref-harris), and flat-top windows are designed to keep it small [[9]](#ref-heinzel).
+A flat-top window has a very flat passband in the frequency domain. This minimizes amplitude error for tonal signals, which is important for accurately representing bird vocalizations that may be near bin boundaries. This error between bins is known as scalloping loss [[7]](#ref-harris), and flat-top windows are designed to keep it small [[8]](#ref-heinzel).
 
 ---
 
@@ -129,7 +129,7 @@ features = (db[:, clip_frames] - floor + 3.0) * (100.0 / 48.0)   # -3..45 dB abo
 
 **Why a rolling floor.** Nothing after a clip changes its pixels, so a clip's boxes are final as soon as the audio reaches its end. A recording in progress gets the boxes of the saved file while it is still recording (see [Recording](demo-detection.md#recording) in the demo), and the boxes of a clip do not depend on where a minute starts. Just-Bird was trained with a floor over each clip's whole 60 s segment. With the rolling floor it scores level on the validation and hold-out recordings, and slightly better on long files (results in the [BirdBox-Train repository](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }, `holdout_ssn/RESULTS.md`).
 
-**Why not PCEN.** Per-Channel Energy Normalization (PCEN) is the common alternative. It was introduced for keyword spotting [[34]](#ref-wang). On recordings of natural environments it brings the distribution of magnitudes close to a Gaussian and decorrelates the frequency bands [[20]](#ref-lostanlen2019), and for bird flight calls it reduced overfitting to the time of day [[21]](#ref-lostanlenplos). With BirdBox's settings it kept about a quarter of the recording level in the image, so a model learned the level of its training recordings: with the Southern Sierra Nevada recordings played 12 dB louder, recall dropped from 0.53 to 0.38, and with the Hawai'i recordings 12 dB quieter it made many more faint false alarms. Its 1 s smoother also dimmed the quiet tail after a loud onset. Log-floor matched or beat PCEN on a site the models never saw, and its output does not change with the recording level (results in the [BirdBox-Train repository](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }, `holdout_ssn/RESULTS.md`).
+**Why not PCEN.** Per-Channel Energy Normalization (PCEN) is the common alternative. It was introduced for keyword spotting [[33]](#ref-wang). On recordings of natural environments it brings the distribution of magnitudes close to a Gaussian and decorrelates the frequency bands [[18]](#ref-lostanlen2019), and for bird flight calls it reduced overfitting to the time of day [[19]](#ref-lostanlenplos). With BirdBox's settings it kept about a quarter of the recording level in the image, so a model learned the level of its training recordings: with the Southern Sierra Nevada recordings played 12 dB louder, recall dropped from 0.53 to 0.38, and with the Hawai'i recordings 12 dB quieter it made many more faint false alarms. Its 1 s smoother also dimmed the quiet tail after a loud onset. Log-floor matched or beat PCEN on a site the models never saw, and its output does not change with the recording level (results in the [BirdBox-Train repository](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" }, `holdout_ssn/RESULTS.md`).
 
 ### Frame Grid
 
@@ -180,7 +180,7 @@ fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
 | `vmax` | `100.0` |
 
 !!! warning "Exact Parameters Required"
-    The `vmin` and `vmax` values are baked into the model's training distribution. Using a different colormap or rescaling will shift pixel intensities relative to what the YOLO model was trained on, causing unpredictable detection results.
+    The `vmin` and `vmax` values are baked into the model's training distribution. Using a different colormap or rescaling will shift pixel intensities relative to what the model was trained on, causing unpredictable detection results.
 
 ---
 
@@ -215,19 +215,19 @@ The table below summarizes every numerical parameter across all stages for quick
 ## References
 
 <a id="ref-harris"></a>
-**[8]** Harris, F. J. (1978). "On the use of windows for harmonic analysis with the discrete Fourier transform." *Proceedings of the IEEE*, 66(1):51–83.
+**[7]** Harris, F. J. (1978). "On the use of windows for harmonic analysis with the discrete Fourier transform." *Proceedings of the IEEE*, 66(1):51–83.
 
 <a id="ref-heinzel"></a>
-**[9]** Heinzel, G., Rüdiger, A., & Schilling, R. (2002). "Spectrum and spectral density estimation by the Discrete Fourier transform (DFT), including a comprehensive list of window functions and some new flat-top windows." Technical report, Max-Planck-Institut für Gravitationsphysik (Albert-Einstein-Institut), Hannover.
+**[8]** Heinzel, G., Rüdiger, A., & Schilling, R. (2002). "Spectrum and spectral density estimation by the Discrete Fourier transform (DFT), including a comprehensive list of window functions and some new flat-top windows." Technical report, Max-Planck-Institut für Gravitationsphysik (Albert-Einstein-Institut), Hannover.
 
 <a id="ref-lostanlen2019"></a>
-**[20]** Lostanlen, V., Salamon, J., Cartwright, M., McFee, B., Farnsworth, A., Kelling, S., & Bello, J. P. (2019). "Per-channel energy normalization: Why and how." *IEEE Signal Processing Letters*, 26(1):39–43.
+**[18]** Lostanlen, V., Salamon, J., Cartwright, M., McFee, B., Farnsworth, A., Kelling, S., & Bello, J. P. (2019). "Per-channel energy normalization: Why and how." *IEEE Signal Processing Letters*, 26(1):39–43.
 
 <a id="ref-lostanlenplos"></a>
-**[21]** Lostanlen, V., Salamon, J., Farnsworth, A., Kelling, S., & Bello, J. P. (2019). "Robust sound event detection in bioacoustic sensor networks." *PLOS ONE*, 14(10):e0214168.
+**[19]** Lostanlen, V., Salamon, J., Farnsworth, A., Kelling, S., & Bello, J. P. (2019). "Robust sound event detection in bioacoustic sensor networks." *PLOS ONE*, 14(10):e0214168.
 
 <a id="ref-mcfee"></a>
-**[23]** McFee, B., et al. (2015). "librosa: Audio and Music Signal Analysis in Python." Proceedings of the 14th Python in Science Conference (SciPy).
+**[21]** McFee, B., et al. (2015). "librosa: Audio and Music Signal Analysis in Python." Proceedings of the 14th Python in Science Conference (SciPy).
 
 <a id="ref-wang"></a>
-**[34]** Wang, Y., Getreuer, P., Hughes, T., Lyon, R. F., & Saurous, R. A. (2017). "Trainable frontend for robust and far-field keyword spotting." Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), 5670–5674.
+**[33]** Wang, Y., Getreuer, P., Hughes, T., Lyon, R. F., & Saurous, R. A. (2017). "Trainable frontend for robust and far-field keyword spotting." Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), 5670–5674.

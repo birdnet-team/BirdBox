@@ -1,10 +1,10 @@
 {
   "models": [
     {
-      "file": "Just-Bird_fp16.onnx",
-      "label": "Just-Bird_fp16.onnx (recommended)",
+      "file": "Just-Bird-N_fp16.onnx",
+      "label": "Just-Bird-N",
       "merge_method": "fusion",
-      "conf": 0.15,
+      "conf": 0.42,
       "phrase_gap": 0.05,
       "species_mapping": "Just-Bird",
       "names": {

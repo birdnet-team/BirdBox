@@ -2,7 +2,7 @@
 
 This chapter describes the available models, gives insight into the underlying dataset splits and demonstrates their performance based on individual evaluation and testsets with various metrics.
 
-BirdBox accepts YOLO models in multiple formats such as `.pt`, `.onnx` and `.tflite`.
+BirdBox's models come in several formats: `.pt` (TorchScript), `.onnx`, `.tflite` and a standalone `.onnx` graph.
 Trained models for this task can be found on the [TUC-Cloud](https://tuc.cloud/index.php/s/ET4KE4LdSaysSSL){ target="_blank" rel="noopener noreferrer" }.
 Alternatively, you can train your own model on a custom dataset by using the code available in the [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train){ target="_blank" rel="noopener noreferrer" } repository.
 
@@ -57,7 +57,7 @@ See [Just-Bird Data Splits](just-bird-training.md#data-splits) for the counts.
 There exist multiple reasons why the 70/15/15 split of each dataset is not trivial:
 
 1. consecutive three-second clips overlap by half, so neighbouring clips share audio and must not end up in different splits
-2. temporally adjacent recordings may record the same bird with the same background noise twice [[28]](#ref-roberts)
+2. temporally adjacent recordings may record the same bird with the same background noise twice [[27]](#ref-roberts)
 3. single three-second clips often contain multiple annotations from different species
 
 The first and second problem can be solved by **dividing** the soundscape recordings **into one-minute chunks** before any data is split.
@@ -100,7 +100,7 @@ This behavior is intended. See [How it works](../how-it-works/overview.md).
 
 Because BirdBox is capable of running different models for the detection, it has to manage multiple different id to species mappings.
 The possible mappings are defined in `SPECIES_MAPPING` in [src/config.py](https://github.com/birdnet-team/BirdBox/blob/main/src/config.py){ target="_blank" rel="noopener noreferrer" }.
-Those mappings directly refer to the utilized conf.yaml during the training of the corresponding YOLO-model.
+Those mappings directly refer to the conf.yaml used to train the corresponding model.
 
 The class-id decoding depends on the selected mapping.
 This mapping is set like this:
@@ -117,4 +117,4 @@ This mapping is set like this:
 ## References
 
 <a id="ref-roberts"></a>
-**[28]** Roberts, D. R., et al. (2017). "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure." *Ecography*, 40(8):913–929.
+**[27]** Roberts, D. R., et al. (2017). "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure." *Ecography*, 40(8):913–929.

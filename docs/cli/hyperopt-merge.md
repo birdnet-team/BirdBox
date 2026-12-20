@@ -95,13 +95,13 @@ Direct call to `hyperopt_merge.py` without the shell driver:
 | :--- | :--- | :--- |
 | `--phrase-gaps` | In F-beta, after filtering by confidence. Window fusion only (the default). | No. One `raw_detections.json` is enough. |
 | `--song-gaps` | In F-beta, after filtering by confidence. Only with `--merge reconstruct`. | No. One `raw_detections.json` is enough. |
-| `--nms-ious` | Inside YOLO during [`detect_birds.py --no-merge`](detect-birds.md) | **Yes.** One raw dump per NMS value. |
+| `--nms-ious` | Inside each window during [`detect_birds.py --no-merge`](detect-birds.md) | **Yes.** One raw dump per NMS value. |
 | Confidence | Swept automatically at every grid point | No |
 
 `--iou-threshold` (matching detections to labels) is **not** part of this grid. Keep it at the evaluation default (`0.25`) so scores stay comparable to `run_pipeline.sh`.
 
 !!! warning "Detection is the expensive part"
-    The gap is applied in F-beta on an existing dump, so many gap values are cheap. `--nms-iou` is applied inside YOLO, so each NMS value is a full inference pass over the test set. Option A in `run_hpo.sh` never re-detects. Option B runs detection once per `--nms-ious` value.
+    The gap is applied in F-beta on an existing dump, so many gap values are cheap. `--nms-iou` is applied inside each window during detection, so each NMS value is a full inference pass over the test set. Option A in `run_hpo.sh` never re-detects. Option B runs detection once per `--nms-ious` value.
 
 ---
 
@@ -115,10 +115,10 @@ Direct call to `hyperopt_merge.py` without the shell driver:
 | `--merge` | `CHOICE` / `auto` | No | Merge method to score: `auto`, `fusion` or `reconstruct`. `auto` uses the method in the detections JSON, which is window fusion for Just-Bird. |
 | `--phrase-gaps` | `FLOAT [...]` / `0.0 0.025 0.05 0.1 0.2` | No | Phrase gaps in seconds to try with window fusion. |
 | `--song-gaps` | `FLOAT [...]` / `0.0 0.1 0.2 0.5 1.0 2.0` | No | Song gaps in seconds to try with `--merge reconstruct`. Ignored with fusion. |
-| `--nms-ious` | `FLOAT [...]` / unset | No | If set, re-run detect `--no-merge` **once per NMS IoU** (the expensive path), then sweep the gap on each dump. Requires `--model`, `--audio`, and `--species-mapping`. Omit this to reuse one dump (Option A). |
-| `--model` | `PATH` / none | With `--nms-ious` | Frozen YOLO checkpoint. |
+| `--nms-ious` | `FLOAT [...]` / unset | No | If set, re-run detect `--no-merge` **once per NMS IoU** (the expensive path), then sweep the gap on each dump. Requires `--model` and `--audio`. Omit this to reuse one dump (Option A). |
+| `--model` | `NAME` or `PATH` / none | With `--nms-ious` | A BirdBox model (`Just-Bird-N`) or a model file, as for [`detect_birds.py`](detect-birds.md). |
 | `--audio` | `PATH` / none | With `--nms-ious` | Audio file or directory (typically the test set `soundscape_data/` folder). |
-| `--species-mapping` | `CHOICE` / none | With `--nms-ious` | `Just-Bird`. Must match the model. See [species mapping](../data/audio-and-model.md#species-mapping). |
+| `--species-mapping` | `CHOICE` / from the model | No | `Just-Bird`. Only for your own models; must match the model. See [species mapping](../data/audio-and-model.md#species-mapping). |
 | `--detect-conf` | `FLOAT` / `0.001` | No | Confidence used when re-running detect for `--nms-ious`. Keep it low so F-beta can sweep later. |
 | `--detect-workers` | `INT` / `8` | No | CPU workers for those detect passes. |
 | `--iou-threshold` | `FLOAT` / `0.25` | No | IoU for matching detections to labels. Use the same value as [`f_beta_score_analysis.py`](f-beta-score-analysis.md). |
@@ -145,14 +145,14 @@ The gap is applied **inside** F-beta, after filtering by confidence. That is the
 
 ### NMS IoU Values
 
-`--nms-ious` lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside YOLO on each 3 s window. Changing it changes which boxes are written to `raw_detections.json`, so the script calls `detect_birds.py --no-merge` **once per value**. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.
+`--nms-ious` lists the NMS IoU values to try. NMS removes duplicate boxes at detection time, inside each 3 s window. Changing it changes which boxes are written to `raw_detections.json`, so the script calls `detect_birds.py --no-merge` **once per value**. That is the main compute cost of Option B. Four NMS values mean four full test set inference runs.
 
 !!! info "NMS and the merge are different stages"
     NMS removes overlapping boxes *within* a window. The merge then joins the surviving boxes *across* windows and time. Searching both is a product grid (NMS values × gaps), and each cell still sweeps confidence.
 
 ### Training Search and This Search
 
-Training hyperparameter search is a separate, optional tool in [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train). It retrains YOLO (learning rate, mixup and more) and scores every trial with one fixed set of merge settings. So trials differ only by training recipe.
+Training hyperparameter search is a separate, optional tool in [BirdBox-Train](https://github.com/birdnet-team/BirdBox-Train). It retrains the YOLO detector of BirdBox 2.2.2 and earlier (learning rate, mixup and more) and scores every trial with one fixed set of merge settings. So trials differ only by training recipe.
 
 If you later copy a winning `best.pt` into `models/`, this page is where you can retune the merge settings on labeled audio. Neither search is required for ordinary detection or evaluation.
 
@@ -221,9 +221,8 @@ This is the default option in `run_hpo.sh`. Wall time is F-beta only (one dump, 
 === "Command"
     ```bash
     python src/evaluation/hyperopt_merge.py \
-        --model models/Just-Bird_fp32.pt \
+        --model Just-Bird-N \
         --audio datasets/Northeastern-US_testset/soundscape_data \
-        --species-mapping Just-Bird \
         --labels datasets/Northeastern-US_testset/annotations.csv \
         --output-path results/Just-Bird/hyperopt_merge \
         --nms-ious 0.5 0.6 0.7 0.8 \
