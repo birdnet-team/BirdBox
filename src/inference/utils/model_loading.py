@@ -181,6 +181,28 @@ class Network:
         raise NotImplementedError
 
 
+def load_exported_program(path: str, extra_files: Optional[Dict[str, str]] = None):
+    """``torch.export.load`` of a ``.pt2``, without PyTorch's warnings about the file's format.
+
+    The ``.pt2`` is saved with PyTorch 2.7, the oldest version BirdBox supports. PyTorch 2.8
+    changed the archive format and reads the 2.7 one through its fallback for older files, after
+    logging a failed attempt with a traceback and a deprecation note on every load. 2.7 cannot read
+    the newer format. The fallback works up to 2.16.0, the newest version BirdBox allows (#127).
+    A file that cannot be read still raises an error.
+    """
+    import logging
+
+    import torch
+
+    log = logging.getLogger("torch.export")
+    level = log.level
+    log.setLevel(logging.ERROR)
+    try:
+        return torch.export.load(path, extra_files=extra_files)
+    finally:
+        log.setLevel(level)
+
+
 class ExportedProgramNetwork(Network):
     """A ``torch.export`` program (.pt2): the network as ATen operations, no model code needed."""
 
@@ -195,7 +217,7 @@ class ExportedProgramNetwork(Network):
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = device
         extra = {"birdbox.json": ""}
-        program = torch.export.load(self.path, extra_files=extra)
+        program = load_exported_program(self.path, extra)
         if device != "cpu":
             # The program is saved for the CPU; the pass moves its weights and constants
             from torch.export.passes import move_to_device_pass

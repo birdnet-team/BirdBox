@@ -7,9 +7,7 @@ import pytest
 
 @pytest.fixture
 def onnx_export():
-    torch = pytest.importorskip("torch")  # CI runs the unit tests without PyTorch
-    if not hasattr(torch.jit, "script"):
-        pytest.skip("onnx_export.py needs TorchScript, which PyTorch 2.16 removed (#127)")
+    pytest.importorskip("torch")  # CI runs the unit tests without PyTorch
     from inference import onnx_export
     return onnx_export
 
