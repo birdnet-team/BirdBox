@@ -11,10 +11,12 @@ windowing, non-maximum suppression, pixel to time/frequency mapping, and song
 reconstruction. A consumer therefore only needs an ONNX runtime, no librosa,
 matplotlib or PyTorch.
 
-The network comes from the model's TorchScript file (``Just-Bird-N_fp32.pt``): its
-output is (clips, 4 + classes, candidates), boxes as centre x, y, width and height in
-pixels, then the class scores. No network code is needed; the graph is traced through
-the TorchScript module.
+The network comes from the model's ``torch.export`` program (``Just-Bird-N_fp32.pt2``) or
+BirdBox 2.3.0's TorchScript file (``Just-Bird-N_fp32.pt``, PyTorch 2.15 or older): its output
+is (clips, 4 + classes, candidates), boxes as centre x, y, width and height in pixels, then
+the class scores. No network code is needed. The graph is built with PyTorch's
+TorchScript-based ONNX exporter (``dynamo=False``), which PyTorch 2.16 still has; the
+merge functions are compiled for it with ``torch.jit.script_if_tracing`` (#127).
 
 Graph interface
 ---------------
@@ -84,8 +86,8 @@ Known deviations from detect_birds.py
   matters at very low confidence thresholds.
 
 Usage:
-    python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --precision fp16
-    python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --output-path build/bird.onnx
+    python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt2 --precision fp16
+    python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt2 --output-path build/bird.onnx
 
 ``--precision fp16`` stores the network's weights as fp16 and computes in fp32 (a Cast
 after each weight): the file halves, the arithmetic stays that of the fp32 graph. The
@@ -122,7 +124,7 @@ else:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import config
 
-DEFAULT_PT_MODEL = "models/Just-Bird-N_fp32.pt"
+DEFAULT_PT_MODEL = "models/Just-Bird-N_fp32.pt2"
 DEFAULT_OUTPUT_TEMPLATE = "private_models/{model_name}_{precision}.onnx"
 DEFAULT_OPSET = 17  # operation set version
 
@@ -477,7 +479,7 @@ def _nms_symbolic(g, boxes, scores, max_output_per_class, iou_threshold, score_t
 
 # ONNX NonMaxSuppression as a PyTorch operator (birdbox::nms): eager it runs _nms_impl, in the ONNX
 # export it becomes the ONNX operator. An operator, unlike a Python autograd.Function, stays in a graph
-# traced by torch.jit.trace, which the export of a TorchScript network needs (_traced_for_export).
+# traced by torch.jit.trace, which the export of a 2.3.0 TorchScript network needs (_traced_for_export).
 if not hasattr(torch.ops, "birdbox") or not hasattr(torch.ops.birdbox, "nms"):
     _BIRDBOX_LIB = torch.library.Library("birdbox", "DEF")
     _BIRDBOX_LIB.define("nms(Tensor boxes, Tensor scores, Tensor max_output_per_class, "
@@ -490,7 +492,7 @@ if not hasattr(torch.ops, "birdbox") or not hasattr(torch.ops.birdbox, "nms"):
 # Song reconstruction
 # --------------------------------------------------------------------------- #
 
-@torch.jit.script
+@torch.jit.script_if_tracing
 def reconstruct_songs_tensor(raw: torch.Tensor, song_gap: torch.Tensor) -> torch.Tensor:
     """
     Merge temporally adjacent detections into songs.
@@ -606,7 +608,7 @@ def reconstruct_songs_tensor(raw: torch.Tensor, song_gap: torch.Tensor) -> torch
     return songs.index_select(0, torch.argsort(songs[:, 0]))
 
 
-@torch.jit.script
+@torch.jit.script_if_tracing
 def _frequency_iou_tensor(low_a, high_a, low_b, high_b):
     """1D IoU of two frequency intervals. Zero when they do not overlap."""
     intersection = torch.minimum(high_a, high_b) - torch.maximum(low_a, low_b)
@@ -616,7 +618,7 @@ def _frequency_iou_tensor(low_a, high_a, low_b, high_b):
     return torch.where(no_overlap | (union <= 0), torch.zeros_like(iou), iou)
 
 
-@torch.jit.script
+@torch.jit.script_if_tracing
 def reconstruct_songs_tensor_freq(
     raw: torch.Tensor,
     song_gap: torch.Tensor,
@@ -725,7 +727,7 @@ def reconstruct_songs_tensor_freq(
     return songs.index_select(0, torch.argsort(songs[:, 0]))
 
 
-@torch.jit.script
+@torch.jit.script_if_tracing
 def link_songs_tensor(
     raw: torch.Tensor,
     song_gap: torch.Tensor,
@@ -821,7 +823,7 @@ def link_songs_tensor(
     return songs.index_select(0, torch.argsort(songs[:, 0]))
 
 
-@torch.jit.script
+@torch.jit.script_if_tracing
 def fuse_windows_tensor(
     raw: torch.Tensor,
     clip_length: float,
@@ -907,7 +909,7 @@ def fuse_windows_tensor(
     return fused[:written], counts[:written]
 
 
-@torch.jit.script
+@torch.jit.script_if_tracing
 def nested_keep_tensor(fused: torch.Tensor, ratio: float) -> torch.Tensor:
     """
     Keep mask (float 0/1) for the fused rows of ``fuse_windows_tensor``: 0 for
@@ -988,7 +990,7 @@ class BirdDetectionGraph(nn.Module):
     """
     Audio in, merged songs out.
 
-    Wraps the detection network (TorchScript) with the feature extraction of
+    Wraps the detection network (.pt2 program or TorchScript) with the feature extraction of
     ``src/inference/utils/log_floor.py`` (log-floor), the box decoding of
     ``src/inference/detect_birds.py``, and song reconstruction.
 
@@ -1700,26 +1702,90 @@ class SongReconstructor(nn.Module):
 # Export
 # --------------------------------------------------------------------------- #
 
+def _dynamic_batch_for_tracing(module: torch.fx.GraphModule) -> None:
+    """
+    Keep the batch size of a ``.pt2`` network dynamic in the ONNX export's trace.
+
+    The program reads the batch size with ``aten.sym_size`` and passes it to ``aten.view``,
+    ``aten.reshape`` and ``aten.repeat`` as operator calls, which the tracer records with the
+    example's number: the graph would then take only that many clips. ``Tensor.size`` and the
+    Tensor methods of the same names are traced with dynamic sizes, as in the TorchScript
+    network. The computation does not change.
+    """
+    graph = module.graph
+    methods = {torch.ops.aten.view.default: "view", torch.ops.aten.reshape.default: "reshape",
+               torch.ops.aten.repeat.default: "repeat"}
+    for node in list(graph.nodes):
+        if node.op != "call_function":
+            continue
+        if node.target is torch.ops.aten.sym_size.int:
+            with graph.inserting_after(node):
+                replacement = graph.call_method("size", node.args)
+        elif node.target in methods and any(isinstance(d, torch.fx.Node) for d in node.args[1]):
+            with graph.inserting_after(node):
+                replacement = graph.call_method(methods[node.target], (node.args[0], *node.args[1]))
+        else:
+            continue
+        node.replace_all_uses_with(replacement)
+        graph.erase_node(node)
+    graph.lint()
+    module.recompile()
+
+
+class _ExportedNetwork(nn.Module):
+    """The module of a ``.pt2`` program, which is exported in eval mode and refuses ``train()`` and
+    ``eval()``: this wrapper ends the mode switch of the graph around it (``BirdDetectionGraph.eval()``)."""
+
+    def __init__(self, module: nn.Module):
+        super().__init__()
+        # The program checks its input's shape in Python before each call, which the ONNX export's
+        # tracer cannot follow (SymInts). The inputs here are the graph's own clip images.
+        module.validate_inputs = False
+        _dynamic_batch_for_tracing(module)
+        self.module = module
+
+    def train(self, mode: bool = True) -> "_ExportedNetwork":
+        self.training = mode
+        return self
+
+    def forward(self, images: torch.Tensor) -> torch.Tensor:
+        return self.module(images)
+
+
 def load_detection_model(pt_model: str) -> Tuple[nn.Module, int, Dict[int, str], Dict]:
     """
-    Load a model's TorchScript network for export (``torch.jit.load``, on the CPU).
+    Load a model's network for export, on the CPU: a ``.pt2`` (``torch.export.load``) or
+    BirdBox 2.3.0's TorchScript ``.pt`` (``torch.jit.load``, PyTorch 2.15 or older).
 
     Returns:
-        network: The TorchScript module in eval mode
+        network: The network module (eval mode)
         image_size: Input image size (256)
         names: Class index to name mapping (the file's metadata, else {0: "bird"})
         metadata: The export's metadata (model, default_conf, ...), may be empty
     """
     extra = {"birdbox.json": ""}
-    try:
-        network = torch.jit.load(pt_model, map_location="cpu", _extra_files=extra)
-    except RuntimeError as exc:
+    if Path(pt_model).suffix.lower() == ".pt2":
+        try:
+            from .utils.model_loading import load_exported_program
+        except ImportError:
+            from utils.model_loading import load_exported_program
+        network = _ExportedNetwork(load_exported_program(pt_model, extra).module())
+    elif not hasattr(torch.jit, "load"):
         raise SystemExit(
-            f"Error: {pt_model} is not a TorchScript file ({exc.__class__.__name__}). The exporter takes the "
-            "model's .pt release file (Just-Bird-N_fp32.pt). YOLO checkpoints of "
-            "BirdBox 2.2.2 and earlier need that version's exporter."
+            f"Error: {pt_model} is a TorchScript file, which PyTorch {torch.__version__} cannot load "
+            f"(PyTorch 2.16 removed TorchScript). Export from {Path(pt_model).with_suffix('.pt2').name} "
+            "instead, or use PyTorch 2.15 or older."
         )
-    network.eval()
+    else:
+        try:
+            network = torch.jit.load(pt_model, map_location="cpu", _extra_files=extra)
+        except RuntimeError as exc:
+            raise SystemExit(
+                f"Error: {pt_model} is not a TorchScript file ({exc.__class__.__name__}). The exporter takes the "
+                "model's .pt2 release file (Just-Bird-N_fp32.pt2). YOLO checkpoints of "
+                "BirdBox 2.2.2 and earlier need that version's exporter."
+            )
+        network.eval()
     for parameter in network.parameters():
         parameter.requires_grad = False
     metadata = json.loads(extra["birdbox.json"]) if extra["birdbox.json"] else {}
@@ -1920,9 +1986,10 @@ STREAM_DOMAIN = "birdbox.stream"
 
 def _traced_for_export(graph: BirdDetectionGraph, module: nn.Module, inputs: Tuple) -> nn.Module:
     """
-    The module to give torch.onnx.export. With a TorchScript network, a ScriptModule traced by
-    torch.jit.trace: the ONNX exporter's own tracer rejects calls of a scripted submodule
-    ("not part of the active trace"), torch.jit.trace records them, and the exporter inlines them.
+    The module to give torch.onnx.export. With a ``.pt2`` network, the module itself. With a
+    TorchScript network (a 2.3.0 ``.pt``), a ScriptModule traced by torch.jit.trace: the ONNX
+    exporter's own tracer rejects calls of a scripted submodule ("not part of the active trace"),
+    torch.jit.trace records them, and the exporter inlines them.
     """
     if not isinstance(graph.network, torch.jit.ScriptModule):
         return module
@@ -2358,7 +2425,7 @@ def build_output_path(output_path: Optional[str], pt_model: str, precision: str)
     if output_path is not None:
         return Path(output_path)
 
-    # Released .pt files carry their weight data type (Just-Bird-N_fp32.pt). Drop it,
+    # Released model files carry their weight data type (Just-Bird-N_fp32.pt2). Drop it,
     # so the export is named after the export precision only (Just-Bird-N_fp16.onnx).
     model_name = re.sub(r"_(fp32|fp16|int8)$", "", Path(pt_model).stem)
     return Path(
@@ -2372,17 +2439,17 @@ def build_output_path(output_path: Optional[str], pt_model: str, precision: str)
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Export a BirdBox model (its TorchScript .pt file) to one ONNX graph with audio "
+            "Export a BirdBox model (its .pt2 file) to one ONNX graph with audio "
             "preprocessing, NMS, and the merge of the windows included."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Default: models/Just-Bird-N_fp32.pt -> private_models/Just-Bird-N_fp32.onnx
+  # Default: models/Just-Bird-N_fp32.pt2 -> private_models/Just-Bird-N_fp32.onnx
   python src/inference/onnx_export.py
 
   # fp16 weights (fp32 compute), the Demo's and the release's standalone graph
-  python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt --precision fp16 \\
+  python src/inference/onnx_export.py --pt-model models/Just-Bird-N_fp32.pt2 --precision fp16 \\
       --output-path docs/models/Just-Bird-N_fp16.onnx
 
   # Explicit output path
@@ -2397,7 +2464,7 @@ Examples:
         "--pt-model",
         type=str,
         default=DEFAULT_PT_MODEL,
-        help=f"Path to the trained .pt model to convert (default: {DEFAULT_PT_MODEL})",
+        help=f"The model's .pt2 file, or BirdBox 2.3.0's TorchScript .pt (default: {DEFAULT_PT_MODEL})",
     )
     parser.add_argument(
         "--output-path",

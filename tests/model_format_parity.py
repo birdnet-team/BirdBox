@@ -2,9 +2,10 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Compare model formats (.pt, .onnx, .tflite, standalone .onnx) for detection parity.
+Compare model formats (.pt2, .pt, .onnx, .tflite, standalone .onnx) for detection parity.
 
-The PyTorch model (.pt) is the baseline. Every other format is run on the same
+The PyTorch model is the baseline: the .pt2 (torch.export), else a TorchScript .pt (BirdBox
+2.3.0; it needs PyTorch 2.15 or older). Every other format is run on the same
 recordings and matched against the baseline detections, so you can confirm that
 converting or quantizing a model does not drop performance radically.
 
@@ -60,7 +61,7 @@ pass ``--force`` to recompute.
 
 Adding or removing models
 --------------------------
-Drop model files into the relevant models folder. Any file ending in .pt, .onnx
+Drop model files into the relevant models folder. Any file ending in .pt2, .pt, .onnx
 or .tflite is picked up automatically, the standalone graph too
 (Just-Bird-N_standalone_fp16.onnx), so new exports work with no code changes.
 
@@ -104,7 +105,7 @@ _SINGLE_SUITE_DEFAULT_REPORT = REPO_ROOT / "docs" / "data" / "model-types.md"
 _SINGLE_SUITE_DEFAULT_RESULTS_DIR = TESTS_DIR / "parity_results"
 
 # Default suite configuration (what runs when no path flags are given).
-# One suite per model: every file is compared with the .pt file of the same model.
+# One suite per model: every file is compared with the PyTorch file of the same model.
 JUST_BIRD_N_SUITE: Dict = {
     "title": "Just-Bird-N",
     "models_dir": TESTS_DIR / "models_for_test_just_bird_n",
@@ -116,11 +117,12 @@ DEFAULT_SUITES = [JUST_BIRD_N_SUITE]
 # Species mapping fallback when filenames do not match a known model family.
 DEFAULT_SPECIES_MAPPING = "Just-Bird"
 
-# The baseline every other format is compared against.
-BASELINE_FORMAT = ".pt"
+# The baseline every other format is compared against, in order of preference.
+BASELINE_FORMATS = (".pt2", ".pt")
 
 # The conda env per format (--conda-env-per-format). Extensions not listed here are skipped.
 ENV_FOR_FORMAT: Dict[str, str] = {
+    ".pt2": "birdbox-pt",
     ".pt": "birdbox-pt",
     ".onnx": "birdbox-onnx",
     ".tflite": "birdbox-tflite",
@@ -274,9 +276,12 @@ def discover_models(models_dir: Path) -> List[Path]:
 
 
 def pick_baseline(models: List[Path]) -> Optional[Path]:
-    """Choose the .pt baseline (prefers a file named like Just-Bird-N_fp32.pt)."""
-    candidates = [m for m in models if m.suffix.lower() == BASELINE_FORMAT]
-    if not candidates:
+    """Choose the PyTorch baseline: a .pt2, else a .pt (prefers a file named like Just-Bird-N_fp32.pt2)."""
+    for suffix in BASELINE_FORMATS:
+        candidates = [m for m in models if m.suffix.lower() == suffix]
+        if candidates:
+            break
+    else:
         return None
     for model in candidates:
         if "just-bird" in model.stem.lower():
@@ -1021,7 +1026,7 @@ def run_orchestrator(args: argparse.Namespace) -> int:
     baseline_model = pick_baseline(models)
     if baseline_model is None:
         print(
-            f"Error: no {BASELINE_FORMAT} baseline model in {models_dir}. "
+            f"Error: no {' or '.join(BASELINE_FORMATS)} baseline model in {models_dir}. "
             "The comparison needs a PyTorch model as the reference.",
             file=sys.stderr,
         )
@@ -1111,7 +1116,7 @@ def _print_console_summary(results: List[Dict], baseline_result: Dict) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Compare model formats against the .pt baseline for parity.",
+        description="Compare model formats against the PyTorch (.pt2) baseline for parity.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(

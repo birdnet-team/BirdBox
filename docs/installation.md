@@ -136,7 +136,7 @@ birdbox-detect --audio recording.wav --model Just-Bird-N --format onnx --precisi
 
 | `--format` | File | Runs with | `--precision` |
 | :--- | :--- | :--- | :--- |
-| `pt` (default) | `Just-Bird-N_fp32.pt` | PyTorch, on the CPU or an NVIDIA GPU | `fp32` |
+| `pt` (default) | `Just-Bird-N_fp32.pt2` | PyTorch, on the CPU or an NVIDIA GPU | `fp32` |
 | `onnx` | `Just-Bird-N_fp16.onnx` | ONNX Runtime, on the CPU or an NVIDIA GPU | `fp16` |
 | `tflite` | `Just-Bird-N_fp16.tflite` | LiteRT, on the CPU | `fp16` |
 | `standalone` | `Just-Bird-N_standalone_fp16.onnx` | ONNX Runtime: the whole pipeline in one graph, see [below](#standalone-onnx-model) | `fp16` |
@@ -173,7 +173,7 @@ The YOLO11 models of BirdBox 2.2.2 and earlier (`Just-Bird_fp32.pt`, Birds-With-
     === "Windows (PowerShell)"
 
         ```powershell
-        Get-FileHash Just-Bird-N_fp32.pt -Algorithm SHA256
+        Get-FileHash Just-Bird-N_fp32.pt2 -Algorithm SHA256
         ```
 
         Compare the hash with the line for that file in `SHA256SUMS.txt`.
@@ -214,9 +214,9 @@ The pipeline scripts use the environment that is active. If the repository folde
 
 | `--model-format` | Runs | On an NVIDIA GPU |
 | :--- | :--- | :--- |
-| `pt` (default) | `.pt` | Yes, with driver 450 or newer |
-| `onnx` | `.pt`, `.onnx` and the standalone graph | Yes, with driver 525 or newer |
-| `tflite` | `.pt` and `.tflite` | No, CPU only |
+| `pt` (default) | `.pt2` | Yes, with driver 450 or newer |
+| `onnx` | `.pt2`, `.onnx` and the standalone graph | Yes, with driver 525 or newer |
+| `tflite` | `.pt2` and `.tflite` | No, CPU only |
 
 Blackwell GPUs need driver 570 or newer. Use a separate environment for each format.
 

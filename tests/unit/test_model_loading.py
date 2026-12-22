@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
-"""Decoding the network's output: threshold, strongest class, NMS inside a clip, as the ONNX graph."""
+"""Decoding the network's output: threshold, strongest class, NMS inside a clip, as the ONNX graph.
+Loading a .pt2 (torch.export) and a TorchScript .pt where PyTorch has no TorchScript."""
+
+import json
 
 import numpy as np
 import pytest
@@ -59,4 +62,47 @@ def test_unknown_format_and_yolo_checkpoint(tmp_path):
     old = tmp_path / "Just-Bird_fp32.pt"
     old.write_bytes(b"not a TorchScript zip")
     with pytest.raises(RuntimeError, match="2.2.2"):
+        load_network(str(old), device="cpu")
+
+
+def tiny_program(tmp_path, meta):
+    """A .pt2 of a small network in BirdBox's output layout (N, 4 + 1, Q = 3), with metadata."""
+    torch = pytest.importorskip("torch")
+
+    class Net(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.scale = torch.nn.Parameter(torch.tensor(2.0))
+
+        def forward(self, images):
+            n = images.shape[0]
+            boxes = torch.tensor([[50.0, 60.0, 10.0, 20.0]] * 3).T.expand(n, 4, 3)
+            score = images.mean(dim=(1, 2, 3)).reshape(n, 1, 1).expand(n, 1, 3) * self.scale
+            return torch.cat([boxes, score], dim=1)
+
+    batch = torch.export.Dim("batch", min=1, max=64)
+    program = torch.export.export(Net().eval(), (torch.zeros(2, 3, 256, 256),), dynamic_shapes=({0: batch},))
+    path = tmp_path / "Just-Bird-N_fp32.pt2"
+    torch.export.save(program, str(path), extra_files={"birdbox.json": json.dumps(meta)})
+    return path
+
+
+def test_pt2_loads_with_metadata_and_any_batch(tmp_path):
+    path = tiny_program(tmp_path, {"model": "Just-Bird-N", "default_conf": 0.42, "names": {"0": "bird"}})
+    net = load_network(str(path), device="cpu")
+    assert net.model_format == "pt" and net.device == "cpu"
+    assert net.metadata["default_conf"] == 0.42 and net.names == {0: "bird"}
+    images = np.full((3, 3, 256, 256), 0.25, np.float32)
+    out = net(images)
+    assert out.shape == (3, 5, 3) and out.dtype == np.float32
+    assert out[:, 4].ravel().tolist() == pytest.approx([0.5] * 9)
+    assert net(images[:1]).shape == (1, 5, 3)
+
+
+def test_torchscript_without_torchscript_names_the_pt2(tmp_path, monkeypatch):
+    torch = pytest.importorskip("torch")
+    monkeypatch.delattr(torch.jit, "load", raising=False)  # as in PyTorch 2.16
+    old = tmp_path / "Just-Bird-N_fp32.pt"
+    old.write_bytes(b"a TorchScript zip")
+    with pytest.raises(RuntimeError, match=r"Just-Bird-N_fp32\.pt2"):
         load_network(str(old), device="cpu")

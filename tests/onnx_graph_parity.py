@@ -32,7 +32,8 @@ Needs the detection pipeline, PyTorch and ONNX Runtime in one env (install.py
 
 Usage
 -----
-    # The browser demo's model against models/Just-Bird-N_fp32.pt
+    # The browser demo's model against the PyTorch file it was exported from (models/Just-Bird-N_fp32.pt,
+    # its metadata's source_model; with PyTorch 2.16 or newer pass --pt-model models/Just-Bird-N_fp32.pt2)
     python tests/onnx_graph_parity.py --onnx docs/models/Just-Bird-N_fp16.onnx
 
     # Several graphs, other audio, results as JSON

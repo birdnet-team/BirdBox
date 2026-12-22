@@ -60,9 +60,10 @@ dependencies = [
     "matplotlib>=3.10,<3.12",
     "seaborn>=0.13",
     "tqdm>=4.66",
-    # Runs the .pt models (TorchScript). Wide enough for PyTorch builds that fit new GPUs
-    # (Blackwell) and old NVIDIA drivers
-    "torch>=2.7,<2.16",
+    # Runs the .pt2 model (torch.export). Wide enough for PyTorch builds that fit new GPUs
+    # (Blackwell) and old NVIDIA drivers. Tested up to 2.16.0: the .pt2 finds the same boxes in
+    # 2.7.1 to 2.16.0 (#127). 2.16 removed TorchScript: BirdBox 2.3.0's .pt needs 2.15 or older.
+    "torch>=2.7,<2.17",
 ]
 
 [project.optional-dependencies]

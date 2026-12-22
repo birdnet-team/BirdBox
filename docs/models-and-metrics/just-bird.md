@@ -23,7 +23,7 @@ More on Just-Bird:
 | Default threshold | 0.42 |
 | F1 at IoU 0.5 / 0.75, Powdermill (unseen site) | 0.424 / 0.143 |
 | F1 at IoU 0.5 / 0.75, Hawai'i val | 0.597 / 0.345 |
-| `.pt` / fp16 `.onnx` file | 15.6 MB / 7.8 MB |
+| `.pt2` / fp16 `.onnx` file | 16.6 MB / 7.8 MB |
 | 5 minutes of audio, CPU, fp16 `.onnx` | 9 s |
 | 60 s of audio in the browser | 4.9 s (YOLO11s of 2.2.2: 4.6 s) |
 
