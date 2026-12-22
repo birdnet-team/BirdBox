@@ -2634,7 +2634,7 @@
 <td style="text-align: left;"><code>--model</code></td>
 <td style="text-align: left;"><code>NAME</code> or <code>PATH</code> / <code>Just-Bird-N</code></td>
 <td style="text-align: left;">No</td>
-<td style="text-align: left;">A BirdBox model, <code>Just-Bird-N</code>, or a model file (<code>.pt</code>, <code>.onnx</code>, <code>.tflite</code>, or a <a href="../../installation/#standalone-onnx-model">standalone</a> <code>.onnx</code>). A name is taken from <code>models/</code> or downloaded from the release of the installed version and checked, see <a href="../../installation/#model-download">Model Download</a>.</td>
+<td style="text-align: left;">A BirdBox model, <code>Just-Bird-N</code>, or a model file (<code>.pt2</code>, <code>.onnx</code>, <code>.tflite</code>, a <a href="../../installation/#standalone-onnx-model">standalone</a> <code>.onnx</code>, or a TorchScript <code>.pt</code> of BirdBox 2.3.0 with PyTorch 2.15 or older). A name is taken from <code>models/</code> or downloaded from the release of the installed version and checked, see <a href="../../installation/#model-download">Model Download</a>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--format</code></td>
@@ -2730,7 +2730,7 @@
 </table>
 <div class="admonition danger">
 <p class="admonition-title">Environment must match the model format</p>
-<p>An environment runs <code>.pt</code> models and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. The YOLO11 models of BirdBox 2.2.2 and earlier do not load; use <code>pip install birdbox==2.2.2</code> for them. Run <code>python install.py --model-format &lt;FORMAT&gt;</code> in a separate environment for each format you want to use. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full table.</p>
+<p>An environment runs PyTorch models (<code>.pt2</code>) and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. The YOLO11 models of BirdBox 2.2.2 and earlier do not load; use <code>pip install birdbox==2.2.2</code> for them. Run <code>python install.py --model-format &lt;FORMAT&gt;</code> in a separate environment for each format you want to use. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full table.</p>
 </div>
 <h2 id="parameter-deep-dives">Parameter Deep-Dives<a class="headerlink" href="#parameter-deep-dives" title="Permanent link">&para;</a></h2>
 <h3 id="confidence-threshold">Confidence Threshold<a class="headerlink" href="#confidence-threshold" title="Permanent link">&para;</a></h3>
@@ -2969,7 +2969,7 @@ For details, see <a href="../../data/audio-and-model/#species-mapping">Species m
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Loaded model: models/Just-Bird-N_fp32.pt (Just-Bird-N)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Loaded model: models/Just-Bird-N_fp32.pt2 (Just-Bird-N)
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>Format: pt, device: cpu
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Species mapping: Just-Bird
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>Species count: 1

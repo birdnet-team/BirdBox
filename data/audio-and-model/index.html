@@ -2285,8 +2285,8 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>.pt</code></td>
-<td style="text-align: left;">TorchScript, fp32. The reference that the other formats are compared against.</td>
+<td style="text-align: left;"><code>.pt2</code></td>
+<td style="text-align: left;">A <code>torch.export</code> program, fp32. The reference that the other formats are compared against. BirdBox 2.3.0 shipped a TorchScript <code>.pt</code> instead, which PyTorch 2.16 no longer loads.</td>
 <td style="text-align: left;">PyTorch (CUDA or CPU)</td>
 </tr>
 <tr>
@@ -2310,11 +2310,11 @@
 <p>Each format needs an environment with its runtime. Install it before you switch formats.</p>
 <div class="admonition danger">
 <p class="admonition-title">Environment must match the model format</p>
-<p>An environment runs <code>.pt</code> models and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. Run <code>python install.py --model-format &lt;FORMAT&gt;</code> in a separate environment for each format. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full format-to-runtime table.</p>
+<p>An environment runs PyTorch models (<code>.pt2</code>) and the format it was installed for. Loading a <code>.onnx</code> or <code>.tflite</code> model without its runtime stops with an error that names the install command. Run <code>python install.py --model-format &lt;FORMAT&gt;</code> in a separate environment for each format. See <a href="../../installation/#install-parameters">Install Parameters</a> for the full format-to-runtime table.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">Format parity</p>
-<p>Detection quality of the <code>.onnx</code> and <code>.tflite</code> formats is validated by running inference on the same audio and comparing results against the <code>.pt</code> baseline. See <a href="../../models-and-metrics/just-bird-model-types/">Just-Bird format parity</a> for the current scores.</p>
+<p>Detection quality of the <code>.onnx</code> and <code>.tflite</code> formats is validated by running inference on the same audio and comparing results against the <code>.pt2</code> baseline. See <a href="../../models-and-metrics/just-bird-model-types/">Just-Bird format parity</a> for the current scores.</p>
 </div>
 <hr />
 <h2 id="species-mapping">Species Mapping<a class="headerlink" href="#species-mapping" title="Permanent link">&para;</a></h2>
