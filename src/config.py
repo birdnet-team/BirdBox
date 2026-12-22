@@ -83,22 +83,20 @@ DEFAULT_MODEL = 'Just-Bird-N'
 
 # Release assets per format and precision: <model>_<precision>.<ext>. "fp16" and "int8"
 # describe the stored weights; every format computes in float32.
-# 'pt' is PyTorch: since PyTorch 2.16 removed TorchScript, a torch.export program (.pt2); BirdBox 2.3.0's
-# TorchScript .pt still loads from a path with PyTorch 2.15 or older.
 MODEL_FORMATS = {
-    'pt': {'ext': 'pt2', 'precisions': ('fp32',)},
+    'pt': {'ext': 'pt', 'precisions': ('fp32',)},
     'onnx': {'ext': 'onnx', 'precisions': ('fp16', 'int8')},
     'tflite': {'ext': 'tflite', 'precisions': ('fp16', 'int8')},
     'standalone': {'ext': 'onnx', 'precisions': ('fp16',)},
 }
 DEFAULT_FORMAT = 'pt'
 # Assets a model is not released in: Just-Bird-N's int8 .onnx would save only 17% over fp16; its int8 .tflite
-# missed the format gate (Powdermill F1 at IoU 0.5 0.0037 off the PyTorch file's, limit 0.003).
+# missed the format gate (Powdermill F1 at IoU 0.5 0.0037 off the .pt's, limit 0.003).
 MISSING_ASSETS = {('Just-Bird-N', 'onnx', 'int8'), ('Just-Bird-N', 'tflite', 'int8')}
 
 
 def model_asset_name(model: str, model_format: str = DEFAULT_FORMAT, precision: Optional[str] = None) -> str:
-    """File name of a released model, e.g. Just-Bird-N_fp32.pt2 or Just-Bird-N_standalone_fp16.onnx."""
+    """File name of a released model, e.g. Just-Bird-N_fp32.pt or Just-Bird-N_standalone_fp16.onnx."""
     if model not in MODELS:
         raise ValueError(f"Unknown model {model!r}. BirdBox's models: {', '.join(MODELS)}")
     if model_format not in MODEL_FORMATS:

@@ -8,7 +8,7 @@ The files of each version are attached to its **[GitHub release](https://github.
 
 | File | What it is |
 |---|---|
-| `<model>_fp32.pt2` | a `torch.export` program, runs with PyTorch 2.7 or newer (CPU or GPU). BirdBox 2.3.0 shipped a TorchScript `<model>_fp32.pt`, which needs PyTorch 2.15 or older |
+| `<model>_fp32.pt` | TorchScript, runs with PyTorch (CPU or GPU) |
 | `<model>_fp16.onnx` | the network for ONNX Runtime, weights stored as fp16, computed in fp32 |
 | `<model>_fp16.tflite` | the network for LiteRT (CPU), weights stored as fp16, computed in fp32 |
 | `<model>_standalone_fp16.onnx` | the whole pipeline in one ONNX graph: audio in, detections out. Runs without BirdBox, see [Standalone ONNX Model](../docs/installation.md#standalone-onnx-model); `--model` accepts it as well |

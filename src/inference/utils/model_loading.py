@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 BirdNET-Team
 # SPDX-License-Identifier: MIT
 """
-Load BirdBox's networks (.pt2, .onnx, .tflite, and .pt up to PyTorch 2.15) and turn their output into boxes.
+Load BirdBox's networks (.pt, .onnx, .tflite) and turn their output into boxes.
 
 Every network takes the clip images as float32 (N, 3, 256, 256), RGB in [0, 1]
 (``clip_images.network_input``), and returns (N, 4 + C, Q): for each of Q candidate
@@ -9,10 +9,7 @@ boxes its centre x, centre y, width and height in pixels of the 256x256 image, t
 C class scores (the layout of a YOLO detection head). Just-Bird-N is a
 DEIM-D-FINE network with Q = 300 queries in this layout.
 
-- ``.pt2``: a ``torch.export`` program (``torch.export.load``), on the GPU when PyTorch has
-  CUDA. BirdBox's PyTorch format since PyTorch 2.16 removed TorchScript (#127).
-- ``.pt``: TorchScript (``torch.jit.load``), the PyTorch format of BirdBox 2.3.0; loads only with
-  PyTorch 2.15 or older.
+- ``.pt``: TorchScript (``torch.jit.load``), on the GPU when PyTorch has CUDA.
 - ``.onnx``: the network alone (input ``images``), with ONNX Runtime. The standalone
   graph (inputs ``audio``, ``conf``, ``song_gap``: audio in, detections out) is told
   apart by its inputs (``is_standalone_onnx``) and runs in ``standalone.py``.
@@ -60,10 +57,6 @@ def is_tflite_model(model_path: str) -> bool:
 
 def is_torchscript_model(model_path: str) -> bool:
     return Path(model_path).suffix.lower() == ".pt"
-
-
-def is_exported_program_model(model_path: str) -> bool:
-    return Path(model_path).suffix.lower() == ".pt2"
 
 
 def _preload_ort_dlls() -> None:
@@ -149,7 +142,7 @@ class Network:
     """
     A loaded network: ``network(images)`` -> (N, 4 + C, Q) float32.
 
-    Attributes: ``path``, ``model_format`` ('pt' for .pt2 and .pt, 'onnx' or 'tflite'), ``device``
+    Attributes: ``path``, ``model_format`` ('pt', 'onnx' or 'tflite'), ``device``
     ('cuda' or 'cpu'), ``metadata`` (the export's metadata: model, names, default_conf,
     ...), ``max_batch`` (None for any batch size), ``names`` (class index -> name).
     """
@@ -181,59 +174,6 @@ class Network:
         raise NotImplementedError
 
 
-def load_exported_program(path: str, extra_files: Optional[Dict[str, str]] = None):
-    """``torch.export.load`` of a ``.pt2``, without PyTorch's warnings about the file's format.
-
-    The ``.pt2`` is saved with PyTorch 2.7, the oldest version BirdBox supports. PyTorch 2.8
-    changed the archive format and reads the 2.7 one through its fallback for older files, after
-    logging a failed attempt with a traceback and a deprecation note on every load. 2.7 cannot read
-    the newer format. The fallback works up to 2.16.0, the newest version BirdBox allows (#127).
-    A file that cannot be read still raises an error.
-    """
-    import logging
-
-    import torch
-
-    log = logging.getLogger("torch.export")
-    level = log.level
-    log.setLevel(logging.ERROR)
-    try:
-        return torch.export.load(path, extra_files=extra_files)
-    finally:
-        log.setLevel(level)
-
-
-class ExportedProgramNetwork(Network):
-    """A ``torch.export`` program (.pt2): the network as ATen operations, no model code needed."""
-
-    model_format = "pt"
-
-    def __init__(self, path: str, device: Optional[str] = None):
-        super().__init__(path)
-        import torch
-
-        self._torch = torch
-        if device is None:
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.device = device
-        extra = {"birdbox.json": ""}
-        program = load_exported_program(self.path, extra)
-        if device != "cpu":
-            # The program is saved for the CPU; the pass moves its weights and constants
-            from torch.export.passes import move_to_device_pass
-
-            program = move_to_device_pass(program, device)
-        self.module = program.module()
-        if extra["birdbox.json"]:
-            self.metadata = json.loads(extra["birdbox.json"])
-
-    def _run(self, images: np.ndarray) -> np.ndarray:
-        torch = self._torch
-        with torch.inference_mode():
-            out = self.module(torch.from_numpy(images).to(self.device))
-        return out.float().cpu().numpy()
-
-
 class TorchScriptNetwork(Network):
     model_format = "pt"
 
@@ -242,14 +182,6 @@ class TorchScriptNetwork(Network):
         import torch
 
         self._torch = torch
-        if not hasattr(torch.jit, "load"):
-            pt2 = Path(self.path).with_suffix(".pt2").name
-            raise RuntimeError(
-                f"PyTorch {torch.__version__} cannot load {self.path}: PyTorch 2.16 removed TorchScript, the "
-                f"format of BirdBox 2.3.0's .pt files. Use the model's .pt2 file ({pt2}; BirdBox downloads it "
-                "with --model Just-Bird-N), or PyTorch 2.15 or older for the .pt file. YOLO .pt files of "
-                "BirdBox 2.2.2 and earlier need `pip install birdbox==2.2.2`."
-            )
         if device is None:
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = device
@@ -351,10 +283,8 @@ def _tflite_metadata(path: str) -> Dict:
 
 
 def load_network(model_path: str, device: Optional[str] = None, threads: Optional[int] = None) -> Network:
-    """Load a .pt2, .pt, .onnx (network) or .tflite network."""
+    """Load a .pt, .onnx (network) or .tflite network."""
     path = Path(model_path)
-    if is_exported_program_model(path):
-        return ExportedProgramNetwork(str(path), device)
     if is_torchscript_model(path):
         try:
             return TorchScriptNetwork(str(path), device)
@@ -370,7 +300,7 @@ def load_network(model_path: str, device: Optional[str] = None, threads: Optiona
         return OnnxNetwork(str(path), device, threads)
     if is_tflite_model(path):
         return TFLiteNetwork(str(path), threads)
-    raise ValueError(f"Unknown model format: {path.suffix} (expected .pt2, .pt, .onnx or .tflite)")
+    raise ValueError(f"Unknown model format: {path.suffix} (expected .pt, .onnx or .tflite)")
 
 
 def decode_predictions(

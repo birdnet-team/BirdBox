@@ -38,7 +38,7 @@ BirdCallDetector(
 
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
-| `model_path` | `str` / `None` | No | A BirdBox model, `'Just-Bird-N'` (default), or a model file (`.pt2`, `.onnx`, `.tflite`, a [standalone](../installation.md#standalone-onnx-model) `.onnx`, or a TorchScript `.pt` of BirdBox 2.3.0 with PyTorch 2.15 or older). A name is taken from `models/` or downloaded from the release and checked, see [Model Download](../installation.md#model-download). |
+| `model_path` | `str` / `None` | No | A BirdBox model, `'Just-Bird-N'` (default), or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release and checked, see [Model Download](../installation.md#model-download). |
 | `species_mapping` | `str` / `None` | No | `'Just-Bird'`, the class list the model was trained with; it maps class IDs to eBird codes. `None` takes it from the model file. See [Species mapping](../data/audio-and-model.md#species-mapping). |
 | `conf_threshold` | `float` / `None` | No | Confidence threshold (0.0 to 1.0). Detections below this value are discarded. `None` uses the model's default (see [Just-Bird](../models-and-metrics/just-bird.md#thresholds)). Use `0.001` to keep all raw detections for evaluation. |
 | `nms_iou_threshold` | `float` / `0.7` | No | IoU threshold for Non-Maximum Suppression inside each 3-second clip. |
