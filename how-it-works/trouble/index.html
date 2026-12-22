@@ -2248,7 +2248,6 @@
 <ul>
 <li>With your own model file, verify that <code>--species-mapping</code> matches it. BirdBox's models carry their mapping.</li>
 <li>A YOLO11 model of BirdBox 2.2.2 and earlier (<code>Just-Bird_fp32.pt</code>) does not load in 2.3.0; use <code>pip install birdbox==2.2.2</code> for it.</li>
-<li>The TorchScript file of BirdBox 2.3.0 (<code>Just-Bird-N_fp32.pt</code>) does not load with PyTorch 2.16 or newer, which removed TorchScript. Use the <code>.pt2</code> file (<code>--model Just-Bird-N</code> downloads it), or PyTorch 2.15 or older for the <code>.pt</code>.</li>
 <li>Lower the confidence threshold for exploratory runs. Each model has its own default (see <a href="../../models-and-metrics/just-bird/#thresholds">Just-Bird</a>). Try <code>--conf 0.1</code>, or <code>--conf 0.001</code> to capture every raw hit.</li>
 <li>Check audio format and quality. WAV and FLAC outperform lossy formats such as MP3 and OGG for faint or distant calls. In a study of avian recordings, MP3 compression reduced the detections of human listeners and automated recognisers <a href="#ref-macphail">[20]</a>.</li>
 <li>Confirm that the audio file actually covers the time ranges recorded in your labels when running an evaluation.</li>
