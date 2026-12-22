@@ -46,7 +46,7 @@ A Just-Bird run with the default settings writes:
 {
   "audio_file": "/path/to/recording.wav",
   "model_config": {
-    "model": "/home/user/.cache/birdbox/models/v2.3.0/Just-Bird-N_fp32.pt2",
+    "model": "/home/user/.cache/birdbox/models/v2.3.0/Just-Bird-N_fp32.pt",
     "model_name": "Just-Bird-N",
     "model_format": "pt",
     "confidence_threshold": 0.42,

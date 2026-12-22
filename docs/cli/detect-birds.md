@@ -30,7 +30,7 @@ Detect bird calls in audio files of any length with BirdBox's model, [Just-Bird-
 | Parameter | Type / Default | Required? | Description |
 | :--- | :--- | :--- | :--- |
 | `--audio` | `PATH` / none | **Yes** | Path to an audio file (WAV, FLAC, OGG, MP3) or a directory. Directories are searched recursively for all supported audio files. |
-| `--model` | `NAME` or `PATH` / `Just-Bird-N` | No | A BirdBox model, `Just-Bird-N`, or a model file (`.pt2`, `.onnx`, `.tflite`, a [standalone](../installation.md#standalone-onnx-model) `.onnx`, or a TorchScript `.pt` of BirdBox 2.3.0 with PyTorch 2.15 or older). A name is taken from `models/` or downloaded from the release of the installed version and checked, see [Model Download](../installation.md#model-download). |
+| `--model` | `NAME` or `PATH` / `Just-Bird-N` | No | A BirdBox model, `Just-Bird-N`, or a model file (`.pt`, `.onnx`, `.tflite`, or a [standalone](../installation.md#standalone-onnx-model) `.onnx`). A name is taken from `models/` or downloaded from the release of the installed version and checked, see [Model Download](../installation.md#model-download). |
 | `--format` | `CHOICE` / `pt` | No | With a model name: `pt` (PyTorch, CPU or GPU), `onnx` (ONNX Runtime), `tflite` (LiteRT, CPU) or `standalone` (the whole pipeline in one ONNX graph). |
 | `--precision` | `CHOICE` / per format | No | With a model name: how the weights are stored. `fp32` for `pt`; `fp16` for `onnx`, `tflite` and `standalone` (Just-Bird-N has no `int8` file). Every format computes in fp32. |
 | `--device` | `CHOICE` / GPU if usable | No | `cuda` or `cpu` for the network. By default the GPU, if the format's runtime can use it. |
@@ -48,7 +48,7 @@ Detect bird calls in audio files of any length with BirdBox's model, [Just-Bird-
 | `--verbose` | flag / off | No | Print per-file processing details, clip-level progress bars, and a detection summary. Default is a single progress bar, over the windows of a single file or the files of a folder. |
 
 !!! danger "Environment must match the model format"
-    An environment runs PyTorch models (`.pt2`) and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. The YOLO11 models of BirdBox 2.2.2 and earlier do not load; use `pip install birdbox==2.2.2` for them. Run `python install.py --model-format <FORMAT>` in a separate environment for each format you want to use. See [Install Parameters](../installation.md#install-parameters) for the full table.
+    An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. The YOLO11 models of BirdBox 2.2.2 and earlier do not load; use `pip install birdbox==2.2.2` for them. Run `python install.py --model-format <FORMAT>` in a separate environment for each format you want to use. See [Install Parameters](../installation.md#install-parameters) for the full table.
 
 ## Parameter Deep-Dives
 
@@ -248,7 +248,7 @@ The first line appears only when the output directory is new.
     ```
 === "Expected Output"
     ```text
-    Loaded model: models/Just-Bird-N_fp32.pt2 (Just-Bird-N)
+    Loaded model: models/Just-Bird-N_fp32.pt (Just-Bird-N)
     Format: pt, device: cpu
     Species mapping: Just-Bird
     Species count: 1

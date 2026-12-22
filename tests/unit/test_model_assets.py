@@ -11,7 +11,7 @@ from inference.utils import model_assets
 
 
 @pytest.mark.parametrize("model, fmt, precision, name", [
-    ("Just-Bird-N", "pt", None, "Just-Bird-N_fp32.pt2"),
+    ("Just-Bird-N", "pt", None, "Just-Bird-N_fp32.pt"),
     ("Just-Bird-N", "onnx", None, "Just-Bird-N_fp16.onnx"),
     ("Just-Bird-N", "tflite", "fp16", "Just-Bird-N_fp16.tflite"),
     ("Just-Bird-N", "standalone", None, "Just-Bird-N_standalone_fp16.onnx"),
@@ -30,8 +30,7 @@ def test_assets_that_are_not_released(model, fmt, precision):
 
 
 @pytest.mark.parametrize("path, model", [
-    ("models/Just-Bird-N_fp32.pt2", "Just-Bird-N"), ("models/Just-Bird-N_fp32.pt", "Just-Bird-N"),
-    ("/x/Just-Bird-N_standalone_fp16.onnx", "Just-Bird-N"),
+    ("models/Just-Bird-N_fp32.pt", "Just-Bird-N"), ("/x/Just-Bird-N_standalone_fp16.onnx", "Just-Bird-N"),
     ("models/Just-Bird-S_fp32.pt", None),  # Just-Bird-S is not released (2.3.0)
     ("Just-Bird_fp32.pt", None), ("my_model.onnx", None),
 ])
@@ -71,10 +70,10 @@ def test_download_into_the_cache_and_check(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("BIRDBOX_MODEL_DIR", str(tmp_path / "cache"))
     data = b"model bytes"
-    sums = f"{hashlib.sha256(data).hexdigest()}  Just-Bird-N_fp32.pt2\n".encode()
-    fake_release(monkeypatch, {"Just-Bird-N_fp32.pt2": data, "SHA256SUMS.txt": sums})
+    sums = f"{hashlib.sha256(data).hexdigest()}  Just-Bird-N_fp32.pt\n".encode()
+    fake_release(monkeypatch, {"Just-Bird-N_fp32.pt": data, "SHA256SUMS.txt": sums})
     path = model_assets.resolve_model("Just-Bird-N", verbose=False)
-    assert path.endswith(f"v{model_assets.__version__}/Just-Bird-N_fp32.pt2")
+    assert path.endswith(f"v{model_assets.__version__}/Just-Bird-N_fp32.pt")
     assert open(path, "rb").read() == data
     # The second time from the cache, without download
     monkeypatch.setattr(model_assets, "_download", lambda *a, **k: pytest.fail("downloaded again"))

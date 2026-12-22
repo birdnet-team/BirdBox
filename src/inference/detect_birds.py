@@ -699,8 +699,7 @@ class BirdCallDetector:
         Initialize the bird call detector.
 
         Args:
-            model_path: A model file (.pt2, .onnx, .tflite, the standalone .onnx, or a TorchScript .pt
-                with PyTorch 2.15 or older), or
+            model_path: A model file (.pt, .onnx, .tflite, or the standalone .onnx), or
                 the name of a BirdBox model ('Just-Bird-N'), which is
                 taken from ./models/, the model cache or the release of this BirdBox
                 version (model_assets.resolve_model). None: Just-Bird-N.
@@ -729,7 +728,7 @@ class BirdCallDetector:
                 the mapping's default (0.05 s for Just-Bird).
             model_format: With a model name: 'pt' (default), 'onnx', 'tflite' or
                 'standalone'.
-            precision: With a model name: 'fp32' (pt: the .pt2 file), 'fp16' (onnx, tflite, standalone);
+            precision: With a model name: 'fp32' (pt), 'fp16' (onnx, tflite, standalone);
                 'int8' where a model is released in it (Just-Bird-N is not). None: the first
                 released one per format.
             device: 'cuda' or 'cpu'. None: the GPU if the runtime can use it.
@@ -1348,7 +1347,7 @@ class BirdCallDetector:
         if no_merge:
             raise ValueError(
                 "The standalone graph returns merged detections only. For raw detections "
-                "(--no-merge) use a network file (.pt2, .onnx or .tflite) of the same model."
+                "(--no-merge) use a network file (.pt, .onnx or .tflite) of the same model."
             )
         audio, sr = self.load_audio(audio_path)
         audio = resample_to_graph_rate(audio, sr)
@@ -1419,7 +1418,7 @@ class BirdCallDetector:
         if no_merge and self.standalone:
             raise ValueError(
                 "The standalone graph returns merged detections only. For raw detections "
-                "(--no-merge) use a network file (.pt2, .onnx or .tflite) of the same model."
+                "(--no-merge) use a network file (.pt, .onnx or .tflite) of the same model."
             )
         # Find all audio files
         audio_files = find_audio_files(audio_path, verbose=self.verbose)
@@ -1794,7 +1793,7 @@ Examples:
   python src/inference/detect_birds.py --audio recording.flac --model Just-Bird-N --format onnx
 
   # A model file
-  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird-N_fp32.pt2
+  python src/inference/detect_birds.py --audio recording.wav --model models/Just-Bird-N_fp32.pt
 
   # The standalone graph (audio in, merged detections out)
   python src/inference/detect_birds.py --audio recording.wav --model Just-Bird-N --format standalone
@@ -1829,7 +1828,7 @@ release of this BirdBox version (downloaded once, SHA-256 checked).
         default=config.DEFAULT_MODEL,
         help=(
             f'A BirdBox model ({", ".join(config.MODELS)}; default: {config.DEFAULT_MODEL}) '
-            'or a model file (.pt2, .onnx, .tflite, a standalone .onnx, or a TorchScript .pt with PyTorch 2.15 or older)'
+            'or a model file (.pt, .onnx, .tflite, or a standalone .onnx)'
         ),
     )
 
@@ -1840,7 +1839,7 @@ release of this BirdBox version (downloaded once, SHA-256 checked).
         default=None,
         help=(
             f'With a model name: the file format (default: {config.DEFAULT_FORMAT}). '
-            'pt: PyTorch (the .pt2 file, torch.export), on the GPU if PyTorch has CUDA. onnx: ONNX Runtime. '
+            'pt: PyTorch (TorchScript), on the GPU if PyTorch has CUDA. onnx: ONNX Runtime. '
             'tflite: LiteRT, CPU. standalone: the whole pipeline in one ONNX graph.'
         ),
     )

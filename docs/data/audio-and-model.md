@@ -37,7 +37,7 @@ Case is ignored (`.WAV` and `.wav` are both found).
 
 | Format | Typical use | Runtime |
 | :--- | :--- | :--- |
-| `.pt2` | A `torch.export` program, fp32. The reference that the other formats are compared against. BirdBox 2.3.0 shipped a TorchScript `.pt` instead, which PyTorch 2.16 no longer loads. | PyTorch (CUDA or CPU) |
+| `.pt` | TorchScript, fp32. The reference that the other formats are compared against. | PyTorch (CUDA or CPU) |
 | `.onnx` | Cross-platform deployment, weights stored as fp16. | ONNX Runtime (GPU or CPU) |
 | `.tflite` | Edge devices and mobile targets, weights stored as fp16. | LiteRT / ai-edge-litert (CPU) |
 | standalone `.onnx` | The whole pipeline in one graph: audio in, merged detections out. The [Demo](../demo.md) runs it. | ONNX Runtime (GPU or CPU) |
@@ -47,10 +47,10 @@ Every format computes in fp32: fp16 only describes how the weights are stored (s
 Each format needs an environment with its runtime. Install it before you switch formats.
 
 !!! danger "Environment must match the model format"
-    An environment runs PyTorch models (`.pt2`) and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Run `python install.py --model-format <FORMAT>` in a separate environment for each format. See [Install Parameters](../installation.md#install-parameters) for the full format-to-runtime table.
+    An environment runs `.pt` models and the format it was installed for. Loading a `.onnx` or `.tflite` model without its runtime stops with an error that names the install command. Run `python install.py --model-format <FORMAT>` in a separate environment for each format. See [Install Parameters](../installation.md#install-parameters) for the full format-to-runtime table.
 
 !!! info "Format parity"
-    Detection quality of the `.onnx` and `.tflite` formats is validated by running inference on the same audio and comparing results against the `.pt2` baseline. See [Just-Bird format parity](../models-and-metrics/just-bird-model-types.md) for the current scores.
+    Detection quality of the `.onnx` and `.tflite` formats is validated by running inference on the same audio and comparing results against the `.pt` baseline. See [Just-Bird format parity](../models-and-metrics/just-bird-model-types.md) for the current scores.
 
 ---
 
